@@ -89,20 +89,36 @@ def fetch_prices():
 
 
 def fetch_indices():
+    """欄位名稱證交所會改（例如「漲跌」或「漲跌（+/-）」），所以用關鍵字找欄位。"""
     j = get("https://openapi.twse.com.tw/v1/exchangeReport/MI_INDEX")
     rows = []
-    for r in j if isinstance(j, list) else []:
-        sign = re.sub(r"<[^>]+>", "", str(r.get("漲跌(+/-)", ""))).strip()
+    for r in map(_norm, j if isinstance(j, list) else []):
+        name = str(_pick(r, "指數") if "指數" not in r else r["指數"]).strip()
+        close = n(r.get("收盤指數") if "收盤指數" in r else _pick(r, "收盤"))
+        pts_raw = _pick(r, "點數")
+        pct_raw = _pick(r, "百分比", "%")
+        sign_raw = next((v for k, v in r.items() if k.startswith("漲跌") and "點數" not in k
+                         and "百分比" not in k and "%" not in k), "")
+        sign = re.sub(r"<[^>]+>|\s", "", str(sign_raw or ""))
 
-        def signed(v):
+        def signed(raw):
+            v = n(raw)
             if v is None:
                 return None
-            return -abs(v) if sign == "-" else (abs(v) if sign == "+" else v)
-        rows.append(dict(name=str(r.get("指數", "")).strip(), close=n(r.get("收盤指數")),
-                         pts=signed(n(r.get("漲跌點數"))), pct=signed(n(r.get("漲跌百分比(%)")))))
+            if "-" in sign or str(raw).strip().startswith("-"):
+                return -abs(v)
+            if "+" in sign:
+                return abs(v)
+            return v
+        rows.append(dict(name=name, close=close, pts=signed(pts_raw), pct=signed(pct_raw)))
     taiex = next((x for x in rows if x["name"].startswith("發行量加權股價指數")), None)
-    sectors = [x for x in rows if x["name"].endswith("類指數") and "報酬" not in x["name"]
-               and x["pct"] is not None]
+    if taiex and taiex["pct"] is None and taiex["pts"] is not None and taiex["close"]:
+        taiex["pct"] = taiex["pts"] / (taiex["close"] - taiex["pts"]) * 100
+    sectors = [x for x in rows if x["name"].endswith("類指數") and "報酬" not in x["name"]]
+    for x in sectors:
+        if x["pct"] is None and x["pts"] is not None and x["close"]:
+            x["pct"] = x["pts"] / (x["close"] - x["pts"]) * 100
+    sectors = [x for x in sectors if x["pct"] is not None]
     return taiex, sorted(sectors, key=lambda x: -x["pct"])
 
 
@@ -207,7 +223,7 @@ def run_screens(today, hist, inst, cfg):
         res["爆量長紅"].sort(key=lambda x: -float(x[2].split()[1].rstrip("倍")))
         res["創 20 日新高"].sort(key=lambda x: -x[1]["value"])
     else:
-        res["_notes"].append(f"爆量和新高需要 {k} 天歷史，目前累積 {len(hist)} 天")
+        res["_notes"].append(f"爆量和新高需要前 {k} 個交易日的資料，目前有 {len(hist)} 天（不含今天）")
     s = sc["streak_days"]
     if len(inst) >= s:
         last = [t for _, t in inst[:s]]
@@ -228,9 +244,9 @@ def run_screens(today, hist, inst, cfg):
 
 
 # ---------------- 消息面（全部是公開資料） ----------------
-NEG = ["虧損", "停工", "減產", "訴訟", "違約", "下修", "處分", "搜索", "資安", "減資", "跌停", "衰退", "下滑",
+NEG = ["重挫", "大跌", "下跌", "暴跌", "崩", "走弱", "利空", "賣超", "失守", "跌破", "示警", "砍單", "虧損", "停工", "減產", "訴訟", "違約", "下修", "處分", "搜索", "資安", "減資", "跌停", "衰退", "下滑",
        "裁員", "火災", "爆炸", "停止買賣", "暫停交易", "退票", "重整", "破產", "掏空", "調降", "警示", "注意股"]
-POS = ["上修", "創新高", "獲利", "成長", "庫藏股", "股利", "配息", "得標", "簽約", "擴產", "調升", "漲停",
+POS = ["大漲", "上漲", "勁揚", "飆", "走強", "利多", "買超", "優於預期", "攀升", "強勁", "上修", "創新高", "獲利", "成長", "庫藏股", "股利", "配息", "得標", "簽約", "擴產", "調升", "漲停",
        "轉盈", "大單", "新高"]
 
 
@@ -280,24 +296,213 @@ def fetch_revenue():
     return out
 
 
-def fetch_news(query, k=3):
-    """Google 新聞 RSS，近兩天的標題和連結。"""
-    import xml.etree.ElementTree as ET
-    from urllib.parse import quote
-    url = f"https://news.google.com/rss/search?q={quote(query + ' when:2d')}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"
+THEMES = [
+    ("財報/營收", ["法說", "財報", "營收", "EPS", "獲利", "毛利", "earnings", "revenue", "guidance", "profit", "quarter"]),
+    ("AI/半導體", ["AI", "輝達", "NVIDIA", "Nvidia", "晶片", "半導體", "chip", "semiconductor", "GPU", "CoWoS", "伺服器", "製程"]),
+    ("利率/聯準會", ["Fed", "聯準會", "降息", "升息", "利率", "rate cut", "rate hike", "Powell", "鮑爾", "FOMC", "yield", "殖利率", "央行"]),
+    ("通膨/經濟", ["CPI", "PCE", "通膨", "inflation", "就業", "非農", "jobs", "payroll", "GDP", "PMI", "失業", "景氣", "出口", "消費"]),
+    ("關稅/貿易", ["關稅", "tariff", "貿易", "trade", "出口管制", "export control", "制裁", "sanction"]),
+    ("股利/庫藏股", ["股利", "配息", "除息", "dividend", "庫藏股", "buyback"]),
+    ("併購/擴產", ["併購", "收購", "合併", "acquire", "acquisition", "merger", "擴產", "建廠", "新廠"]),
+    ("法人/資金", ["外資", "投信", "法人", "資金", "ETF", "inflow", "outflow", "融資"]),
+    ("訴訟/監管", ["訴訟", "調查", "罰", "lawsuit", "probe", "antitrust", "SEC", "監管", "regulator"]),
+    ("地緣政治", ["戰爭", "中東", "烏克蘭", "台海", "war", "Iran", "以色列", "Israel", "Russia", "俄羅斯", "China tension"]),
+]
+NEG_EN = ["plunge", "slump", "tumble", "sink", "fall", "drop", "slide", "cut", "downgrade", "miss", "lawsuit", "probe",
+          "recession", "layoff", "selloff", "sell-off", "warning", "weak", "loss", "fears", "crash", "decline"]
+POS_EN = ["surge", "soar", "rally", "jump", "climb", "beat", "upgrade", "record", "raise", "gain", "rise", "strong",
+          "boost", "rebound", "tops", "high"]
+STOP_EN = {"the", "and", "for", "with", "from", "that", "this", "after", "says", "said", "into", "over", "amid",
+           "stock", "stocks", "shares", "market", "markets", "what", "will", "are", "its", "than", "you", "how", "why"}
+
+
+def tone_any(text):
+    t = tone(text)
+    if t:
+        return t
+    low = " " + re.sub(r"rate cuts?|tax cuts?|price cuts?", " ", text.lower()) + " "
+    if any(re.search(rf"\b{w}", low) for w in NEG_EN):
+        return "-"
+    if any(re.search(rf"\b{w}", low) for w in POS_EN):
+        return "+"
+    return ""
+
+
+def tags_of(text):
+    low = text.lower()
+    return [name for name, kws in THEMES if any(k.lower() in low for k in kws)]
+
+
+def _ts(text):
+    import email.utils as eu
+    if not text:
+        return None
     try:
-        root = ET.fromstring(SESSION.get(url, timeout=20).content)
+        return eu.parsedate_to_datetime(text).timestamp()
+    except (TypeError, ValueError):
+        pass
+    try:
+        return dt.datetime.fromisoformat(text.replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
+
+
+def fetch_feed(url, src_default="", k=25, max_age_h=48):
+    """讀任何 RSS / Atom，回傳 [{title, link, src, ts}]。失敗就回空清單，不影響報告。"""
+    import xml.etree.ElementTree as ET
+    try:
+        r = SESSION.get(url, timeout=20)
+        root = ET.fromstring(r.content)
     except Exception:
         return []
-    out = []
-    for it in root.iter("item"):
-        title, src = it.findtext("title") or "", it.findtext("source") or ""
+    strip = lambda tag: tag.rsplit("}", 1)[-1]  # noqa: E731
+    chan = next((c for c in root.iter() if strip(c.tag) in ("channel", "feed")), root)
+    chan_title = next((c.text for c in chan if strip(c.tag) == "title" and c.text), "") or src_default
+    out, now = [], time.time()
+    for it in root.iter():
+        if strip(it.tag) not in ("item", "entry"):
+            continue
+        f = {strip(c.tag): c for c in it}
+        title = re.sub(r"\s+", " ", (f.get("title").text if f.get("title") is not None else "") or "").strip()
+        if not title:
+            continue
+        link_el = f.get("link")
+        link = (link_el.text or link_el.get("href") or "") if link_el is not None else ""
+        src = (f.get("source").text if f.get("source") is not None else "") or src_default or chan_title
         if src and title.endswith(" - " + src):
             title = title[: -len(src) - 3]
-        out.append(dict(title=title, link=it.findtext("link") or "", src=src))
+        date_el = f.get("pubDate") or f.get("published") or f.get("updated")
+        ts = _ts(date_el.text if date_el is not None else "")
+        if ts and now - ts > max_age_h * 3600:
+            continue
+        out.append(dict(title=title, link=link.strip(), src=src.strip(), ts=ts or now))
         if len(out) >= k:
             break
     return out
+
+
+def gnews(query, lang="zh", days=2):
+    from urllib.parse import quote
+    q = quote(f"{query} when:{days}d")
+    if lang == "zh":
+        return fetch_feed(f"https://news.google.com/rss/search?q={q}&hl=zh-TW&gl=TW&ceid=TW:zh-Hant")
+    return fetch_feed(f"https://news.google.com/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en")
+
+
+def collect(sources):
+    """sources = [(種類, 參數, 來源名)]，依序抓，去掉同網址。"""
+    items, seen = [], set()
+    for kind, arg, name in sources:
+        got = gnews(arg, "zh") if kind == "gnews" else gnews(arg, "en") if kind == "gnews_en" \
+            else fetch_feed(arg, name)
+        for x in got:
+            key = x["link"] or x["title"]
+            if key not in seen:
+                seen.add(key)
+                items.append(x)
+        time.sleep(0.5)
+    return items
+
+
+def _sig(title, strip_words=()):
+    t = title
+    for w in strip_words:
+        if w:
+            t = t.replace(w, " ")
+    if re.search(r"[一-鿿]", t):
+        out = set()
+        for seg in re.split(r"[^一-鿿A-Za-z0-9]+", t):
+            out |= {seg[i:i + 2] for i in range(len(seg) - 1)}
+        return out
+    return {w for w in re.findall(r"[a-z0-9]+", t.lower()) if len(w) > 2 and w not in STOP_EN}
+
+
+def digest(items, strip_words=(), thr=0.45):
+    """把同一件事的新聞合併：不同媒體寫同一件事只算一次，依「幾家媒體報導」排重要性。"""
+    clusters = []
+    for x in sorted(items, key=lambda y: -y["ts"]):
+        sg_ = _sig(x["title"], strip_words)
+        best = None
+        for c in clusters:
+            for s2 in c["sigs"]:
+                if sg_ and s2 and len(sg_ & s2) / min(len(sg_), len(s2)) >= thr:
+                    best = c
+                    break
+            if best:
+                break
+        if best:
+            best["items"].append(x)
+            best["sigs"].append(sg_)
+        else:
+            clusters.append(dict(items=[x], sigs=[sg_]))
+    out = []
+    for c in clusters:
+        its = c["items"]
+        srcs = sorted({i["src"] for i in its if i["src"]})
+        tones = [tone_any(i["title"]) for i in its]
+        tn = "-" if tones.count("-") > tones.count("+") else ("+" if tones.count("+") > tones.count("-") else "")
+        rep = max(its, key=lambda i: (bool(re.search(r"[一-鿿]", i["title"])), -len(i["title"])))
+        tg = []
+        for i in its:
+            for t in tags_of(i["title"]):
+                if t not in tg:
+                    tg.append(t)
+        out.append(dict(title=rep["title"], link=rep["link"], srcs=srcs, n=len(its), tone=tn, tags=tg[:3],
+                        ts=max(i["ts"] for i in its)))
+    out.sort(key=lambda c: (-len(c["srcs"]), -c["n"], -c["ts"]))
+    allsrc = sorted({i["src"] for i in items if i["src"]})
+    themes = {}
+    for c in out:
+        for t in c["tags"]:
+            themes[t] = themes.get(t, 0) + (len(c["srcs"]) or 1)
+    return dict(total=len(items), media=allsrc, clusters=out,
+                pos=sum(1 for c in out if c["tone"] == "+"), neg=sum(1 for c in out if c["tone"] == "-"),
+                themes=sorted(themes.items(), key=lambda kv: -kv[1])[:4])
+
+
+def digest_summary(dg):
+    if not dg or not dg["total"]:
+        return "近兩天沒有新聞"
+    th = "、".join(t for t, _ in dg["themes"][:3])
+    return (f"{dg['total']} 則新聞（{len(dg['media'])} 家媒體）歸納成 {len(dg['clusters'])} 件事，"
+            f"正面 {dg['pos']}、負面 {dg['neg']}" + (f"；主題：{th}" if th else ""))
+
+
+def cluster_html(c, e=html.escape):
+    tc = {"+": "up", "-": "down"}.get(c["tone"], "")
+    tl = {"+": "偏多", "-": "偏空"}.get(c["tone"], "中性")
+    tags = "".join(f'<span class="tag">{e(t)}</span>' for t in c["tags"])
+    who = "、".join(c["srcs"][:3]) + (f" 等 {len(c['srcs'])} 家" if len(c["srcs"]) > 3 else "")
+    return (f'<div class="news"><b class="{tc}">{tl}</b> <a href="{e(c["link"])}">{e(c["title"])}</a>'
+            f'<small>{tags}{e(who or "—")}・{c["n"]} 則報導</small></div>')
+
+
+def cluster_line(c):
+    tl = {"+": "+", "-": "-"}.get(c["tone"], "・")
+    return f"{tl} {c['title']}（{len(c['srcs']) or 1} 家）"
+
+
+TW_MARKET_SOURCES = [("gnews", "台股", ""), ("gnews", "台股 外資", ""), ("gnews", "台灣 經濟 央行", "")]
+
+
+def stock_sources(code, name):
+    return [("gnews", name, ""), ("gnews", f"{name} {code}", ""),
+            ("rss", f"https://tw.stock.yahoo.com/rss?s={code}", "Yahoo股市")]
+
+
+US_MARKET_SOURCES = [
+    ("gnews", "美股", ""),
+    ("gnews_en", "stock market", ""),
+    ("rss", "https://www.cnbc.com/id/10000664/device/rss/rss.html", "CNBC"),
+    ("rss", "https://feeds.content.dowjones.io/public/rss/mw_topstories", "MarketWatch"),
+    ("rss", "https://finance.yahoo.com/news/rssindex", "Yahoo Finance"),
+    ("rss", "https://www.federalreserve.gov/feeds/press_all.xml", "聯準會官網"),
+]
+
+
+def us_stock_sources(sym):
+    return [("rss", f"https://feeds.finance.yahoo.com/rss/2.0/headline?s={sym}&region=US&lang=en-US", "Yahoo Finance"),
+            ("gnews_en", f"{sym} stock", "")]
 
 
 def signals(code, p, hist, inst, rev, anns, news):
@@ -320,16 +525,19 @@ def signals(code, p, hist, inst, rev, anns, news):
         lights.append(("營收", r["yoy"] > 0, f"{r['ym']} 年增 {r['yoy']:+.1f}%"))
     else:
         lights.append(("營收", None, "沒有營收資料"))
-    texts = [a["title"] for a in anns if a["code"] == code] + [x["title"] for x in news]
-    tones = [tone(t) for t in texts]
-    if not texts:
+    dg = news or {}
+    score = sum((len(c["srcs"]) or 1) * (1 if c["tone"] == "+" else -1) for c in dg.get("clusters", []) if c["tone"])
+    for a in anns:
+        if a["code"] == code and tone(a["title"]):
+            score += 3 if tone(a["title"]) == "+" else -3
+    if not dg.get("total") and not any(a["code"] == code for a in anns):
         lights.append(("消息", None, "近兩天沒有消息"))
-    elif "-" in tones:
-        lights.append(("消息", False, f"{len(texts)} 則，{tones.count('-')} 則有負面字眼"))
-    elif "+" in tones:
-        lights.append(("消息", True, f"{len(texts)} 則，{tones.count('+')} 則有正面字眼"))
+    elif score > 0:
+        lights.append(("消息", True, f"正面消息較多（{digest_summary(dg)}）"))
+    elif score < 0:
+        lights.append(("消息", False, f"負面消息較多（{digest_summary(dg)}）"))
     else:
-        lights.append(("消息", None, f"{len(texts)} 則，看不出方向"))
+        lights.append(("消息", None, f"看不出方向（{digest_summary(dg)}）"))
     bull = sum(1 for _, v, _ in lights if v is True)
     bear = sum(1 for _, v, _ in lights if v is False)
     label = "偏多" if bull >= 3 and bear == 0 else ("偏空" if bear >= 2 else "中性")
@@ -349,14 +557,58 @@ def avg_vol(code, hist, k=20):
     return sum(v) / len(v) if v else None
 
 
-def paper_step(day, today, hist, inst, rev, anns, cfg):
+def in_bands(price, bands):
+    return not bands or any(lo <= price <= hi for lo, hi in bands)
+
+
+def band_text(bands):
+    return "/".join(f"{lo:g}–{hi:g}" for lo, hi in bands) + " 元" if bands else ""
+
+
+def small_screen(today, hist, inst, rev, anns, pc):
+    """小股觀察名單：價位在指定區間、法人 3 日買超、營收年增為正、沒有負面重訊、量夠。站上均線時另外標示。"""
+    if not pc or len(inst) < 1:
+        return []
+    neg = {a["code"] for a in anns if tone(a["title"]) == "-"}
+    out = []
+    for code, p in today.items():
+        if not is_stock(code) or code in neg or not in_bands(p["close"], pc.get("price_bands")):
+            continue
+        if p["value"] < pc["min_value_e8"]:
+            continue
+        r = rev.get(code)
+        if not r or r["yoy"] is None or r["yoy"] <= 0:
+            continue
+        buy = sum((t.get(code) or [0, 0])[0] + (t.get(code) or [0, 0])[1] for _, t in inst[:3])
+        if buy <= 0:
+            continue
+        m = ma(code, today, hist)
+        if m is not None and p["close"] <= m:
+            continue
+        trend = "站上均線" if m else "均線累積中"
+        av = avg_vol(code, hist) or p["vol"] or 1
+        out.append((buy / av, code, p, f"法人 3 日 +{buy:,} 張・營收年增 {r['yoy']:+.0f}%・{trend}"))
+    out.sort(key=lambda x: -x[0])
+    return [(c, p, x) for _, c, p, x in out[:pc.get("max_rows", 15)]]
+
+
+def paper_step(day, today, hist, inst, rev, anns, cfg, key="paper"):
     """每個交易日跑一次：先用今天開盤價成交昨天的訊號，再用今天收盤價產生明天的訊號。"""
-    pc = cfg["paper"]
-    path = DATA / "paper.json"
+    pc = cfg[key]
+    path = DATA / f"{key}.json"
     st = load_json(path) or dict(cash=pc["start_cash"], positions={}, pending=[], trades=[], history=[],
                                  loss_streak=0, pause_left=0, bench0=None, start=day)
     fee = lambda amt: max(pc["fee_min"], amt * pc["fee_pct"] / 100)  # noqa: E731
     done, notes = [], []
+    if st["history"] and st["history"][-1][0] == day:
+        # 同一天重跑：不重複成交，只顯示目前狀態
+        c50 = (today.get("0050") or {}).get("close")
+        eq = st["cash"] + sum(ps["shares"] * (today.get(c, {}).get("close") or ps["entry"])
+                              for c, ps in st["positions"].items())
+        return dict(st=st, equity=eq, ret=(eq / pc["start_cash"] - 1) * 100,
+                    bench=(c50 / st["bench0"] - 1) * 100 if c50 and st["bench0"] else None,
+                    done=[], notes=["今天已經計算過，這次只更新畫面"], wins=sum(1 for t in st["trades"] if t["pnl"] > 0),
+                    today=today, key=key)
 
     # 1) 開盤成交
     keep = []
@@ -432,7 +684,7 @@ def paper_step(day, today, hist, inst, rev, anns, cfg):
     elif c50 <= m50:
         notes.append(f"0050 收在 20 日均線 {m50:,.2f} 之下，大盤偏弱，不開新倉")
     elif slots <= 0:
-        notes.append("持股已滿 4 檔")
+        notes.append(f"持股已滿 {pc['max_positions']} 檔")
     elif len(inst) < 3:
         notes.append("法人資料不足 3 天，暫不開新倉")
     else:
@@ -440,6 +692,8 @@ def paper_step(day, today, hist, inst, rev, anns, cfg):
         cands = []
         for code, p in today.items():
             if not is_stock(code) or code in st["positions"] or code in neg or p["value"] < pc["min_value_e8"]:
+                continue
+            if not in_bands(p["close"], pc.get("price_bands")):
                 continue
             m = ma(code, today, hist)
             r = rev.get(code)
@@ -468,15 +722,15 @@ def paper_step(day, today, hist, inst, rev, anns, cfg):
     wins = [t for t in st["trades"] if t["pnl"] > 0]
     return dict(st=st, equity=eq, ret=(eq / pc["start_cash"] - 1) * 100,
                 bench=(c50 / st["bench0"] - 1) * 100 if c50 and st["bench0"] else None,
-                done=done, notes=notes, wins=len(wins), today=today)
+                done=done, notes=notes, wins=len(wins), today=today, key=key)
 
 
 def paper_html(ps, cfg):
     e = html.escape
-    st, pc = ps["st"], cfg["paper"]
+    st, pc = ps["st"], cfg[ps.get("key", "paper")]
     out = (f'<div class="grid"><div><div class="lbl">模擬總資產</div><div>NT${ps["equity"]:,.0f}</div></div>'
            f'<div><div class="lbl">報酬（同期 0050）</div><div><span class="{cls(ps["ret"])}">{sg(ps["ret"], 1, "%")}</span>'
-           f'<small>（{sg(ps["bench"], 1, "%")}）</small></div></div></div>')
+           f'<small>({sg(ps["bench"], 1, "%")})</small></div></div></div>')
     for code, pos in st["positions"].items():
         c = (ps["today"].get(code) or {}).get("close") or pos["entry"]
         pct = (c / pos["entry"] - 1) * 100
@@ -499,22 +753,23 @@ def paper_html(ps, cfg):
     t = st["trades"]
     if t:
         out += (f'<h2 style="margin-top:12px">已平倉<small>{len(t)} 筆・勝率 {ps["wins"] / len(t):.0%}</small></h2>'
-                + "".join(f'<div class="news">{e(x["code"])} {e(x["name"])}　<span class="{cls(x["pnl"])}">'
+                + "".join(f'<div class="news">{e(x["code"])} {e(x["name"])} <span class="{cls(x["pnl"])}">'
                           f'{x["pnl"]:+,} 元</span><small>{x["d_in"]} → {x["d_out"]}・{e(x["reason"])}</small></div>'
                           for x in t[-8:][::-1]))
-    return (f'<section><h2>模擬交易<small>起始 NT${pc["start_cash"]:,}・{st["start"]} 開始</small></h2>{out}'
-            f'<p class="muted">規則：0050 站上 20 日均線才開新倉；四燈全亮才買；每檔風險 {pc["risk_pct"]}%、停損 -{pc["stop_pct"]}%、'
+    bt = band_text(pc.get("price_bands"))
+    return (f'<section><h2>{e(pc.get("title", "模擬交易"))}<small>起始 NT${pc["start_cash"]:,}・{st["start"]} 開始</small></h2>{out}'
+            f'<p class="muted">規則：{"只買 " + bt + " 的股票；" if bt else ""}0050 站上 20 日均線才開新倉；四燈全亮才買；每檔風險 {pc["risk_pct"]}%、停損 -{pc["stop_pct"]}%、'
             f'漲 {pc["tp_pct"]}% 賣一半、跌破 20 日均線全賣；最多 {pc["max_positions"]} 檔；連虧 {pc["pause_after_losses"]} 筆暫停。'
             f'用隔天開盤價成交，含手續費和證交稅。</p></section>')
 
 
-def paper_lines(ps):
+def paper_lines(ps, label="模擬"):
     st = ps["st"]
-    lines = [f"模擬：NT${ps['equity']:,.0f}（{sg(ps['ret'], 1, '%')}｜0050 {sg(ps['bench'], 1, '%')}）"]
+    lines = [f"{label}：NT${ps['equity']:,.0f}（{sg(ps['ret'], 1, '%')}｜0050 {sg(ps['bench'], 1, '%')}）"]
     for o in st["pending"]:
         name = o.get("name") or st["positions"].get(o["code"], {}).get("name", "")
         lines.append(f"明天{'買' if o['side'] == 'buy' else '賣'} {o['code']} {name}"
-                     + (f" {o['shares']:,} 股" if o["side"] == "buy" else "") + f"（{o['reason']}）")
+                     + (f" {o['shares']:,} 股" if o["side"] == "buy" else "") + f"({o['reason']})")
     return lines
 
 
@@ -549,6 +804,11 @@ def build_html(day, today, taiex, sectors, bfi, inst, watch, screens, cfg, info=
         parts.append('<section><h2>三大法人</h2><p class="muted">尚未公布</p></section>')
 
     info = info or {}
+    mk = info.get("market")
+    if mk and mk["clusters"]:
+        parts.append(f'<section><h2>台股消息面重點<small>{e(digest_summary(mk).split("，")[0])}</small></h2>'
+                     f'<p class="muted">{e(digest_summary(mk))}</p>'
+                     + "".join(cluster_html(c) for c in mk["clusters"][:5]) + '</section>')
     t0 = inst[0][1] if inst and inst[0][0].isoformat() == day else {}
     cards = []
     for code in watch:
@@ -568,19 +828,21 @@ def build_html(day, today, taiex, sectors, bfi, inst, watch, screens, cfg, info=
                             f'{e(k)}：{e(txt)}</div>' for k, v, txt in sig["lights"])
         for a in [a for a in info.get("anns", []) if a["code"] == code]:
             body += f'<div class="news"><span class="tag">重訊</span>{e(a["title"])}<small>{e(a["when"])}</small></div>'
-        for x in (info.get("news") or {}).get(code, []):
-            body += (f'<div class="news"><a href="{e(x["link"])}">{e(x["title"])}</a>'
-                     f'<small>{e(x["src"])}</small></div>')
+        dg = (info.get("news") or {}).get(code)
+        if dg and dg["clusters"]:
+            body += "".join(cluster_html(c) for c in dg["clusters"][:2])
         cards.append(f'<div class="stock">{stock_row(code, p, extra)}{body}</div>')
     parts.append(f'<section><h2>自選股</h2>{"".join(cards)}'
                  f'<p class="muted">燈號只是把四種公開資料整理在一起，不是買賣訊號。</p></section>')
 
     if info.get("paper"):
         parts.append(paper_html(info["paper"], cfg))
+    if info.get("paper_small"):
+        parts.append(paper_html(info["paper_small"], cfg))
 
     warn = [a for a in info.get("anns", []) if tone(a["title"]) == "-" and is_stock(a["code"])][:10]
     if warn:
-        rows = "".join(f'<div class="news"><b>{e(a["code"])} {e(a["name"])}</b>　{e(a["title"])}</div>' for a in warn)
+        rows = "".join(f'<div class="news"><b>{e(a["code"])} {e(a["name"])}</b> {e(a["title"])}</div>' for a in warn)
         parts.append(f'<section><h2>全市場警示重訊<small>{len(warn)}</small></h2>{rows}</section>')
 
     if sectors:
@@ -607,7 +869,7 @@ def build_html(day, today, taiex, sectors, bfi, inst, watch, screens, cfg, info=
             f"法人連買：連續 {sc['streak_days']} 天買超且合計 ≥ {sc['min_streak_lots']:,} 張。")
     gen = dt.datetime.now(TW).strftime("%H:%M")
     return wrap(f"台股日報 {day}", f'台股日報・{day}（{gen} 更新）<a href="us.html">美股晨報 →</a>', "".join(parts),
-                f"{notes}<p>{e(rule)}</p><p>資料來源：臺灣證券交易所公開資料（僅上市）。篩選結果不是買賣建議。</p>")
+                f"{notes}<p>{e(rule)}</p><p>新聞來源：Google 新聞（彙整鉅亨、經濟日報、工商時報、MoneyDJ、自由財經等）、Yahoo股市、公開資訊觀測站重訊；同一件事只列一次，依報導媒體數排序。</p><p>行情來源：臺灣證券交易所公開資料（僅上市）。篩選結果不是買賣建議。</p>")
 
 
 CSS = """
@@ -658,8 +920,14 @@ def build_message(day, today, taiex, bfi, watch, screens, cfg, info=None):
             tail = f"｜{sig['label']}（多{sig['bull']} 空{sig['bear']}）" if sig else ""
             tail += f"｜重訊 {nann}" if nann else ""
             lines.append(f"{code} {p['name']} {p['close']:,.2f} {sg(pct_of(p['close'], p['chg']), 2, '%')}{tail}")
+    mk = info.get("market")
+    if mk and mk["clusters"]:
+        lines.append("消息面：")
+        lines += [cluster_line(c) for c in mk["clusters"][:3]]
     if info.get("paper"):
         lines += paper_lines(info["paper"])
+    if info.get("paper_small"):
+        lines += paper_lines(info["paper_small"], "小股模擬")
     lines.append("篩選：" + "｜".join(f"{k} {len(v)}" for k, v in screens.items() if not k.startswith("_")))
     if cfg.get("page_url"):
         lines.append(f"完整報告：{cfg['page_url']}")
@@ -749,16 +1017,27 @@ def main_us(force=False):
                      f'<div class="{cls(sp["pct"])}">{sg(sp["pct"], 2, "%")}・近一月 {sg(sp["m1"], 1, "%")}</div></section>')
     parts.append("<section><h2>指數</h2>" + "".join(
         us_row(name, sym, q.get(sym)) for sym, name in us["indices"].items() if sym != "^GSPC") + "</section>")
-    tw_part = us_row("台積電 ADR", adr_line or "TSM（1 股 ADR = 5 股 2330）", tsm)
+    tw_part = us_row("台積電 ADR", adr_line or "TSM(1 股 ADR = 5 股 2330)", tsm)
     fx_part = us_row("美元／台幣", "", q.get(us["fx"])) if fx else ""
     parts.append(f"<section><h2>台股開盤參考</h2>{tw_part}{fx_part}</section>")
-    parts.append("<section><h2>美股自選</h2>" + "".join(
-        us_row(s, "", q.get(s)) for s in us["watchlist"] if s != "TSM") + "</section>")
+    mk = digest(collect(US_MARKET_SOURCES))
+    if mk["clusters"]:
+        parts.insert(1, f'<section><h2>美股消息面重點</h2><p class="muted">{html.escape(digest_summary(mk))}</p>'
+                     + "".join(cluster_html(c) for c in mk["clusters"][:6]) + "</section>")
+    rows = ""
+    for s in us["watchlist"]:
+        if s == "TSM":
+            continue
+        dg = digest(collect(us_stock_sources(s)), strip_words=(s,))
+        rows += us_row(s, digest_summary(dg) if dg["total"] else "", q.get(s))
+        rows += "".join(cluster_html(c) for c in dg["clusters"][:1])
+    parts.append("<section><h2>美股自選</h2>" + rows + "</section>")
     gen = dt.datetime.now(TW).strftime("%H:%M")
     DOCS.mkdir(exist_ok=True)
     (DOCS / "us.html").write_text(wrap(
         f"美股晨報 {day}", f'美股晨報・{day}（台灣 {gen} 更新）<a href="index.html">台股日報 →</a>', "".join(parts),
-        "<p>資料來源：Yahoo Finance（非官方）。漲紅跌綠，與台股慣例一致。"
+        "<p>新聞來源：Google 新聞（中英文）、CNBC、MarketWatch、Yahoo Finance、聯準會官網；同一件事只列一次，依報導媒體數排序。</p>"
+        "<p>行情來源：Yahoo Finance（非官方）。漲紅跌綠，與台股慣例一致。"
         f"ADR 溢價用最近一個台股交易日（{tw_day or '—'}）收盤計算。不是買賣建議。</p>"), encoding="utf-8")
 
     lines = [f"🇺🇸 美股 {day}"]
@@ -773,6 +1052,9 @@ def main_us(force=False):
     picks = [f"{s} {sg(q[s]['pct'], 1, '%')}" for s in us["watchlist"] if s != "TSM" and q.get(s)]
     if picks:
         lines.append("自選：" + "｜".join(picks))
+    if mk["clusters"]:
+        lines.append("消息面：")
+        lines += [cluster_line(c) for c in mk["clusters"][:3]]
     if cfg.get("page_url"):
         lines.append(f"完整報告：{cfg['page_url'].rstrip('/')}/us.html")
     telegram("\n".join(lines))
@@ -783,7 +1065,8 @@ def main_us(force=False):
 # ---------------- 主流程 ----------------
 def main():
     cfg = load_json(ROOT / "config.json")
-    force = "--force" in sys.argv
+    # 手動按 Run workflow 時一定重新產生報告（排程執行時，同一天不重做）
+    force = "--force" in sys.argv or os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch"
     prices, pdate = fetch_prices()
     if not prices:
         print("抓不到收盤資料")
@@ -815,11 +1098,16 @@ def main():
     news = {}
     for code in cfg["watchlist"]:
         if code in prices:
-            news[code] = fetch_news(prices[code]["name"])
-            time.sleep(1)
+            nm = prices[code]["name"]
+            news[code] = digest(collect(stock_sources(code, nm)), strip_words=(nm, code))
+    market = digest(collect(TW_MARKET_SOURCES), strip_words=("台股",))
     sig = {c: signals(c, prices[c], hist, inst, rev, anns, news.get(c, [])) for c in cfg["watchlist"] if c in prices}
-    info = dict(anns=anns, rev=rev, news=news, sig=sig)
+    info = dict(anns=anns, rev=rev, news=news, sig=sig, market=market)
     info["paper"] = paper_step(day, prices, hist, inst, rev, anns, cfg)
+    if cfg.get("paper_small"):
+        info["paper_small"] = paper_step(day, prices, hist, inst, rev, anns, cfg, key="paper_small")
+        sp = cfg["paper_small"]
+        screens["小股觀察名單（" + band_text(sp.get("price_bands")) + "）"] = small_screen(prices, hist, inst, rev, anns, sp)
     DOCS.mkdir(exist_ok=True)
     (DOCS / "index.html").write_text(
         build_html(day, prices, taiex, sectors, bfi, inst, cfg["watchlist"], screens, cfg, info), encoding="utf-8")
@@ -828,6 +1116,6 @@ def main():
 
 if __name__ == "__main__":
     if "us" in sys.argv[1:]:
-        main_us(force="--force" in sys.argv)
+        main_us(force="--force" in sys.argv or os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch")
     else:
         main()

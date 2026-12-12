@@ -6,7 +6,7 @@
     "2308",
     "0050"
   ],
-  "page_url": "",
+  "page_url": "https://as12372000-debug.github.io/tw-daily/",
   "screens": {
     "avg_days": 20,
     "vol_mult": 2.0,
@@ -44,6 +44,26 @@
     "pause_days": 20,
     "fee_pct": 0.1425,
     "fee_min": 20,
-    "tax_pct": 0.3
+    "tax_pct": 0.3,
+    "title": "模擬交易（全部股票）"
+  },
+  "paper_small": {
+    "start_cash": 100000,
+    "risk_pct": 2,
+    "stop_pct": 8,
+    "tp_pct": 20,
+    "max_positions": 4,
+    "min_value_e8": 0.3,
+    "pause_after_losses": 3,
+    "pause_days": 20,
+    "fee_pct": 0.1425,
+    "fee_min": 20,
+    "tax_pct": 0.3,
+    "title": "小股模擬（10–20、40–60 元）",
+    "price_bands": [
+      [10, 20],
+      [40, 60]
+    ],
+    "max_rows": 15
   }
 }
