@@ -1031,9 +1031,10 @@ def main_us(force=False):
         if s == "TSM":
             continue
         dg = digest(collect(us_stock_sources(s)), strip_words=(s,))
-        rows += us_row(s, digest_summary(dg) if dg["total"] else "", q.get(s))
+        label = f'{s} {us.get("names", {}).get(s, "")}'.strip()
+        rows += us_row(label, digest_summary(dg) if dg["total"] else "", q.get(s))
         rows += "".join(cluster_html(c) for c in dg["clusters"][:1])
-    parts.append("<section><h2>美股自選</h2>" + rows + "</section>")
+    parts.append(f"<section><h2>美股自選<small>{len([s for s in us['watchlist'] if s != 'TSM'])}</small></h2>" + rows + "</section>")
     gen = dt.datetime.now(TW).strftime("%H:%M")
     DOCS.mkdir(exist_ok=True)
     (DOCS / "us.html").write_text(wrap(

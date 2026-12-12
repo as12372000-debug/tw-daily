@@ -27,11 +27,38 @@
     "watchlist": [
       "NVDA",
       "AAPL",
-      "AMD",
       "MSFT",
-      "AVGO"
+      "GOOGL",
+      "AMZN",
+      "META",
+      "TSLA",
+      "AVGO",
+      "AMD",
+      "QCOM",
+      "MU",
+      "INTC",
+      "ASML",
+      "ARM",
+      "ORCL"
     ],
-    "fx": "TWD=X"
+    "fx": "TWD=X",
+    "names": {
+      "NVDA": "輝達",
+      "AAPL": "蘋果",
+      "MSFT": "微軟",
+      "GOOGL": "Google",
+      "AMZN": "亞馬遜",
+      "META": "Meta",
+      "TSLA": "特斯拉",
+      "AVGO": "博通",
+      "AMD": "超微",
+      "QCOM": "高通",
+      "MU": "美光",
+      "INTC": "英特爾",
+      "ASML": "艾司摩爾",
+      "ARM": "安謀",
+      "ORCL": "甲骨文"
+    }
   },
   "paper": {
     "start_cash": 100000,
@@ -61,8 +88,14 @@
     "tax_pct": 0.3,
     "title": "小股模擬（10–20、40–60 元）",
     "price_bands": [
-      [10, 20],
-      [40, 60]
+      [
+        10,
+        20
+      ],
+      [
+        40,
+        60
+      ]
     ],
     "max_rows": 15
   }
