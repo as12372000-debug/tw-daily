@@ -787,7 +787,7 @@ def is_etf(code):
 
 
 def etf_sections(today, inst, cfg):
-    """ETF：常見 ETF、成交值前幾名、外資加投信買超前幾名。"""
+    """ETF：常見 ETF、成交值前幾名、外資加投信買超前幾名。inst 是當天的 {代號: [外資, 投信, 自營商, 合計]}。"""
     ec = cfg.get("etf") or {}
     top = ec.get("top", 10)
     inst = inst or {}
@@ -890,7 +890,7 @@ def build_html(day, today, taiex, sectors, bfi, inst, watch, screens, cfg, info=
             f'<span class="{cls(x["pct"])}">{sg(x["pct"], 2, "%")}</span></div>' for x in sectors)
         parts.append(f'<section><h2>類股</h2>{srows}</section>')
 
-    parts += etf_sections(today, inst, cfg)
+    parts += etf_sections(today, t0, cfg)
 
     for name, items in screens.items():
         if name.startswith("_"):
