@@ -860,6 +860,8 @@ def build_html(day, today, taiex, sectors, bfi, inst, watch, screens, cfg, info=
 
         def rx(c, x):
             r = rev.get(c)
+            if "營收年增" in x:
+                return x
             return x + (f"・營收年增 {r['yoy']:+.0f}%" if r and r["yoy"] is not None else "")
         body = "".join(stock_row(c, p, rx(c, x)) for c, p, x in items) or '<p class="muted">今天沒有符合的股票</p>'
         parts.append(f'<section><h2>{name}<small>{len(items)}</small></h2>{body}</section>')
