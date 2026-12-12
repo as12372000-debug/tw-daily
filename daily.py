@@ -782,6 +782,43 @@ def sg(v, d=2, suf=""):
     return "—" if v is None else f"{v:+,.{d}f}{suf}"
 
 
+def is_etf(code):
+    return code.startswith("00")
+
+
+def etf_sections(today, inst, cfg):
+    """ETF：常見 ETF、成交值前幾名、外資加投信買超前幾名。"""
+    ec = cfg.get("etf") or {}
+    top = ec.get("top", 10)
+    inst = inst or {}
+
+    def extra(code, p):
+        x = f"成交 {p['value']:,.1f} 億"
+        v = inst.get(code)
+        if v:
+            x += f"・外資 {v[0]:+,} 張・投信 {v[1]:+,} 張"
+        return x
+
+    def sec(title, codes, note=""):
+        rows = "".join(stock_row(c, today[c], extra(c, today[c])) for c in codes if c in today)
+        if not rows:
+            return ""
+        n = f'<p class="muted">{html.escape(note)}</p>' if note else ""
+        return f'<section><h2>{title}<small>{len([c for c in codes if c in today])}</small></h2>{rows}{n}</section>'
+
+    etfs = [c for c in today if is_etf(c)]
+    out = [sec("常見 ETF", ec.get("watchlist", []))]
+    by_value = sorted(etfs, key=lambda c: -today[c]["value"])[:top]
+    out.append(sec(f"ETF 成交值前 {top}", by_value))
+    min_v = ec.get("min_value_e8", 0.5)
+    buys = [(sum((inst.get(c) or [0, 0])[:2]), c) for c in etfs if today[c]["value"] >= min_v]
+    buys = [c for b, c in sorted(buys, reverse=True) if b > 0][:top]
+    out.append(sec(f"ETF 外資＋投信買超前 {top}", buys,
+                   "自營商多半是 ETF 造市的買賣，不列入。") if buys else
+               f'<section><h2>ETF 外資＋投信買超</h2><p class="muted">今天沒有買超的 ETF</p></section>')
+    return [x for x in out if x]
+
+
 def stock_row(code, p, extra=""):
     pct = pct_of(p["close"], p["chg"])
     e = html.escape
@@ -852,6 +889,8 @@ def build_html(day, today, taiex, sectors, bfi, inst, watch, screens, cfg, info=
             f'<span class="bar"><i class="{cls(x["pct"])}" style="width:{abs(x["pct"]) / mx * 100:.0f}%"></i></span>'
             f'<span class="{cls(x["pct"])}">{sg(x["pct"], 2, "%")}</span></div>' for x in sectors)
         parts.append(f'<section><h2>類股</h2>{srows}</section>')
+
+    parts += etf_sections(today, inst, cfg)
 
     for name, items in screens.items():
         if name.startswith("_"):
