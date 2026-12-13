@@ -261,6 +261,13 @@ def wan(b):
     return f"{b / 10000:,.1f} 萬".replace(".0 萬", " 萬")
 
 
+def region_of(unit):
+    for k, v in CFG["regions"].items():
+        if re.search(v["pattern"], unit or ""):
+            return k
+    return "T"
+
+
 def render_page(tpl, data, title="", force="", head=""):
     page = tpl.replace("/*DATA*/null", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
     page = page.replace('/*FORCE*/""', json.dumps(force))
@@ -274,6 +281,9 @@ def build(state):
     rows = []
     for key, t in state.get("tenders", {}).items():
         firms, basis = judge(t)
+        rg = region_of(t.get("unit", ""))
+        firms = {k: v for k, v in firms.items()
+                 if rg in CFG["firms"][k].get("region_order", CFG["default_region_order"])}
         if not firms:
             continue
         dl = roc_dt(t.get("deadline"))
