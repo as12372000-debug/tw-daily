@@ -63,6 +63,9 @@ main{padding:12px 12px 40px;max-width:720px;margin:auto}
 .note{color:var(--amb);font-size:12.5px;margin-top:6px}
 .acts{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
 .go{font-size:13.5px;font-weight:600;text-decoration:none}
+.prep{margin-left:auto;margin-right:14px;font-size:13px;font-weight:600;border:1px solid var(--acc);color:var(--acc);background:transparent;border-radius:999px;padding:3px 11px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
 .tog{font-size:12.5px;color:var(--mut);background:none;border:0;padding:0}
 .ftag{display:inline-block;font-size:11.5px;border-radius:5px;padding:0 6px;margin-right:4px;background:var(--accbg);color:var(--acc)}
 .empty{color:var(--mut);font-size:14px;padding:4px 4px 6px}
@@ -84,6 +87,7 @@ main{padding:12px 12px 40px;max-width:720px;margin:auto}
   <details class="box closed" id="closedBox"><summary id="closedSum"></summary><div class="regbody" id="closedList"></div></details>
   <details class="box"><summary>說明</summary><div class="foot" id="foot"></div></details>
 </main>
+<div class="toast" id="toast"></div>
 <script>
 const D=/*DATA*/null;
 const FORCE=/*FORCE*/"";
@@ -116,7 +120,7 @@ function card(r){
   <div class="u">${esc(short(r.unit))}${firm?"":" "+firms.map(k=>`<span class="ftag">${esc(D.firms[k].label)}</span>`).join("")}</div>
   <div class="row"><span class="amt">${wan(r.budget)}</span><span class="dl">截止 ${esc(dshort(r.deadline))}</span>${r.closed?"":`<span class="left${lcls(r)}">${esc(left(r))}</span>`}</div>
   <div class="more"><dl>${kv.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${note?`<div class="note">${esc(note)}</div>`:""}</div>
-  <div class="acts"><button class="tog" data-o>詳細 ▾</button><a class="go" href="${esc(r.url)}" target="_blank" rel="noopener">看公告 ↗</a></div>
+  <div class="acts"><button class="tog" data-o>詳細 ▾</button><button class="prep" data-p="${D.rows.indexOf(r)}">幫我準備</button><a class="go" href="${esc(r.url)}" target="_blank" rel="noopener">看公告 ↗</a></div>
 </div>`}
 function srow(r){return `<a class="srow" href="#${id(r)}" data-j="${id(r)}"><div class="st"><div class="tt">${r.new?'<span class="new">新</span>':""}${esc(r.title)}</div>
   <div class="ss">${esc(short(r.unit))}・${wan(r.budget)}・${esc(dshort(r.deadline))}</div></div><span class="left${lcls(r)}">${esc(left(r))}</span></a>`}
@@ -141,7 +145,14 @@ function render(){
   ${Object.entries(D.firms).map(([k,v])=>`<div><b>${esc(v.label)}</b>（${v.extra.map(esc).join("；")}）<ul><li>${v.items.map(esc).join("</li><li>")}</li></ul></div>`).join("")}
   <div>營業項目來自公開商業登記；清除、電器等執照依使用者自述，未查證。資料來源：政府電子採購網公告（經 g0v 開放 API），以招標公告為準。</div>`;
 }
+function prepText(r){const fm=Object.keys(r.firms).filter(k=>!firm||k===firm).map(k=>D.firms[k].label).join("、");
+  return `幫我準備標案：${fm}｜案號 ${r.job}｜${r.title}｜${r.unit}｜${wan(r.budget)}｜截止 ${r.deadline||"看公告"}｜公告連結 ${r.url}`}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove("show"),2200)}
+function copy(t){const ok=()=>toast("已複製，貼給 Claude"),fb=()=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.position="fixed";a.style.top="-1000px";document.body.appendChild(a);
+  a.select();a.setSelectionRange(0,t.length);let r=false;try{r=document.execCommand("copy")}catch(e){}document.body.removeChild(a);r?ok():prompt("長按全選複製，貼給 Claude",t)};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,fb);else fb()}
 document.addEventListener("click",e=>{
+  const p=e.target.closest("[data-p]");if(p){copy(prepText(D.rows[+p.dataset.p]));return}
   const f=e.target.closest("[data-f]"),b=e.target.closest("[data-b]"),o=e.target.closest("[data-o]"),j=e.target.closest("[data-j]");
   if(f&&!FORCE){firm=f.dataset.f;localStorage.setItem("tender.firm",firm);const u=new URL(location);firm?u.searchParams.set("firm",firm):u.searchParams.delete("firm");history.replaceState(null,"",u);render()}
   if(b){band=+b.dataset.b;render();window.scrollTo({top:0})}
