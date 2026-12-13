@@ -2,45 +2,72 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>/*TITLE*/區公所標案追蹤</title>
 <!--HEAD-->
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--ink:#1d232b;--mut:#6b7480;--line:#e3e6ea;--acc:#0f766e;--warn:#b45309;--red:#c0262d;--chip:#eef1f4}
-@media (prefers-color-scheme:dark){:root{--bg:#121518;--card:#1c2025;--ink:#e8ebee;--mut:#9aa3ad;--line:#2b3138;--acc:#2dd4bf;--warn:#f59e0b;--red:#f87171;--chip:#262b31}}
+:root{--bg:#eef1f4;--card:#fff;--ink:#1b2129;--mut:#6b7480;--line:#dde2e7;--acc:#0f766e;--accbg:#e3f3f1;--red:#c0262d;--redbg:#fdecec;--amb:#b45309;--chip:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1215;--card:#1a1f24;--ink:#e8ebee;--mut:#98a2ac;--line:#2a3036;--acc:#2dd4bf;--accbg:#13302d;--red:#f87171;--redbg:#3a1c1e;--amb:#f59e0b;--chip:#1a1f24}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
-header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 14px 8px;border-bottom:1px solid var(--line)}
-h1{font-size:19px;margin:0}
-.upd{color:var(--mut);font-size:13px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+a{color:var(--acc)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 14px 8px;box-shadow:0 1px 0 var(--line)}
+h1{font-size:20px;margin:0;letter-spacing:.5px}
+.upd{color:var(--mut);font-size:12.5px;margin-top:1px}
 .seg{display:flex;gap:6px;margin-top:8px}
-.seg button,.chips button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:14px}
+.seg button,.chips button{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:13.5px}
 .seg button.on,.chips button.on{background:var(--acc);border-color:var(--acc);color:#fff}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-top:8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
 .chips button{white-space:nowrap;flex:none}
-.chips button .n{opacity:.75;margin-left:3px}
-main{padding:8px 12px 40px;max-width:760px;margin:auto}
-h2{font-size:16px;margin:18px 2px 8px;display:flex;align-items:center;gap:6px}
-h2 .n,h3 .n{color:var(--mut);font-weight:400;font-size:13px}
-h3{font-size:14px;margin:10px 4px 6px;color:var(--acc)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin:0 0 9px}
-.card.soon{border-left:4px solid var(--red)}
-.t{font-weight:600;line-height:1.35}
-.t a{color:inherit;text-decoration:none}
+.chips .n{opacity:.7;margin-left:4px;font-size:12px}
+main{padding:12px 12px 40px;max-width:720px;margin:auto}
+.box{background:var(--card);border-radius:14px;margin:0 0 14px;overflow:hidden;border:1px solid var(--line)}
+.box>summary,.box>.hd{list-style:none;display:flex;align-items:center;gap:8px;padding:12px 14px;font-weight:700;font-size:16.5px;cursor:pointer}
+.box>summary::-webkit-details-marker{display:none}
+.box>summary::after{content:"▾";margin-left:6px;color:var(--mut);transition:transform .15s}
+.box:not([open])>summary::after{transform:rotate(-90deg)}
+.cnt{margin-left:auto;background:var(--accbg);color:var(--acc);border-radius:999px;padding:1px 10px;font-size:14px}
+.cnt.z{background:transparent;color:var(--mut)}
+.soonbox{border-color:var(--red)}
+.soonbox>.hd{background:var(--redbg);color:var(--red)}
+.soonbox .cnt{background:var(--red);color:#fff}
+.srow{display:flex;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.srow .st{flex:1;min-width:0}
+.srow .tt{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .ss{font-size:12.5px;color:var(--mut)}
+.left{flex:none;font-size:12.5px;font-weight:700;border-radius:8px;padding:3px 8px;background:var(--line);color:var(--ink);white-space:nowrap}
+.left.hot{background:var(--red);color:#fff}
+.left.warm{background:var(--amb);color:#fff}
+.mr>summary{list-style:none;padding:9px 14px;border-top:1px solid var(--line);color:var(--red);font-size:14px;font-weight:600;cursor:pointer}
+.mr>summary::-webkit-details-marker{display:none}
+.mr[open]>summary{display:none}
+.regbody{padding:0 10px 10px}
+.card{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:9px;background:var(--card)}
+.card.hot{border-left:4px solid var(--red)}
+.top{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.t{flex:1;min-width:0;font-weight:600;font-size:15px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card.open .t{-webkit-line-clamp:unset;display:block}
+.new{display:inline-block;background:var(--red);color:#fff;font-size:11.5px;border-radius:5px;padding:0 5px;margin-right:5px;vertical-align:2px}
 .u{color:var(--mut);font-size:13px;margin-top:2px}
-.kv{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:14px}
-.kv b{font-weight:600}
-.dl.soon{color:var(--red);font-weight:700}
-.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 6px;margin-right:4px;background:var(--chip)}
-.new{background:var(--red);color:#fff}
-.firm{background:var(--acc);color:#fff}
-.why{font-size:12.5px;color:var(--mut);margin-top:5px}
-.empty{color:var(--mut);font-size:14px;padding:4px 4px 8px}
-details{margin-top:18px}
-summary{cursor:pointer;font-weight:600;padding:6px 2px}
+.row{display:flex;align-items:center;gap:10px;margin-top:7px}
+.amt{font-size:17px;font-weight:800;color:var(--acc)}
+.dl{margin-left:auto;font-size:13px;color:var(--mut);text-align:right}
+.more{display:none;margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);font-size:13.5px}
+.card.open .more{display:block}
+.more dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0}
+.more dt{color:var(--mut)}
+.more dd{margin:0;word-break:break-all}
+.note{color:var(--amb);font-size:12.5px;margin-top:6px}
+.acts{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.go{font-size:13.5px;font-weight:600;text-decoration:none}
+.tog{font-size:12.5px;color:var(--mut);background:none;border:0;padding:0}
+.ftag{display:inline-block;font-size:11.5px;border-radius:5px;padding:0 6px;margin-right:4px;background:var(--accbg);color:var(--acc)}
+.empty{color:var(--mut);font-size:14px;padding:4px 4px 6px}
 .closed .card{opacity:.6}
-.foot{font-size:13px;color:var(--mut);margin-top:24px;line-height:1.6}
+.foot{font-size:13px;color:var(--mut);line-height:1.6;padding:0 14px 12px}
 .foot ul{padding-left:18px;margin:4px 0}
 </style>
 </head>
@@ -52,10 +79,10 @@ summary{cursor:pointer;font-weight:600;padding:6px 2px}
   <div class="chips" id="bandChips"></div>
 </header>
 <main>
-  <section id="soon"></section>
-  <section id="list"></section>
-  <details class="closed" id="closedBox"><summary id="closedSum"></summary><div id="closedList"></div></details>
-  <div class="foot" id="foot"></div>
+  <div id="soon"></div>
+  <div id="list"></div>
+  <details class="box closed" id="closedBox"><summary id="closedSum"></summary><div class="regbody" id="closedList"></div></details>
+  <details class="box"><summary>說明</summary><div class="foot" id="foot"></div></details>
 </main>
 <script>
 const D=/*DATA*/null;
@@ -67,48 +94,60 @@ let firm=FORCE||q.get("firm")||localStorage.getItem("tender.firm")||"";
 let band=-1;
 const now=new Date();
 const SOON_MS=3*86400000;
+const shut=new Set(JSON.parse(localStorage.getItem("tender.shut."+(FORCE||"all"))||"[]"));
 function wan(b){if(b==null)return"金額未公開";const w=b/10000;return(w>=100?Math.round(w).toLocaleString():(Math.round(w*10)/10))+" 萬"}
-function left(r){if(!r.dl)return"";const ms=new Date(r.dl)-now;if(ms<0)return"已截止";const d=Math.floor(ms/86400000),h=Math.floor(ms%86400000/3600000);return d>0?`剩 ${d} 天`:`剩 ${h} 小時`}
-function short(u){return(u||"").replace(/^臺南市|^高雄市/,"").replace(/區公所$/,"區")}
+function ms(r){return r.dl?new Date(r.dl)-now:null}
+function left(r){const m=ms(r);if(m==null)return"";if(m<0)return"已截止";const d=Math.floor(m/86400000),h=Math.floor(m%86400000/3600000);return d>0?`剩 ${d} 天`:`剩 ${h} 小時`}
+function lcls(r){const m=ms(r);return m==null||m<0?"":m<SOON_MS?" hot":m<7*86400000?" warm":""}
+function dshort(s){const m=/(\d+)\/(\d+)\/(\d+)\s*(\d+:\d+)?/.exec(s||"");return m?`${+m[2]}/${+m[3]}${m[4]?" "+m[4]:""}`:(s||"看公告")}
+function short(u){return(u||"").replace(/^臺南市|^高雄市/,"")}
 function vis(r){return!firm||r.firms[firm]}
 function reg(r){for(const[k,v]of Object.entries(D.regions))if(new RegExp(v.pattern).test(r.unit))return k;return"T"}
 function ro(){return(firm&&D.firms[firm].region_order)||D.region_order}
-function byRegion(rs){const o=ro();return rs.slice().sort((a,b)=>(o.indexOf(reg(a))-o.indexOf(reg(b)))||(a.dl||"9").localeCompare(b.dl||"9"))}
-function grouped(rs){return ro().map(k=>{const g=rs.filter(r=>reg(r)===k);return g.length?`<h3>${esc(D.regions[k].label)} <span class="n">${g.length} 件</span></h3>`+g.map(card).join(""):""}).join("")}
+function id(r){return"c"+D.rows.indexOf(r)}
+function inBand(r){return band<0||r.band===band}
 function card(r){
-  const soon=!r.closed&&r.dl&&(new Date(r.dl)-now)<SOON_MS;
   const firms=Object.keys(r.firms).filter(k=>!firm||k===firm);
-  const why=firms.map(k=>`${esc(D.firms[k].label)}：${r.firms[k].map(esc).join("、")}`).join("；");
-  return `<div class="card${soon?" soon":""}">
-  <div class="t">${r.new?'<span class="tag new">新</span>':""}<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a></div>
-  <div class="u">${esc(short(r.unit))}　案號 ${esc(r.job)}${r.method?"　"+esc(r.method):""}</div>
-  <div class="kv"><span>預算 <b>${wan(r.budget)}</b></span><span class="dl${soon?" soon":""}">截止 <b>${esc(r.deadline||"看公告")}</b> ${esc(left(r))}</span><span>押標金 ${esc(r.bond||"看公告")}</span></div>
-  <div class="why">${firms.map(k=>`<span class="tag firm">${esc(D.firms[k].label)}</span>`).join("")}${why}${r.pending?"（公告細節還沒讀到，下次更新會再試；先點案名看原公告）":(r.basis==="案名推定"?"（資格摘要沒寫營業項目，依案名推定，投之前看招標文件）":"")}</div>
+  const note=r.pending?"公告細節還沒讀到，下次更新會再試，先看原公告":(r.basis==="案名推定"?"資格摘要沒寫營業項目，依案名推定，投之前看招標文件":"");
+  const kv=[["案號",r.job],["招標方式",r.method],["押標金",r.bond||"看公告"],["開標",r.open_time],["履約地點",r.place],["類別",r.category],
+    ...firms.map(k=>[firm?"符合項目":D.firms[k].label,r.firms[k].join("、")])].filter(x=>x[1]);
+  return `<div class="card${lcls(r)===" hot"&&!r.closed?" hot":""}" id="${id(r)}">
+  <div class="top" data-o><div class="t">${r.new?'<span class="new">新</span>':""}${esc(r.title)}</div></div>
+  <div class="u">${esc(short(r.unit))}${firm?"":" "+firms.map(k=>`<span class="ftag">${esc(D.firms[k].label)}</span>`).join("")}</div>
+  <div class="row"><span class="amt">${wan(r.budget)}</span><span class="dl">截止 ${esc(dshort(r.deadline))}</span>${r.closed?"":`<span class="left${lcls(r)}">${esc(left(r))}</span>`}</div>
+  <div class="more"><dl>${kv.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${note?`<div class="note">${esc(note)}</div>`:""}</div>
+  <div class="acts"><button class="tog" data-o>詳細 ▾</button><a class="go" href="${esc(r.url)}" target="_blank" rel="noopener">看公告 ↗</a></div>
 </div>`}
+function srow(r){return `<a class="srow" href="#${id(r)}" data-j="${id(r)}"><div class="st"><div class="tt">${r.new?'<span class="new">新</span>':""}${esc(r.title)}</div>
+  <div class="ss">${esc(short(r.unit))}・${wan(r.budget)}・${esc(dshort(r.deadline))}</div></div><span class="left${lcls(r)}">${esc(left(r))}</span></a>`}
 function render(){
-  $("#upd").textContent=`更新：${D.updated}（每天早上 7:30、下午 1:30 自動更新）`;
-  const fs=[["","兩家都看"],...Object.entries(D.firms).map(([k,v])=>[k,"只看 "+v.label])];
-  if(FORCE)$("#firmSeg").style.display="none";else $("#firmSeg").innerHTML=fs.map(([k,l])=>`<button data-f="${k}" class="${k===firm?"on":""}">${esc(l)}</button>`).join("");
+  $("#upd").textContent=`${D.updated} 更新・每天 7:30、13:30 自動更新`;
+  if(FORCE)$("#firmSeg").style.display="none";
+  else $("#firmSeg").innerHTML=[["","兩家都看"],...Object.entries(D.firms).map(([k,v])=>[k,v.label])].map(([k,l])=>`<button data-f="${k}" class="${k===firm?"on":""}">${esc(l)}</button>`).join("");
   const open=D.rows.filter(r=>!r.closed&&vis(r));
   const cnt=D.bands.map((_,i)=>open.filter(r=>r.band===i).length);
-  $("#bandChips").innerHTML=`<button data-b="-1" class="${band<0?"on":""}">全部<span class="n">${open.length}</span></button>`+
-    D.bands.map((b,i)=>`<button data-b="${i}" class="${band===i?"on":""}">${esc(b)}<span class="n">${cnt[i]}</span></button>`).join("");
-  const soon=open.filter(r=>r.dl&&(new Date(r.dl)-now)<SOON_MS&&(band<0||r.band===band));
-  $("#soon").innerHTML=`<h2>⏰ 3 天內截止 <span class="n">${soon.length} 件</span></h2>`+(soon.length?grouped(byRegion(soon)):`<div class="empty">沒有 3 天內截止的</div>`);
-  const bands=band<0?D.bands.map((_,i)=>i):[band];
-  $("#list").innerHTML=ro().map(k=>{const rr=open.filter(r=>reg(r)===k&&(band<0||r.band===band));
-    return `<h2>📍 ${esc(D.regions[k].label)} <span class="n">${rr.length} 件</span></h2>`+(rr.length?bands.map(i=>{const rs=rr.filter(r=>r.band===i);
-      return rs.length?`<h3>${esc(D.bands[i])} <span class="n">${rs.length} 件</span></h3>`+rs.map(card).join(""):""}).join(""):`<div class="empty">目前沒有</div>`)}).join("");
+  $("#bandChips").innerHTML=`<button data-b="-1" class="${band<0?"on":""}">全部金額<span class="n">${open.length}</span></button>`+
+    D.bands.map((b,i)=>cnt[i]?`<button data-b="${i}" class="${band===i?"on":""}">${esc(b)}<span class="n">${cnt[i]}</span></button>`:"").join("");
+  const o=ro();
+  const soon=open.filter(r=>inBand(r)&&r.dl&&ms(r)<SOON_MS).sort((a,b)=>(o.indexOf(reg(a))-o.indexOf(reg(b)))||a.dl.localeCompare(b.dl));
+  $("#soon").innerHTML=soon.length?`<section class="box soonbox"><div class="hd">⏰ 3 天內截止<span class="cnt">${soon.length}</span></div>${soon.slice(0,5).map(srow).join("")}${soon.length>5?`<details class="mr"><summary>再看 ${soon.length-5} 件 ▾</summary>${soon.slice(5).map(srow).join("")}</details>`:""}</section>`:"";
+  $("#list").innerHTML=o.map(k=>{const rr=open.filter(r=>reg(r)===k&&inBand(r));
+    return `<details class="box" data-r="${k}"${rr.length&&!shut.has(k)?" open":""}><summary>📍 ${esc(D.regions[k].label)}<span class="cnt${rr.length?"":" z"}">${rr.length}</span></summary>
+    <div class="regbody">${rr.length?rr.map(card).join(""):`<div class="empty">目前沒有${band<0?"":"這個金額的"}</div>`}</div></details>`}).join("");
   const cl=D.rows.filter(r=>r.closed&&vis(r)).sort((a,b)=>(b.dl||"").localeCompare(a.dl||""));
-  $("#closedSum").textContent=`已截止（近 14 天，${cl.length} 件）`;
+  $("#closedSum").innerHTML=`已截止（近 14 天）<span class="cnt z">${cl.length}</span>`;
   $("#closedList").innerHTML=cl.map(card).join("")||`<div class="empty">沒有</div>`;
-  $("#foot").innerHTML=`<div>範圍：${esc(D.units)}，只列${FORCE?"這家":"兩家"}公司營業項目符合的標案，依截止時間排序。「新」是今天第一次出現。</div>
+  $("#foot").innerHTML=`<div>範圍：${esc(D.units)}。只列${FORCE?"這家":"兩家"}公司營業項目符合的標案，依截止時間排序；「新」是今天第一次出現。點案名或「詳細」看押標金、案號等。</div>
   ${Object.entries(D.firms).map(([k,v])=>`<div><b>${esc(v.label)}</b>（${v.extra.map(esc).join("；")}）<ul><li>${v.items.map(esc).join("</li><li>")}</li></ul></div>`).join("")}
   <div>營業項目來自公開商業登記；清除、電器等執照依使用者自述，未查證。資料來源：政府電子採購網公告（經 g0v 開放 API），以招標公告為準。</div>`;
 }
-document.addEventListener("click",e=>{const f=e.target.closest("[data-f]"),b=e.target.closest("[data-b]");
+document.addEventListener("click",e=>{
+  const f=e.target.closest("[data-f]"),b=e.target.closest("[data-b]"),o=e.target.closest("[data-o]"),j=e.target.closest("[data-j]");
   if(f&&!FORCE){firm=f.dataset.f;localStorage.setItem("tender.firm",firm);const u=new URL(location);firm?u.searchParams.set("firm",firm):u.searchParams.delete("firm");history.replaceState(null,"",u);render()}
-  if(b){band=+b.dataset.b;render();window.scrollTo({top:0})}});
+  if(b){band=+b.dataset.b;render();window.scrollTo({top:0})}
+  if(o){const c=o.closest(".card");c.classList.toggle("open");const t=c.querySelector(".tog");if(t)t.textContent=c.classList.contains("open")?"收起 ▴":"詳細 ▾"}
+  if(j){e.preventDefault();const c=document.getElementById(j.dataset.j);if(c){const d=c.closest("details");if(d)d.open=true;c.classList.add("open");const t=c.querySelector(".tog");if(t)t.textContent="收起 ▴";c.scrollIntoView({behavior:"smooth",block:"center"})}}});
+document.addEventListener("toggle",e=>{const d=e.target;if(!d.dataset||!d.dataset.r)return;d.open?shut.delete(d.dataset.r):shut.add(d.dataset.r);localStorage.setItem("tender.shut."+(FORCE||"all"),JSON.stringify([...shut]))},true);
 render();
 </script>
 </body>
