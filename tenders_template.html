@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>區公所標案追蹤</title>
+<title>/*TITLE*/區公所標案追蹤</title>
+<!--HEAD-->
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1d232b;--mut:#6b7480;--line:#e3e6ea;--acc:#0f766e;--warn:#b45309;--red:#c0262d;--chip:#eef1f4}
 @media (prefers-color-scheme:dark){:root{--bg:#121518;--card:#1c2025;--ink:#e8ebee;--mut:#9aa3ad;--line:#2b3138;--acc:#2dd4bf;--warn:#f59e0b;--red:#f87171;--chip:#262b31}}
@@ -45,7 +46,7 @@ summary{cursor:pointer;font-weight:600;padding:6px 2px}
 </head>
 <body>
 <header>
-  <h1>區公所標案追蹤</h1>
+  <h1>/*TITLE*/區公所標案追蹤</h1>
   <div class="upd" id="upd"></div>
   <div class="seg" id="firmSeg"></div>
   <div class="chips" id="bandChips"></div>
@@ -58,10 +59,11 @@ summary{cursor:pointer;font-weight:600;padding:6px 2px}
 </main>
 <script>
 const D=/*DATA*/null;
+const FORCE=/*FORCE*/"";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const q=new URLSearchParams(location.search);
-let firm=q.get("firm")||localStorage.getItem("tender.firm")||"";
+let firm=FORCE||q.get("firm")||localStorage.getItem("tender.firm")||"";
 let band=-1;
 const now=new Date();
 const SOON_MS=3*86400000;
@@ -86,7 +88,7 @@ function card(r){
 function render(){
   $("#upd").textContent=`更新：${D.updated}（每天早上 7:30、下午 1:30 自動更新）`;
   const fs=[["","兩家都看"],...Object.entries(D.firms).map(([k,v])=>[k,"只看 "+v.label])];
-  $("#firmSeg").innerHTML=fs.map(([k,l])=>`<button data-f="${k}" class="${k===firm?"on":""}">${esc(l)}</button>`).join("");
+  if(FORCE)$("#firmSeg").style.display="none";else $("#firmSeg").innerHTML=fs.map(([k,l])=>`<button data-f="${k}" class="${k===firm?"on":""}">${esc(l)}</button>`).join("");
   const open=D.rows.filter(r=>!r.closed&&vis(r));
   const cnt=D.bands.map((_,i)=>open.filter(r=>r.band===i).length);
   $("#bandChips").innerHTML=`<button data-b="-1" class="${band<0?"on":""}">全部<span class="n">${open.length}</span></button>`+
@@ -100,12 +102,12 @@ function render(){
   const cl=D.rows.filter(r=>r.closed&&vis(r)).sort((a,b)=>(b.dl||"").localeCompare(a.dl||""));
   $("#closedSum").textContent=`已截止（近 14 天，${cl.length} 件）`;
   $("#closedList").innerHTML=cl.map(card).join("")||`<div class="empty">沒有</div>`;
-  $("#foot").innerHTML=`<div>範圍：${esc(D.units)}，只列兩家公司營業項目符合的標案，依截止時間排序。「新」是今天第一次出現。</div>
+  $("#foot").innerHTML=`<div>範圍：${esc(D.units)}，只列${FORCE?"這家":"兩家"}公司營業項目符合的標案，依截止時間排序。「新」是今天第一次出現。</div>
   ${Object.entries(D.firms).map(([k,v])=>`<div><b>${esc(v.label)}</b>（${v.extra.map(esc).join("；")}）<ul><li>${v.items.map(esc).join("</li><li>")}</li></ul></div>`).join("")}
   <div>營業項目來自公開商業登記；清除、電器等執照依使用者自述，未查證。資料來源：政府電子採購網公告（經 g0v 開放 API），以招標公告為準。</div>`;
 }
 document.addEventListener("click",e=>{const f=e.target.closest("[data-f]"),b=e.target.closest("[data-b]");
-  if(f){firm=f.dataset.f;localStorage.setItem("tender.firm",firm);const u=new URL(location);firm?u.searchParams.set("firm",firm):u.searchParams.delete("firm");history.replaceState(null,"",u);render()}
+  if(f&&!FORCE){firm=f.dataset.f;localStorage.setItem("tender.firm",firm);const u=new URL(location);firm?u.searchParams.set("firm",firm):u.searchParams.delete("firm");history.replaceState(null,"",u);render()}
   if(b){band=+b.dataset.b;render();window.scrollTo({top:0})}});
 render();
 </script>

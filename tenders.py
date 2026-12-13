@@ -261,6 +261,15 @@ def wan(b):
     return f"{b / 10000:,.1f} 萬".replace(".0 萬", " 萬")
 
 
+def render_page(tpl, data, title="", force="", head=""):
+    page = tpl.replace("/*DATA*/null", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
+    page = page.replace('/*FORCE*/""', json.dumps(force))
+    page = page.replace("<!--HEAD-->", head)
+    if title:
+        page = page.replace("/*TITLE*/區公所標案追蹤", title)
+    return page.replace("/*TITLE*/", "")
+
+
 def build(state):
     rows = []
     for key, t in state.get("tenders", {}).items():
@@ -292,9 +301,28 @@ def build(state):
                                         "first_seen", "qual", "closed_why", "pending")} for r in rows],
     }
     tpl = (ROOT / "tenders_template.html").read_text(encoding="utf-8")
-    page = tpl.replace("/*DATA*/null", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(page, encoding="utf-8")
+    OUT.write_text(render_page(tpl, data), encoding="utf-8")
+    for k, app in CFG.get("apps", {}).items():
+        d = dict(data)
+        d["firms"] = {k: data["firms"][k]}
+        d["region_order"] = data["firms"][k]["region_order"]
+        d["rows"] = [{**r, "firms": {k: r["firms"][k]}} for r in data["rows"] if k in r["firms"]]
+        out = OUT.parent / app["slug"]
+        out.mkdir(parents=True, exist_ok=True)
+        head = ('<link rel="manifest" href="manifest.webmanifest">\n'
+                f'<meta name="theme-color" content="{app["color"]}">\n'
+                '<meta name="apple-mobile-web-app-capable" content="yes">\n'
+                '<meta name="mobile-web-app-capable" content="yes">\n'
+                f'<meta name="apple-mobile-web-app-title" content="{app["short"]}">\n'
+                '<link rel="apple-touch-icon" href="apple-touch-icon.png">\n'
+                '<link rel="icon" href="icon-192.png">')
+        (out / "index.html").write_text(render_page(tpl, d, title=app["heading"], force=k, head=head), encoding="utf-8")
+        man = {"name": app["title"], "short_name": app["short"], "start_url": "./", "scope": "./",
+               "display": "standalone", "background_color": "#f6f7f9", "theme_color": app["color"], "lang": "zh-Hant",
+               "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+                         {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
+        (out / "manifest.webmanifest").write_text(json.dumps(man, ensure_ascii=False, indent=1), encoding="utf-8")
     n_open = sum(1 for r in rows if not r["closed"])
     print(f"網頁：可投且未截止 {n_open} 案，共列 {len(rows)} 案", file=sys.stderr)
 
