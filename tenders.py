@@ -261,6 +261,28 @@ def wan(b):
     return f"{b / 10000:,.1f} 萬".replace(".0 萬", " 萬")
 
 
+def needs_of(qual):
+    """從廠商資格摘要抓出要另外領的執照／證書（營業項目已另外比對），顯示在卡片上。"""
+    q = (qual or "").replace("⼟⽊包⼯業", "土木包工業")
+    out = []
+    m = re.search(r"([甲乙丙])級電器承裝業", q)
+    if m:
+        out.append(f"{m.group(1)}級電器承裝業")
+    elif "電器承裝業" in q:
+        out.append("電器承裝業")
+    if "樹木修剪" in q and ("證書" in q or "證照" in q):
+        out.append("樹木修剪合格證書")
+    if "廢棄物清除" in q:
+        out.append("廢棄物清除許可")
+    if "冷凍空調" in q:
+        out.append("冷凍空調業")
+    if "自來水管承裝" in q:
+        out.append("自來水管承裝商")
+    if "消防" in q and "設備" in q:
+        out.append("消防設備業")
+    return out
+
+
 def region_of(unit):
     for k, v in CFG["regions"].items():
         if re.search(v["pattern"], unit or ""):
@@ -281,6 +303,9 @@ def build(state):
     rows = []
     for key, t in state.get("tenders", {}).items():
         firms, basis = judge(t)
+        needs = needs_of(t.get("qual"))
+        firms = {k: v for k, v in firms.items()
+                 if not set(needs) & set(CFG["firms"][k].get("lacks", []))}
         rg = region_of(t.get("unit", ""))
         firms = {k: v for k, v in firms.items()
                  if rg in CFG["firms"][k].get("region_order", CFG["default_region_order"])}
@@ -292,7 +317,7 @@ def build(state):
             continue
         rows.append({**t, "key": key, "firms": firms, "basis": basis,
                      "dl": dl.isoformat() if dl else "", "closed": closed,
-                     "band": band_of(t.get("budget")), "new": t.get("first_seen") == TODAY})
+                     "band": band_of(t.get("budget")), "new": t.get("first_seen") == TODAY, "needs": needs})
     keep_days = CFG.get("archive_days", 14)
     cutoff = (NOW - dt.timedelta(days=keep_days)).isoformat()
     rows = [r for r in rows if not r["closed"] or (r["dl"] or r.get("closed", "")) >= cutoff[:10]]
@@ -308,7 +333,7 @@ def build(state):
         "units": CFG["units_label"],
         "rows": [{k: r.get(k) for k in ("unit", "job", "title", "budget", "deadline", "open_time", "bond", "place",
                                         "category", "method", "url", "firms", "basis", "dl", "closed", "band", "new",
-                                        "first_seen", "qual", "closed_why", "pending")} for r in rows],
+                                        "first_seen", "qual", "closed_why", "pending", "needs")} for r in rows],
     }
     tpl = (ROOT / "tenders_template.html").read_text(encoding="utf-8")
     OUT.parent.mkdir(parents=True, exist_ok=True)
