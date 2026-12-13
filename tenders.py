@@ -1,0 +1,247 @@
+"""區公所標案每日追蹤：抓政府採購公告（經 g0v 開放 API）→ 篩出兩家公司能投的 → 產生手機網頁 docs/tenders/index.html。
+GitHub Actions 每天自動執行；手動測試：python tenders.py
+設定在 tenders_config.json（機關、公司營業項目、金額分級）。
+"""
+import datetime as dt
+import html
+import json
+import os
+import pathlib
+import re
+import sys
+import time
+
+import requests
+
+ROOT = pathlib.Path(os.getenv("DAILY_ROOT", pathlib.Path(__file__).parent))
+CFG = json.loads((ROOT / "tenders_config.json").read_text(encoding="utf-8"))
+STATE = ROOT / "data" / "tenders.json"
+OUT = ROOT / "docs" / "tenders" / "index.html"
+API = "https://pcc-api.openfun.app/api"
+TW = dt.timezone(dt.timedelta(hours=8))
+NOW = dt.datetime.now(TW)
+TODAY = NOW.date().isoformat()
+
+S = requests.Session()
+S.headers["User-Agent"] = "Mozilla/5.0 (tw-daily tenders)"
+
+
+def get(url, tries=3):
+    for i in range(tries):
+        try:
+            r = S.get(url, timeout=40)
+            if r.status_code == 200:
+                return r.json()
+        except (requests.RequestException, ValueError):
+            pass
+        time.sleep(3 * (i + 1))
+    return None
+
+
+# ---------------- 解析 ----------------
+def field(detail, suffix):
+    """detail 的 key 是「採購資料:預算金額」這種，取最後一段相符的值。"""
+    for k, v in detail.items():
+        if k == suffix or k.endswith(":" + suffix):
+            if isinstance(v, str) and v.strip():
+                return v.strip()
+    return ""
+
+
+def money(s):
+    d = re.sub(r"[^\d]", "", s or "")
+    return int(d) if d else None
+
+
+def roc_dt(s):
+    """115/12/15 17:00 → datetime（台北時間）"""
+    m = re.search(r"(\d{2,3})/(\d{1,2})/(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?", s or "")
+    if not m:
+        return None
+    y, mo, d = int(m[1]) + 1911, int(m[2]), int(m[3])
+    hh, mm = (int(m[4]), int(m[5])) if m[4] else (17, 0)
+    try:
+        return dt.datetime(y, mo, d, hh, mm, tzinfo=TW)
+    except ValueError:
+        return None
+
+
+def unit_ok(name):
+    return bool(re.search(CFG["unit_pattern"], name or ""))
+
+
+OPEN_TYPES = ("招標公告", "公開取得", "公開徵求", "更正公告", "限制性招標")
+CLOSED_TYPES = ("決標", "無法決標", "撤銷", "廢標", "暫停")
+
+
+def is_open_type(t):
+    return any(x in t for x in OPEN_TYPES) and not any(x in t for x in CLOSED_TYPES) and "閱覽" not in t
+
+
+# ---------------- 資格判斷 ----------------
+def has_any(text, words):
+    return [w for w in words if w in text]
+
+
+def judge(t):
+    """回傳 {firm代號: 符合原因}。先看廠商資格摘要寫的營業項目，沒寫才用案名推定。"""
+    title, qual, cat = t["title"], t.get("qual", ""), t.get("category", "")
+    budget = t.get("budget")
+    if has_any(title, CFG["exclude_words"]):
+        return {}, ""
+    items = CFG["items"]  # code -> {name, words}
+    named = {code for code, it in items.items() if has_any(qual, [code] + it["words"])}
+    basis = "資格摘要"
+    if not named:
+        basis = "案名推定"
+        for rule in CFG["title_rules"]:
+            if has_any(title, rule["words"]) and (not rule.get("category") or rule["category"] in cat or not cat):
+                named |= set(rule["codes"])
+        if not named:
+            return {}, ""
+    res = {}
+    for fid, f in CFG["firms"].items():
+        ok = [c for c in f["items"] if c in named]
+        if not ok:
+            continue
+        cap = CFG.get("caps", {})
+        # 土木包工業有承攬金額上限；只靠這一項時超過就不算
+        if ok == ["E102011"] and budget and budget > cap.get("E102011", 7_200_000):
+            continue
+        res[fid] = [f"{c} {items[c]['name']}" + (f"（{items[c]['note']}）" if items[c].get("note") else "") for c in ok]
+    return res, basis
+
+
+# ---------------- 抓資料 ----------------
+def fetch_detail(unit_id, job):
+    j = get(f"{API}/tender?unit_id={requests.utils.quote(unit_id)}&job_number={requests.utils.quote(job)}")
+    return (j or {}).get("records") or []
+
+
+def update(state):
+    days = CFG.get("days_back", 30)
+    seen_jobs = {}
+    for i in range(days):
+        d = (NOW.date() - dt.timedelta(days=i)).strftime("%Y%m%d")
+        j = get(f"{API}/listbydate?date={d}")
+        recs = (j or {}).get("records") or []
+        for r in recs:
+            if unit_ok(r.get("unit_name")):
+                key = f"{r.get('unit_id')}|{r.get('job_number')}"
+                seen_jobs.setdefault(key, set()).add((r.get("brief") or {}).get("type", ""))
+        time.sleep(0.4)
+    print(f"近 {days} 天相關機關公告 {len(seen_jobs)} 案", file=sys.stderr)
+
+    tenders = state.setdefault("tenders", {})
+    for key, types in seen_jobs.items():
+        old = tenders.get(key)
+        # 已知且已結束的不再抓；還開著的每天重抓（可能有更正、延期、決標）
+        if old and old.get("closed"):
+            continue
+        unit_id, job = key.split("|", 1)
+        recs = fetch_detail(unit_id, job)
+        time.sleep(0.3)
+        if not recs:
+            continue
+        recs.sort(key=lambda r: str(r.get("date", "")))
+        last = recs[-1]
+        last_type = (last.get("brief") or {}).get("type", "")
+        bid = None
+        for r in reversed(recs):
+            if is_open_type((r.get("brief") or {}).get("type", "")) and r.get("detail"):
+                bid = r
+                break
+        if not bid:
+            continue
+        dtl = bid["detail"]
+        t = old or {"first_seen": TODAY}
+        budget = money(field(dtl, "預算金額")) or money(field(dtl, "預計金額"))
+        bond_amt = money(field(dtl, "押標金額度"))
+        bond_yes = field(dtl, "是否須繳納押標金")
+        t.update({
+            "unit": bid.get("unit_name") or field(dtl, "機關名稱"),
+            "job": job,
+            "title": field(dtl, "標案名稱") or (bid.get("brief") or {}).get("title", ""),
+            "category": field(dtl, "標的分類"),
+            "method": field(dtl, "招標方式"),
+            "level": field(dtl, "採購金額級距"),
+            "budget": budget,
+            "budget_public": field(dtl, "預算金額是否公開") != "否",
+            "deadline": field(dtl, "截止投標"),
+            "open_time": field(dtl, "開標時間"),
+            "bond": (f"{bond_amt:,} 元" if bond_amt else ("要繳" if bond_yes.startswith("是") else ("免" if bond_yes.startswith("否") else ""))),
+            "perf_bond": field(dtl, "是否須繳納履約保證金")[:1],
+            "place": field(dtl, "履約地點"),
+            "qual": field(dtl, "廠商資格摘要"),
+            "announce": field(dtl, "公告日"),
+            "url": dtl.get("url") or bid.get("url") or "",
+            "last_type": last_type,
+        })
+        if any(x in last_type for x in CLOSED_TYPES):
+            t["closed"] = TODAY
+            t["closed_why"] = last_type
+        tenders[key] = t
+    return state
+
+
+# ---------------- 網頁 ----------------
+def band_of(b):
+    if b is None:
+        return len(CFG["bands"])  # 金額未公開
+    for i, (lo, hi, _) in enumerate(CFG["bands"]):
+        if (lo is None or b > lo) and (hi is None or b <= hi):
+            return i
+    return len(CFG["bands"])
+
+
+def wan(b):
+    if b is None:
+        return "未公開"
+    return f"{b / 10000:,.1f} 萬".replace(".0 萬", " 萬")
+
+
+def build(state):
+    rows = []
+    for key, t in state.get("tenders", {}).items():
+        firms, basis = judge(t)
+        if not firms:
+            continue
+        dl = roc_dt(t.get("deadline"))
+        closed = bool(t.get("closed")) or (dl is not None and dl < NOW)
+        rows.append({**t, "key": key, "firms": firms, "basis": basis,
+                     "dl": dl.isoformat() if dl else "", "closed": closed,
+                     "band": band_of(t.get("budget")), "new": t.get("first_seen") == TODAY})
+    keep_days = CFG.get("archive_days", 14)
+    cutoff = (NOW - dt.timedelta(days=keep_days)).isoformat()
+    rows = [r for r in rows if not r["closed"] or (r["dl"] or r.get("closed", "")) >= cutoff[:10]]
+    rows.sort(key=lambda r: r["dl"] or "9999")
+    data = {
+        "updated": NOW.strftime("%Y-%m-%d %H:%M"),
+        "bands": [b[2] for b in CFG["bands"]] + ["金額未公開"],
+        "firms": {k: {"label": v["label"], "items": [f"{c} {CFG['items'][c]['name']}" for c in v["items"]],
+                      "extra": v.get("extra", [])} for k, v in CFG["firms"].items()},
+        "units": CFG["units_label"],
+        "rows": [{k: r.get(k) for k in ("unit", "job", "title", "budget", "deadline", "open_time", "bond", "place",
+                                        "category", "method", "url", "firms", "basis", "dl", "closed", "band", "new",
+                                        "first_seen", "qual", "closed_why")} for r in rows],
+    }
+    tpl = (ROOT / "tenders_template.html").read_text(encoding="utf-8")
+    page = tpl.replace("/*DATA*/null", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(page, encoding="utf-8")
+    n_open = sum(1 for r in rows if not r["closed"])
+    print(f"網頁：可投且未截止 {n_open} 案，共列 {len(rows)} 案", file=sys.stderr)
+
+
+def main():
+    state = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {}
+    if "build-only" not in sys.argv:
+        state = update(state)
+        state["updated"] = NOW.isoformat()
+        STATE.parent.mkdir(parents=True, exist_ok=True)
+        STATE.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
+    build(state)
+
+
+if __name__ == "__main__":
+    main()
