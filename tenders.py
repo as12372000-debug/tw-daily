@@ -372,8 +372,9 @@ def build(state):
             w = b / 10000
             return f"{round(w):,}萬" if w >= 100 else f"{round(w, 1):g}萬"
         open_rows = [r for r in d["rows"] if not r["closed"] and r["dl"]]
-        soon_cut = (NOW + dt.timedelta(days=3)).isoformat()
-        widget = {"firm": app["title"], "updated": data["updated"], "page": f"{app['slug']}/",
+        wdays = CFG.get("widget_days", 7)
+        soon_cut = (NOW + dt.timedelta(days=wdays)).isoformat()
+        widget = {"firm": app["title"], "updated": data["updated"], "days": wdays, "page": f"{app['slug']}/",
                   "counts": {"open": len(open_rows), "soon": sum(1 for r in open_rows if r["dl"] < soon_cut),
                              "new": sum(1 for r in open_rows if r["new"])},
                   "items": [{"title": re.sub(r"^(臺南市|高雄市)", "", re.sub(r"^[（(]?1\d\d[)）]?(年度|年)?", "", r["title"] or "")).strip() or r["title"], "unit": re.sub(r"^(臺南市|高雄市)", "", r["unit"] or ""),

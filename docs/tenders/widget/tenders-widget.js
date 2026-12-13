@@ -57,8 +57,11 @@ w.url = BASE + slug + "/";
 w.refreshAfterDate = new Date(Date.now() + 2 * 3600e3);
 
 const { d, offline } = await load();
-const items = d ? d.items.filter(i => left(i.dl).ms > 0) : [];
-const soon = items.filter(i => left(i.dl).ms < 3 * 864e5).length;
+// 天數由網站資料決定（目前 7 天），之後要改不用重貼程式碼。
+const DAYS = (d && d.days) || 7;
+const all = d ? d.items.filter(i => left(i.dl).ms > 0) : [];
+const items = all.filter(i => left(i.dl).ms < DAYS * 864e5);
+const soon = items.length;
 
 const hd = w.addStack();
 hd.centerAlignContent();
@@ -67,14 +70,14 @@ hd.addSpacer();
 if (d) txt(hd, "⏰" + soon, fam === "small" ? 12 : 13, soon ? C.red : C.mut, true);
 if (fam !== "small" && d) {
   const sub = w.addStack();
-  txt(sub, "可投 " + items.length + " 件・3 天內截止 " + soon + " 件" + (d.counts && d.counts.new ? "・新 " + d.counts.new : ""), 11, C.mut, false);
+  txt(sub, DAYS + " 天內截止 " + soon + " 件・全部可投 " + all.length + " 件" + (d.counts && d.counts.new ? "・新 " + d.counts.new : ""), 11, C.mut, false);
 }
 w.addSpacer(6);
 
 if (!d) {
   txt(w, "無法更新，稍後再試", 13, C.mut, false);
 } else if (!items.length) {
-  txt(w, "目前沒有可投的標案", 13, C.mut, false);
+  txt(w, DAYS + " 天內沒有要截止的標案", 13, C.mut, false);
 } else {
   items.slice(0, ROWS).forEach((i, n) => {
     const l = left(i.dl);
