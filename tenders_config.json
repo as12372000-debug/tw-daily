@@ -46,7 +46,7 @@
  },
  "firms": {
   "A": {
-   "label": "A 公司",
+   "label": "展耀",
    "items": [
     "A102080",
     "J101010",
@@ -391,9 +391,9 @@
   },
   "A": {
    "slug": "a",
-   "title": "A 公司標案",
-   "heading": "A 公司 標案",
-   "short": "A 標案",
+   "title": "展耀標案",
+   "heading": "展耀環境工程行 標案",
+   "short": "展耀標案",
    "color": "#1d4ed8"
   }
  }
