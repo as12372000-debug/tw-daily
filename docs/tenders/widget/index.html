@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>標案 iPhone 小工具</title>
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#1b2129;--mut:#6b7480;--line:#dde2e7;--acc:#0f766e}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1215;--card:#1a1f24;--ink:#e8ebee;--mut:#98a2ac;--line:#2a3036;--acc:#2dd4bf}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+main{max-width:640px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 14px 40px}
+h1{font-size:21px;margin:0 0 4px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+ol{margin:0;padding-left:22px}
+li{margin:0 0 10px}
+b{color:var(--acc)}
+.btn{display:block;width:100%;border:0;border-radius:12px;background:var(--acc);color:#fff;font-size:17px;font-weight:700;padding:13px;margin:0 0 10px}
+.alt{display:block;text-align:center;font-size:14px;color:var(--mut)}
+pre{background:var(--bg);border-radius:10px;padding:10px;font-size:11.5px;line-height:1.4;overflow:auto;max-height:240px;margin:10px 0 0;white-space:pre-wrap;word-break:break-all}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<main>
+<h1>標案 iPhone 小工具</h1>
+<p class="sub">主畫面直接看展耀最近要截止的標案，點一下打開標案網頁。</p>
+<div class="box">
+<button class="btn" id="copy">複製程式碼</button>
+<a class="alt" href="tenders-widget.js" download>或下載程式檔</a>
+<details><summary class="alt">看程式碼</summary><pre id="code">// 區公所標案 iPhone 小工具（Scriptable）
+// 小工具設定的 Parameter 打「展耀」或「鑫富」，沒填就是展耀。
+const BASE = &quot;https://as12372000-debug.github.io/tw-daily/tenders/&quot;;
+const FIRMS = { &quot;展耀&quot;: &quot;a&quot;, &quot;鑫富&quot;: &quot;xinfu&quot; };
+const param = String(args.widgetParameter || &quot;展耀&quot;).trim();
+const name = FIRMS[param] ? param : &quot;展耀&quot;;
+const slug = FIRMS[name];
+const fam = config.widgetFamily || &quot;large&quot;;
+const ROWS = { small: 2, medium: 3, large: 6, extraLarge: 6 }[fam] || 6;
+
+const C = {
+  bg: Color.dynamic(new Color(&quot;#ffffff&quot;), new Color(&quot;#1a1f24&quot;)),
+  ink: Color.dynamic(new Color(&quot;#1b2129&quot;), new Color(&quot;#e8ebee&quot;)),
+  mut: Color.dynamic(new Color(&quot;#6b7480&quot;), new Color(&quot;#98a2ac&quot;)),
+  acc: Color.dynamic(new Color(&quot;#0f766e&quot;), new Color(&quot;#2dd4bf&quot;)),
+  red: new Color(&quot;#d6333a&quot;),
+  amb: new Color(&quot;#d97706&quot;),
+};
+
+async function load() {
+  const fm = FileManager.local();
+  const cache = fm.joinPath(fm.cacheDirectory(), &quot;tenders-&quot; + slug + &quot;.json&quot;);
+  try {
+    const r = new Request(BASE + slug + &quot;/widget.json&quot;);
+    r.timeoutInterval = 15;
+    const d = await r.loadJSON();
+    if (!d || !Array.isArray(d.items)) throw new Error(&quot;bad data&quot;);
+    fm.writeString(cache, JSON.stringify(d));
+    return { d, offline: false };
+  } catch (e) {
+    if (fm.fileExists(cache)) return { d: JSON.parse(fm.readString(cache)), offline: true };
+    return { d: null, offline: true };
+  }
+}
+
+function left(iso) {
+  if (!iso) return { t: &quot;看公告&quot;, c: C.mut, ms: Infinity };
+  const ms = new Date(iso) - new Date();
+  if (ms &lt; 0) return { t: &quot;已截止&quot;, c: C.mut, ms };
+  const d = Math.floor(ms / 864e5), h = Math.floor((ms % 864e5) / 36e5);
+  const c = ms &lt; 3 * 864e5 ? C.red : ms &lt; 7 * 864e5 ? C.amb : C.mut;
+  return { t: d &gt; 0 ? &quot;剩&quot; + d + &quot;天&quot; : &quot;剩&quot; + h + &quot;時&quot;, c, ms };
+}
+
+function txt(stack, s, size, color, bold) {
+  const t = stack.addText(s);
+  t.font = bold ? Font.boldSystemFont(size) : Font.systemFont(size);
+  t.textColor = color;
+  t.lineLimit = 1;
+  return t;
+}
+
+const w = new ListWidget();
+w.backgroundColor = C.bg;
+w.setPadding(12, 14, 10, 14);
+w.url = BASE + slug + &quot;/&quot;;
+w.refreshAfterDate = new Date(Date.now() + 2 * 3600e3);
+
+const { d, offline } = await load();
+const items = d ? d.items.filter(i =&gt; left(i.dl).ms &gt; 0) : [];
+const soon = items.filter(i =&gt; left(i.dl).ms &lt; 3 * 864e5).length;
+
+const hd = w.addStack();
+hd.centerAlignContent();
+txt(hd, name + &quot; 標案&quot;, fam === &quot;small&quot; ? 13 : 15, C.ink, true);
+hd.addSpacer();
+if (d) txt(hd, &quot;⏰&quot; + soon, fam === &quot;small&quot; ? 12 : 13, soon ? C.red : C.mut, true);
+if (fam !== &quot;small&quot; &amp;&amp; d) {
+  const sub = w.addStack();
+  txt(sub, &quot;可投 &quot; + items.length + &quot; 件・3 天內截止 &quot; + soon + &quot; 件&quot; + (d.counts &amp;&amp; d.counts.new ? &quot;・新 &quot; + d.counts.new : &quot;&quot;), 11, C.mut, false);
+}
+w.addSpacer(6);
+
+if (!d) {
+  txt(w, &quot;無法更新，稍後再試&quot;, 13, C.mut, false);
+} else if (!items.length) {
+  txt(w, &quot;目前沒有可投的標案&quot;, 13, C.mut, false);
+} else {
+  items.slice(0, ROWS).forEach((i, n) =&gt; {
+    const l = left(i.dl);
+    if (fam === &quot;small&quot;) {
+      const t = w.addText(i.title);
+      t.font = Font.semiboldSystemFont(12); t.textColor = C.ink; t.lineLimit = 1;
+      const s = w.addStack();
+      txt(s, i.amount, 11, C.acc, true); s.addSpacer(4); txt(s, l.t, 11, l.c, true);
+    } else {
+      const r = w.addStack();
+      r.centerAlignContent();
+      if (i.url) r.url = i.url;
+      txt(r, (i.new ? &quot;🆕&quot; : &quot;&quot;) + i.title, 13, C.ink, false);
+      r.addSpacer(6);
+      txt(r, i.amount, 12, C.acc, true);
+      r.addSpacer(6);
+      txt(r, l.t, 12, l.c, true);
+      if (fam !== &quot;medium&quot; &amp;&amp; (i.unit || i.needs)) {
+        const s = w.addStack();
+        txt(s, i.unit + (i.needs ? &quot;・需：&quot; + i.needs : &quot;&quot;), 10.5, i.needs ? C.amb : C.mut, false);
+      }
+    }
+    if (n &lt; ROWS - 1) w.addSpacer(fam === &quot;small&quot; ? 3 : 4);
+  });
+}
+w.addSpacer();
+if (d) txt(w, (offline ? &quot;離線，顯示上次資料・&quot; : &quot;&quot;) + d.updated + &quot; 更新&quot;, 9.5, C.mut, false);
+
+if (config.runsInWidget) Script.setWidget(w);
+else await w.presentLarge();
+Script.complete();
+</pre></details>
+</div>
+<div class="box">
+<ol>
+<li>到 App Store 安裝免費的 <b>Scriptable</b>。</li>
+<li>回到這頁，按上面的 <b>複製程式碼</b>。</li>
+<li>打開 Scriptable，按右上角 <b>＋</b>，在空白處長按 <b>貼上</b>。點最上面的標題改名叫 <b>標案</b>，按 <b>Done</b>。</li>
+<li>回主畫面，長按空白處 → 左上角 <b>編輯</b> → <b>加入小工具</b>（舊版 iOS 是左上角 <b>＋</b>）→ 搜尋 <b>Scriptable</b> → 選中或大的尺寸 → <b>加入小工具</b>。</li>
+<li>長按剛加的小工具 → <b>編輯小工具</b> → Script 選 <b>標案</b>，Parameter 打 <b>展耀</b>。想看鑫富就打 <b>鑫富</b>，兩家都要就加兩個小工具。</li>
+</ol>
+</div>
+<p class="sub">小工具大約每兩小時自己更新一次，資料跟標案網頁一樣，每天 7:30、13:30 更新。沒網路時會顯示上次的資料。</p>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const code=document.getElementById("code").textContent;
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2200)}
+function fb(){const a=document.createElement("textarea");a.value=code;a.setAttribute("readonly","");a.style.position="fixed";a.style.top="-1000px";document.body.appendChild(a);a.select();a.setSelectionRange(0,code.length);let ok=false;try{ok=document.execCommand("copy")}catch(e){}document.body.removeChild(a);ok?toast("已複製，到 Scriptable 貼上"):(document.querySelector("details").open=true,toast("請長按下面的程式碼全選複製"))}
+document.getElementById("copy").onclick=()=>{navigator.clipboard&&window.isSecureContext?navigator.clipboard.writeText(code).then(()=>toast("已複製，到 Scriptable 貼上"),fb):fb()};
+</script>
+</body>
+</html>

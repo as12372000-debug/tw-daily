@@ -299,6 +299,15 @@ def render_page(tpl, data, title="", force="", head=""):
     return page.replace("/*TITLE*/", "")
 
 
+def build_widget_page():
+    src = (ROOT / "tenders_widget.js").read_text(encoding="utf-8")
+    tpl = (ROOT / "tenders_widget_page.html").read_text(encoding="utf-8")
+    out = OUT.parent / "widget"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "tenders-widget.js").write_text(src, encoding="utf-8")
+    (out / "index.html").write_text(tpl.replace("/*CODE*/", html.escape(src)), encoding="utf-8")
+
+
 def build(state):
     rows = []
     for key, t in state.get("tenders", {}).items():
@@ -357,7 +366,23 @@ def build(state):
                "display": "standalone", "background_color": "#f6f7f9", "theme_color": app["color"], "lang": "zh-Hant",
                "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
                          {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]}
+        def wan_txt(b):
+            if b is None:
+                return "未公開"
+            w = b / 10000
+            return f"{round(w):,}萬" if w >= 100 else f"{round(w, 1):g}萬"
+        open_rows = [r for r in d["rows"] if not r["closed"] and r["dl"]]
+        soon_cut = (NOW + dt.timedelta(days=3)).isoformat()
+        widget = {"firm": app["title"], "updated": data["updated"], "page": f"{app['slug']}/",
+                  "counts": {"open": len(open_rows), "soon": sum(1 for r in open_rows if r["dl"] < soon_cut),
+                             "new": sum(1 for r in open_rows if r["new"])},
+                  "items": [{"title": re.sub(r"^(臺南市|高雄市)", "", re.sub(r"^[（(]?1\d\d[)）]?(年度|年)?", "", r["title"] or "")).strip() or r["title"], "unit": re.sub(r"^(臺南市|高雄市)", "", r["unit"] or ""),
+                             "amount": wan_txt(r["budget"]), "dl": r["dl"], "new": r["new"],
+                             "needs": "、".join(r.get("needs") or []), "url": r["url"]}
+                            for r in sorted(open_rows, key=lambda r: r["dl"])]}
+        (out / "widget.json").write_text(json.dumps(widget, ensure_ascii=False), encoding="utf-8")
         (out / "manifest.webmanifest").write_text(json.dumps(man, ensure_ascii=False, indent=1), encoding="utf-8")
+    build_widget_page()
     n_open = sum(1 for r in rows if not r["closed"])
     print(f"網頁：可投且未截止 {n_open} 案，共列 {len(rows)} 案", file=sys.stderr)
 
