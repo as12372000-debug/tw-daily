@@ -38,13 +38,14 @@ def find_font():
     sys.exit("找不到中文字型（請安裝 fonts-wqy-zenhei）")
 
 
-FONT = find_font()
 _fonts = {}
 
 
 def F(s):
     if s not in _fonts:
-        _fonts[s] = ImageFont.truetype(FONT, s)
+        if "path" not in _fonts:
+            _fonts["path"] = find_font()
+        _fonts[s] = ImageFont.truetype(_fonts["path"], s)
     return _fonts[s]
 
 
