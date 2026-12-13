@@ -126,6 +126,13 @@ check("費城半導體" in us and "台積電 ADR" in us, "美股頁有指數和�
 tsm = 300 * 1.02 * 1.018; fx = 32 * 1.02 * 1.018; tw = 1000 * (1 + 0.003 * 21)
 want = f"{tsm * fx / 5 / tw * 100 - 100:+.1f}%"
 check(want in us, f"ADR 溢價計算正確（{want}）")
+sd = json.loads((tmp / "data" / "shorts.json").read_text(encoding="utf-8"))
+check(sd["taiex"]["pts"] == 123.45 and sd["bfi"]["外資"] > 45 and [w["code"] for w in sd["watch"]][0] == "2330",
+      "Shorts 資料有存（大盤、法人、自選股）")
+import shorts  # noqa: E402
+S = shorts.build_story(sd)
+txt = shorts.text_file(S)
+check("台股收紅 123 點" in S["title"] and "三大法人合計買超" in txt and "不構成投資建議" in txt, "Shorts 標題和說明欄正確")
 daily.main_us()
 shutil.copy(tmp / "docs" / "index.html", "/tmp/preview.html")
 shutil.copy(tmp / "docs" / "us.html", "/tmp/preview_us.html")

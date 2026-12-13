@@ -1105,6 +1105,31 @@ def main_us(force=False):
 
 
 # ---------------- 主流程 ----------------
+def save_shorts_data(day, prices, taiex, sectors, bfi, cfg):
+    """存一份當天的重點數字給 shorts.py 做影片用（data/shorts.json）。失敗不影響日報。"""
+    try:
+        watch = [dict(code=c, name=prices[c]["name"], close=prices[c]["close"],
+                      pct=round(pct_of(prices[c]["close"], prices[c]["chg"]), 2))
+                 for c in cfg["watchlist"] if c in prices]
+        secs = [dict(name=x["name"].replace("類指數", ""), pct=round(x["pct"], 2)) for x in sectors or []]
+        save_json(DATA / "shorts.json", dict(day=day, taiex=taiex, sectors=secs, bfi=bfi, watch=watch,
+                                             page_url=cfg.get("page_url", "")))
+    except Exception as ex:  # noqa: BLE001
+        print("Shorts 資料存檔失敗：", ex)
+
+
+def main_shorts_data():
+    """只抓做影片需要的資料（收盤價、指數、三大法人），不產生日報、不發 Telegram。"""
+    cfg = load_json(ROOT / "config.json")
+    prices, pdate = fetch_prices()
+    if not prices:
+        print("抓不到收盤資料")
+        sys.exit(1)
+    day = pdate or dt.datetime.now(TW).date().isoformat()
+    taiex, sectors = fetch_indices()
+    save_shorts_data(day, prices, taiex, sectors, fetch_bfi(dt.date.fromisoformat(day)), cfg)
+
+
 def main():
     cfg = load_json(ROOT / "config.json")
     # 手動按 Run workflow 時一定重新產生報告（排程執行時，同一天不重做）
@@ -1135,6 +1160,7 @@ def main():
     for old in sorted((DATA / "inst").glob("*.json"))[:-30]:
         old.unlink()
     bfi = fetch_bfi(d)
+    save_shorts_data(day, prices, taiex, sectors, bfi, cfg)
     screens = run_screens(prices, hist, inst, cfg)
     anns, rev = fetch_announcements(), fetch_revenue()
     news = {}
@@ -1157,7 +1183,9 @@ def main():
 
 
 if __name__ == "__main__":
-    if "us" in sys.argv[1:]:
+    if "shorts-data" in sys.argv[1:]:
+        main_shorts_data()
+    elif "us" in sys.argv[1:]:
         main_us(force="--force" in sys.argv or os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch")
     else:
         main()

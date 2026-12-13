@@ -5,6 +5,14 @@ on:
     - cron: "0 9 * * 1-5"
     - cron: "0 14 * * 1-5"
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "要做什麼"
+        type: choice
+        options:
+          - 全部重跑
+          - 只重做 Shorts
+        default: 全部重跑
 
 permissions:
   contents: write
@@ -21,11 +29,26 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests
+      - run: pip install requests pillow
       - run: python daily.py
+        if: inputs.mode != '只重做 Shorts'
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT: ${{ secrets.TG_CHAT }}
+      - run: python daily.py shorts-data
+        if: inputs.mode == '只重做 Shorts'
+      - name: shorts
+        # 影片做失敗也不影響日報網站
+        continue-on-error: true
+        env:
+          FORCE: ${{ inputs.mode == '只重做 Shorts' && '--force' || '' }}
+        run: |
+          if python shorts.py --check $FORCE; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq fonts-wqy-zenhei >/dev/null
+            command -v ffmpeg || sudo apt-get install -y -qq ffmpeg >/dev/null
+            python shorts.py $FORCE
+          fi
       - name: save
         run: |
           git config user.name "github-actions"

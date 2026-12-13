@@ -33,6 +33,12 @@
 
 兩份報告在同一個網站，頁面右上角可以互相切換。
 
+**台股 Shorts 短影片**（跟著台股日報一起跑）：每個交易日收盤後自動做一支約 30 秒的直式影片
+（1080×1920，大盤、三大法人、權值股、類股），連同標題、口播腳本、說明欄放在網站的
+`/shorts/` 頁面（例如 https://as12372000-debug.github.io/tw-daily/shorts/ ），保留最近 10 天。
+手機打開就能下載影片、按按鈕複製標題和說明欄，再自己上傳 YouTube（程式不會上傳到任何地方）。
+想重做當天的影片：Actions → 台股每日報告 → Run workflow → 選「只重做 Shorts」。
+
 ## 一、建立 GitHub 專案（Safari 開 github.com）
 1. 右上角「+」→ New repository，名稱例如 `tw-daily`，選 **Public**（免費 Pages 需要）→ Create
 2. 點「uploading an existing file」，把壓縮檔解開後的**所有檔案**上傳
