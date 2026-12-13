@@ -282,7 +282,10 @@ def build(state):
         "updated": NOW.strftime("%Y-%m-%d %H:%M"),
         "bands": [b[2] for b in CFG["bands"]] + ["金額未公開"],
         "firms": {k: {"label": v["label"], "items": [f"{c} {CFG['items'][c]['name']}" for c in v["items"]],
-                      "extra": v.get("extra", [])} for k, v in CFG["firms"].items()},
+                      "extra": v.get("extra", []), "region_order": v.get("region_order", CFG["default_region_order"])}
+                  for k, v in CFG["firms"].items()},
+        "regions": CFG["regions"],
+        "region_order": CFG["default_region_order"],
         "units": CFG["units_label"],
         "rows": [{k: r.get(k) for k in ("unit", "job", "title", "budget", "deadline", "open_time", "bond", "place",
                                         "category", "method", "url", "firms", "basis", "dl", "closed", "band", "new",

@@ -21,7 +21,8 @@ h1{font-size:19px;margin:0}
 .chips button .n{opacity:.75;margin-left:3px}
 main{padding:8px 12px 40px;max-width:760px;margin:auto}
 h2{font-size:16px;margin:18px 2px 8px;display:flex;align-items:center;gap:6px}
-h2 .n{color:var(--mut);font-weight:400;font-size:14px}
+h2 .n,h3 .n{color:var(--mut);font-weight:400;font-size:13px}
+h3{font-size:14px;margin:10px 4px 6px;color:var(--acc)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin:0 0 9px}
 .card.soon{border-left:4px solid var(--red)}
 .t{font-weight:600;line-height:1.35}
@@ -68,6 +69,10 @@ function wan(b){if(b==null)return"金額未公開";const w=b/10000;return(w>=100
 function left(r){if(!r.dl)return"";const ms=new Date(r.dl)-now;if(ms<0)return"已截止";const d=Math.floor(ms/86400000),h=Math.floor(ms%86400000/3600000);return d>0?`剩 ${d} 天`:`剩 ${h} 小時`}
 function short(u){return(u||"").replace(/^臺南市|^高雄市/,"").replace(/區公所$/,"區")}
 function vis(r){return!firm||r.firms[firm]}
+function reg(r){for(const[k,v]of Object.entries(D.regions))if(new RegExp(v.pattern).test(r.unit))return k;return"T"}
+function ro(){return(firm&&D.firms[firm].region_order)||D.region_order}
+function byRegion(rs){const o=ro();return rs.slice().sort((a,b)=>(o.indexOf(reg(a))-o.indexOf(reg(b)))||(a.dl||"9").localeCompare(b.dl||"9"))}
+function grouped(rs){return ro().map(k=>{const g=rs.filter(r=>reg(r)===k);return g.length?`<h3>${esc(D.regions[k].label)} <span class="n">${g.length} 件</span></h3>`+g.map(card).join(""):""}).join("")}
 function card(r){
   const soon=!r.closed&&r.dl&&(new Date(r.dl)-now)<SOON_MS;
   const firms=Object.keys(r.firms).filter(k=>!firm||k===firm);
@@ -87,10 +92,11 @@ function render(){
   $("#bandChips").innerHTML=`<button data-b="-1" class="${band<0?"on":""}">全部<span class="n">${open.length}</span></button>`+
     D.bands.map((b,i)=>`<button data-b="${i}" class="${band===i?"on":""}">${esc(b)}<span class="n">${cnt[i]}</span></button>`).join("");
   const soon=open.filter(r=>r.dl&&(new Date(r.dl)-now)<SOON_MS&&(band<0||r.band===band));
-  $("#soon").innerHTML=`<h2>⏰ 3 天內截止 <span class="n">${soon.length} 件</span></h2>`+(soon.length?soon.map(card).join(""):`<div class="empty">沒有 3 天內截止的</div>`);
+  $("#soon").innerHTML=`<h2>⏰ 3 天內截止 <span class="n">${soon.length} 件</span></h2>`+(soon.length?grouped(byRegion(soon)):`<div class="empty">沒有 3 天內截止的</div>`);
   const bands=band<0?D.bands.map((_,i)=>i):[band];
-  $("#list").innerHTML=bands.map(i=>{const rs=open.filter(r=>r.band===i);
-    return `<h2>${esc(D.bands[i])} <span class="n">${rs.length} 件</span></h2>`+(rs.length?rs.map(card).join(""):`<div class="empty">目前沒有這個金額的</div>`)}).join("");
+  $("#list").innerHTML=ro().map(k=>{const rr=open.filter(r=>reg(r)===k&&(band<0||r.band===band));
+    return `<h2>📍 ${esc(D.regions[k].label)} <span class="n">${rr.length} 件</span></h2>`+(rr.length?bands.map(i=>{const rs=rr.filter(r=>r.band===i);
+      return rs.length?`<h3>${esc(D.bands[i])} <span class="n">${rs.length} 件</span></h3>`+rs.map(card).join(""):""}).join(""):`<div class="empty">目前沒有</div>`)}).join("");
   const cl=D.rows.filter(r=>r.closed&&vis(r)).sort((a,b)=>(b.dl||"").localeCompare(a.dl||""));
   $("#closedSum").textContent=`已截止（近 14 天，${cl.length} 件）`;
   $("#closedList").innerHTML=cl.map(card).join("")||`<div class="empty">沒有</div>`;
