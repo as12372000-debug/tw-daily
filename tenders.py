@@ -49,8 +49,14 @@ def field(detail, suffix):
 
 
 def money(s):
-    d = re.sub(r"[^\d]", "", s or "")
-    return int(d) if d else None
+    s = (s or "").replace(",", "")
+    m = re.search(r"\d+(?:\.\d+)?", s)
+    if not m:
+        return None
+    v = float(m[0])
+    if "萬" in s[m.end():m.end() + 3]:
+        v *= 10000
+    return int(round(v))
 
 
 def roc_dt(s):
@@ -115,7 +121,9 @@ def judge(t):
 # ---------------- 抓資料 ----------------
 def fetch_detail(unit_id, job):
     j = get(f"{API}/tender?unit_id={requests.utils.quote(unit_id)}&job_number={requests.utils.quote(job)}")
-    return (j or {}).get("records") or []
+    if j is None:
+        return None  # 讀取失敗，下次再試
+    return j.get("records") or []
 
 
 def maybe_relevant(title):
@@ -136,7 +144,7 @@ def update(state):
             if unit_ok(r.get("unit_name")):
                 key = f"{r.get('unit_id')}|{r.get('job_number')}"
                 b = r.get("brief") or {}
-                e = seen.setdefault(key, {"types": set(), "title": ""})
+                e = seen.setdefault(key, {"types": set(), "title": "", "unit": r.get("unit_name", ""), "date": d})
                 e["types"].add(b.get("type", ""))
                 e["title"] = e["title"] or b.get("title", "")
         time.sleep(0.3)
@@ -146,7 +154,7 @@ def update(state):
     todo = []
     for key, e in seen.items():
         old = tenders.get(key)
-        if old and (old.get("closed") or old.get("fetched") == TODAY):
+        if old and (old.get("closed") or (old.get("fetched") == TODAY and not old.get("pending"))):
             continue
         if not old and not maybe_relevant(e["title"]):
             continue
@@ -160,17 +168,35 @@ def update(state):
         return key, fetch_detail(unit_id, job)
 
     deadline = time.time() + CFG.get("detail_budget_sec", 1200)
-    done = 0
-    with ThreadPoolExecutor(max_workers=6) as ex:
+    done, failed = 0, []
+    with ThreadPoolExecutor(max_workers=4) as ex:
         for key, recs in ex.map(one, todo):
             done += 1
             if done % 20 == 0:
-                print(f"  {done}/{len(todo)}", file=sys.stderr, flush=True)
-            if recs:
+                print(f"  {done}/{len(todo)}，失敗 {len(failed)}", file=sys.stderr, flush=True)
+            if recs is None:
+                failed.append(key)
+            elif recs:
                 apply_detail(tenders, key, recs)
-            if time.time() > deadline:
-                print("時間到，剩下的下次再讀", file=sys.stderr, flush=True)
-                break
+    # 失敗的慢慢重試
+    still = []
+    for key in failed:
+        if time.time() > deadline:
+            still.append(key)
+            continue
+        time.sleep(1.5)
+        _, recs = one(key)
+        if recs is None:
+            still.append(key)
+        elif recs:
+            apply_detail(tenders, key, recs)
+    # 還是讀不到的先用公告清單上的案名列出來，不讓它漏掉
+    for key in still:
+        e = seen[key]
+        if key not in tenders:
+            tenders[key] = {"first_seen": TODAY, "unit": e["unit"], "job": key.split("|", 1)[1],
+                            "title": e["title"], "pending": True, "listed": e["date"]}
+    print(f"讀細節失敗 {len(failed)}，重試後仍失敗 {len(still)}", file=sys.stderr, flush=True)
     return state
 
 
@@ -188,6 +214,7 @@ def apply_detail(tenders, key, recs):
         return
     dtl = bid["detail"]
     t = old or {"first_seen": TODAY}
+    t.pop("pending", None)
     budget = money(field(dtl, "預算金額")) or money(field(dtl, "預計金額"))
     bond_amt = money(field(dtl, "押標金額度"))
     bond_yes = field(dtl, "是否須繳納押標金")
@@ -239,6 +266,8 @@ def build(state):
             continue
         dl = roc_dt(t.get("deadline"))
         closed = bool(t.get("closed")) or (dl is not None and dl < NOW)
+        if t.get("pending") and t.get("listed", "") < (NOW - dt.timedelta(days=21)).strftime("%Y%m%d"):
+            continue
         rows.append({**t, "key": key, "firms": firms, "basis": basis,
                      "dl": dl.isoformat() if dl else "", "closed": closed,
                      "band": band_of(t.get("budget")), "new": t.get("first_seen") == TODAY})
@@ -254,7 +283,7 @@ def build(state):
         "units": CFG["units_label"],
         "rows": [{k: r.get(k) for k in ("unit", "job", "title", "budget", "deadline", "open_time", "bond", "place",
                                         "category", "method", "url", "firms", "basis", "dl", "closed", "band", "new",
-                                        "first_seen", "qual", "closed_why")} for r in rows],
+                                        "first_seen", "qual", "closed_why", "pending")} for r in rows],
     }
     tpl = (ROOT / "tenders_template.html").read_text(encoding="utf-8")
     page = tpl.replace("/*DATA*/null", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))

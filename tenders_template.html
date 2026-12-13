@@ -76,7 +76,7 @@ function card(r){
   <div class="t">${r.new?'<span class="tag new">新</span>':""}<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a></div>
   <div class="u">${esc(short(r.unit))}　案號 ${esc(r.job)}${r.method?"　"+esc(r.method):""}</div>
   <div class="kv"><span>預算 <b>${wan(r.budget)}</b></span><span class="dl${soon?" soon":""}">截止 <b>${esc(r.deadline||"看公告")}</b> ${esc(left(r))}</span><span>押標金 ${esc(r.bond||"看公告")}</span></div>
-  <div class="why">${firms.map(k=>`<span class="tag firm">${esc(D.firms[k].label)}</span>`).join("")}${why}${r.basis==="案名推定"?"（資格摘要沒寫營業項目，依案名推定，投之前看招標文件）":""}</div>
+  <div class="why">${firms.map(k=>`<span class="tag firm">${esc(D.firms[k].label)}</span>`).join("")}${why}${r.pending?"（公告細節還沒讀到，下次更新會再試；先點案名看原公告）":(r.basis==="案名推定"?"（資格摘要沒寫營業項目，依案名推定，投之前看招標文件）":"")}</div>
 </div>`}
 function render(){
   $("#upd").textContent=`更新：${D.updated}（每天早上 7:30、下午 1:30 自動更新）`;
