@@ -26,10 +26,10 @@ S = requests.Session()
 S.headers["User-Agent"] = "Mozilla/5.0 (tw-daily tenders)"
 
 
-def get(url, tries=3):
+def get(url, tries=2):
     for i in range(tries):
         try:
-            r = S.get(url, timeout=40)
+            r = S.get(url, timeout=25)
             if r.status_code == 200:
                 return r.json()
         except (requests.RequestException, ValueError):
@@ -118,70 +118,101 @@ def fetch_detail(unit_id, job):
     return (j or {}).get("records") or []
 
 
+def maybe_relevant(title):
+    if not title or has_any(title, CFG["exclude_words"]):
+        return False
+    words = [w for r in CFG["title_rules"] for w in r["words"]] + CFG.get("extra_title_words", [])
+    return bool(has_any(title, words))
+
+
 def update(state):
+    from concurrent.futures import ThreadPoolExecutor
     days = CFG.get("days_back", 30)
-    seen_jobs = {}
+    seen = {}
     for i in range(days):
         d = (NOW.date() - dt.timedelta(days=i)).strftime("%Y%m%d")
         j = get(f"{API}/listbydate?date={d}")
-        recs = (j or {}).get("records") or []
-        for r in recs:
+        for r in (j or {}).get("records") or []:
             if unit_ok(r.get("unit_name")):
                 key = f"{r.get('unit_id')}|{r.get('job_number')}"
-                seen_jobs.setdefault(key, set()).add((r.get("brief") or {}).get("type", ""))
-        time.sleep(0.4)
-    print(f"近 {days} 天相關機關公告 {len(seen_jobs)} 案", file=sys.stderr)
+                b = r.get("brief") or {}
+                e = seen.setdefault(key, {"types": set(), "title": ""})
+                e["types"].add(b.get("type", ""))
+                e["title"] = e["title"] or b.get("title", "")
+        time.sleep(0.3)
+    print(f"近 {days} 天相關機關公告 {len(seen)} 案", file=sys.stderr, flush=True)
 
     tenders = state.setdefault("tenders", {})
-    for key, types in seen_jobs.items():
+    todo = []
+    for key, e in seen.items():
         old = tenders.get(key)
-        # 已知且已結束的不再抓；還開著的每天重抓（可能有更正、延期、決標）
-        if old and old.get("closed"):
+        if old and (old.get("closed") or old.get("fetched") == TODAY):
             continue
+        if not old and not maybe_relevant(e["title"]):
+            continue
+        if not old and not any(is_open_type(t) for t in e["types"]):
+            continue
+        todo.append(key)
+    print(f"要讀細節 {len(todo)} 案", file=sys.stderr, flush=True)
+
+    def one(key):
         unit_id, job = key.split("|", 1)
-        recs = fetch_detail(unit_id, job)
-        time.sleep(0.3)
-        if not recs:
-            continue
-        recs.sort(key=lambda r: str(r.get("date", "")))
-        last = recs[-1]
-        last_type = (last.get("brief") or {}).get("type", "")
-        bid = None
-        for r in reversed(recs):
-            if is_open_type((r.get("brief") or {}).get("type", "")) and r.get("detail"):
-                bid = r
+        return key, fetch_detail(unit_id, job)
+
+    deadline = time.time() + CFG.get("detail_budget_sec", 1200)
+    done = 0
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        for key, recs in ex.map(one, todo):
+            done += 1
+            if done % 20 == 0:
+                print(f"  {done}/{len(todo)}", file=sys.stderr, flush=True)
+            if recs:
+                apply_detail(tenders, key, recs)
+            if time.time() > deadline:
+                print("時間到，剩下的下次再讀", file=sys.stderr, flush=True)
                 break
-        if not bid:
-            continue
-        dtl = bid["detail"]
-        t = old or {"first_seen": TODAY}
-        budget = money(field(dtl, "預算金額")) or money(field(dtl, "預計金額"))
-        bond_amt = money(field(dtl, "押標金額度"))
-        bond_yes = field(dtl, "是否須繳納押標金")
-        t.update({
-            "unit": bid.get("unit_name") or field(dtl, "機關名稱"),
-            "job": job,
-            "title": field(dtl, "標案名稱") or (bid.get("brief") or {}).get("title", ""),
-            "category": field(dtl, "標的分類"),
-            "method": field(dtl, "招標方式"),
-            "level": field(dtl, "採購金額級距"),
-            "budget": budget,
-            "budget_public": field(dtl, "預算金額是否公開") != "否",
-            "deadline": field(dtl, "截止投標"),
-            "open_time": field(dtl, "開標時間"),
-            "bond": (f"{bond_amt:,} 元" if bond_amt else ("要繳" if bond_yes.startswith("是") else ("免" if bond_yes.startswith("否") else ""))),
-            "perf_bond": field(dtl, "是否須繳納履約保證金")[:1],
-            "place": field(dtl, "履約地點"),
-            "qual": field(dtl, "廠商資格摘要"),
-            "announce": field(dtl, "公告日"),
-            "url": dtl.get("url") or bid.get("url") or "",
-            "last_type": last_type,
-        })
-        if any(x in last_type for x in CLOSED_TYPES):
-            t["closed"] = TODAY
-            t["closed_why"] = last_type
-        tenders[key] = t
     return state
+
+
+def apply_detail(tenders, key, recs):
+    job = key.split("|", 1)[1]
+    old = tenders.get(key)
+    recs.sort(key=lambda r: str(r.get("date", "")))
+    last_type = (recs[-1].get("brief") or {}).get("type", "")
+    bid = None
+    for r in reversed(recs):
+        if is_open_type((r.get("brief") or {}).get("type", "")) and r.get("detail"):
+            bid = r
+            break
+    if not bid:
+        return
+    dtl = bid["detail"]
+    t = old or {"first_seen": TODAY}
+    budget = money(field(dtl, "預算金額")) or money(field(dtl, "預計金額"))
+    bond_amt = money(field(dtl, "押標金額度"))
+    bond_yes = field(dtl, "是否須繳納押標金")
+    t.update({
+        "unit": bid.get("unit_name") or field(dtl, "機關名稱"),
+        "job": job,
+        "title": field(dtl, "標案名稱") or (bid.get("brief") or {}).get("title", ""),
+        "category": field(dtl, "標的分類"),
+        "method": field(dtl, "招標方式"),
+        "level": field(dtl, "採購金額級距"),
+        "budget": budget,
+        "deadline": field(dtl, "截止投標"),
+        "open_time": field(dtl, "開標時間"),
+        "bond": (f"{bond_amt:,} 元" if bond_amt else ("要繳" if bond_yes.startswith("是") else ("免" if bond_yes.startswith("否") else ""))),
+        "place": field(dtl, "履約地點"),
+        "qual": field(dtl, "廠商資格摘要"),
+        "announce": field(dtl, "公告日"),
+        "url": dtl.get("url") or bid.get("url") or "",
+        "last_type": last_type,
+        "fetched": TODAY,
+    })
+    if any(x in last_type for x in CLOSED_TYPES):
+        t["closed"] = TODAY
+        t["closed_why"] = last_type
+    tenders[key] = t
 
 
 # ---------------- 網頁 ----------------
