@@ -27,7 +27,7 @@ table{width:100%;border-collapse:collapse;font-size:14px} td{padding:4px 2px;bor
 <body>
 <main>
 <h1>糰糰：桌面養成小寵物</h1>
-<p class="sub">蛋 → 幼兒 → 好小孩／壞小孩 → 天使／惡魔。會餓、會大便、會生病，放著不管會死。</p>
+<p class="sub">蛋 → 寶寶蛋 → 好小孩蛋／壞小孩蛋 → 天使蛋／惡魔蛋。會餓、會大便、會生病，放著不管會死。</p>
 <div class="box">
 <button class="btn" id="copy">複製程式碼</button>
 <a class="alt" href="../tuantuan.js" download>或下載程式檔</a>
@@ -37,14 +37,21 @@ table{width:100%;border-collapse:collapse;font-size:14px} td{padding:4px 2px;bor
 // 會餓、會大便、會生病，放著不管大約半天就會死。睡覺時間（預設 0:00–7:00）牠也在睡，不會死也不會吵你。
 
 // ===== 糰糰：共用畫法（小工具和網頁用同一份）=====
+// 六種蛋：蛋 → 寶寶蛋 → 好小孩蛋／壞小孩蛋 → 天使蛋／惡魔蛋
 const FORMS = {
-  baby:  { name: &quot;幼兒&quot;,   body: &quot;#FFE3EC&quot;, belly: &quot;#FFF6F9&quot;, acc: &quot;tuft&quot; },
-  good:  { name: &quot;好小孩&quot;, body: &quot;#FFC9DE&quot;, belly: &quot;#FFF0F6&quot;, acc: &quot;bow&quot;,   how: &quot;幼兒時期照顧得好&quot; },
-  bad:   { name: &quot;壞小孩&quot;, body: &quot;#CDB9F4&quot;, belly: &quot;#F2ECFF&quot;, acc: &quot;nubs&quot;,  how: &quot;幼兒時期常被放著不管&quot; },
-  angel: { name: &quot;天使&quot;,   body: &quot;#FFF4FA&quot;, belly: &quot;#FFFFFF&quot;, acc: &quot;angel&quot;, how: &quot;小時候也照顧得好&quot; },
-  devil: { name: &quot;惡魔&quot;,   body: &quot;#DDB0F2&quot;, belly: &quot;#F7E9FF&quot;, acc: &quot;devil&quot;, how: &quot;小時候被疏忽&quot; },
+  egg:   { name: &quot;蛋&quot;,       body: &quot;#FFF7EC&quot;, acc: &quot;spots&quot; },
+  baby:  { name: &quot;寶寶蛋&quot;,   body: &quot;#FFE6EF&quot;, acc: &quot;crack&quot; },
+  good:  { name: &quot;好小孩蛋&quot;, body: &quot;#FFCFE2&quot;, acc: &quot;bow&quot;,   how: &quot;寶寶蛋時期照顧得好&quot; },
+  bad:   { name: &quot;壞小孩蛋&quot;, body: &quot;#CDB9F4&quot;, acc: &quot;nubs&quot;,  how: &quot;寶寶蛋時期常被放著不管&quot; },
+  angel: { name: &quot;天使蛋&quot;,   body: &quot;#FFF7FB&quot;, acc: &quot;angel&quot;, how: &quot;小孩時期也照顧得好&quot; },
+  devil: { name: &quot;惡魔蛋&quot;,   body: &quot;#D9A6F0&quot;, acc: &quot;devil&quot;, how: &quot;小孩時期被疏忽&quot; },
 };
 const DEX = [&quot;good&quot;, &quot;bad&quot;, &quot;angel&quot;, &quot;devil&quot;];
+// 五種心情（對應圖片的五欄）
+const MOODS = [&quot;happy&quot;, &quot;hungry&quot;, &quot;sick&quot;, &quot;sleep&quot;, &quot;angry&quot;];
+const MOOD_NAME = { happy: &quot;開心&quot;, hungry: &quot;肚子餓&quot;, sick: &quot;生病&quot;, sleep: &quot;睡覺&quot;, angry: &quot;生氣／髒兮兮&quot; };
+// 換成自己的圖：網站 pet/img/ 放「形態-心情.png」，例如 good-hungry.png；道具 poop、grave、food、medicine、heart.png
+function spriteKey(form, mood) { return form + &quot;-&quot; + mood; }
 const INK = { line: &quot;#8C5A72&quot;, eye: &quot;#4A2B3A&quot;, blush: &quot;#FF9DB8&quot;, ear: &quot;#FFB3CB&quot;, mouth: &quot;#C0506E&quot; };
 
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -132,110 +139,117 @@ function sparkle(G, x, y, r, col) {
   G.shape([[&quot;M&quot;, x, y - r], [&quot;Q&quot;, x + r * 0.18, y - r * 0.18, x + r, y], [&quot;Q&quot;, x + r * 0.18, y + r * 0.18, x, y + r], [&quot;Q&quot;, x - r * 0.18, y + r * 0.18, x - r, y], [&quot;Q&quot;, x - r * 0.18, y - r * 0.18, x, y - r]], col, null, 0);
 }
 
-// 寵物本體。x = 中心，gy = 地面。o.form：kid 用 good/bad，adult 用 angel/devil
-// 換成自己的圖：o.img 有圖時直接畫圖（G.img），沒有就用下面畫的
-function drawPet(G, x, gy, s0, o) {
-  const stage = o.stage || &quot;baby&quot;, key = stage === &quot;baby&quot; ? &quot;baby&quot; : (o.form || &quot;good&quot;), fm = FORMS[key] || FORMS.baby;
-  const k = stage === &quot;baby&quot; ? 0.66 : stage === &quot;kid&quot; ? 0.84 : 1;
-  const s = s0 * k, d = o.dir || 1, f = o.f || 0, pose = o.pose || &quot;idle&quot;, mood = o.mood || &quot;ok&quot;;
-  const L = 2.4 * s0;
-  const cy = gy - 37 * s - (o.lift || 0);
-  // 影子
-  G.ell(x, gy + 2 * s0, 40 * s * (o.lift ? 0.6 : 1), 5 * s, &quot;#00000022&quot;, null, 0);
-  if (o.img &amp;&amp; G.img) { const sz = 110 * s; G.img(o.img, x - sz / 2, gy - sz + 4 * s - (o.lift || 0) - (pose === &quot;run&quot; &amp;&amp; f ? 4 * s : 0), sz, sz, d &lt; 0); return; }
-  let by = cy, rx = 46 * s, ry = 38 * s;
-  if (pose === &quot;run&quot; &amp;&amp; f) by -= 4 * s;
-  if (pose === &quot;sleep&quot;) { ry = 32 * s; rx = 49 * s; by += 6 * s; }
-  const X = dx =&gt; x + d * dx * s, Y = dy =&gt; by + dy * s;
-  const BODY = fm.body, acc = fm.acc;
+function eggPath(x, cy, rx, ry) {
+  return [[&quot;M&quot;, x, cy - ry], [&quot;Q&quot;, x + rx * 0.96, cy - ry * 0.98, x + rx, cy + ry * 0.12], [&quot;Q&quot;, x + rx, cy + ry * 0.96, x, cy + ry * 0.96],
+    [&quot;Q&quot;, x - rx, cy + ry * 0.96, x - rx, cy + ry * 0.12], [&quot;Q&quot;, x - rx * 0.96, cy - ry * 0.98, x, cy - ry]];
+}
 
-  // 翅膀（在身體後面）
+// 蛋寶本體。x = 中心，gy = 地面。o.form = egg/baby/good/bad/angel/devil，o.mood = 五種心情之一
+// o.img 有圖（裁好的那一格）就直接畫圖，沒有就用下面畫的
+function drawPet(G, x, gy, s0, o) {
+  const key = FORMS[o.form] ? o.form : &quot;egg&quot;, fm = FORMS[key];
+  const k = { egg: 0.8, baby: 0.76, good: 0.9, bad: 0.9, angel: 1, devil: 1 }[key];
+  const s = s0 * k, d = o.dir || 1, f = o.f || 0, pose = o.pose || &quot;idle&quot;, mood = o.mood || &quot;happy&quot;;
+  const L = 2.4 * s0, lift = o.lift || 0;
+  G.ell(x, gy + 2 * s0, 34 * s * (lift ? 0.6 : 1), 5 * s, &quot;#00000022&quot;, null, 0);
+  if (o.img &amp;&amp; G.img) { const sz = 112 * s; G.img(o.img, x - sz / 2, gy - sz + 6 * s - lift - (pose === &quot;run&quot; &amp;&amp; f ? 4 * s : 0), sz, sz, d &lt; 0); return; }
+  const sleep = mood === &quot;sleep&quot;;
+  let cy = gy - 47 * s - lift, rx = 39 * s, ry = 47 * s;
+  if (pose === &quot;run&quot; &amp;&amp; f) cy -= 4 * s;
+  if (sleep) { cy += 4 * s; ry = 44 * s; rx = 41 * s; }
+  const X = dx =&gt; x + d * dx * s, Y = dy =&gt; cy + dy * s, acc = fm.acc, BODY = mood === &quot;sick&quot; ? mix(fm.body, &quot;#B8E0C8&quot;, 0.35) : fm.body;
+
+  // 翅膀、尾巴（在身體後面）
   if (acc === &quot;angel&quot;) [-1, 1].forEach(sd =&gt; {
     const wx = dx =&gt; x + sd * dx * s;
-    G.ell(wx(52), Y(-14), 15 * s, 10 * s, &quot;#FFFFFF&quot;, INK.line, L * 0.8);
-    G.ell(wx(58), Y(-4), 13 * s, 8 * s, &quot;#FFFFFF&quot;, INK.line, L * 0.8);
-    G.ell(wx(54), Y(5), 10 * s, 7 * s, &quot;#FFFFFF&quot;, INK.line, L * 0.8);
+    G.ell(wx(46), Y(-12), 15 * s, 10 * s, &quot;#FFFFFF&quot;, INK.line, L * 0.8);
+    G.ell(wx(52), Y(-2), 13 * s, 8 * s, &quot;#FFFFFF&quot;, INK.line, L * 0.8);
+    G.ell(wx(48), Y(7), 10 * s, 7 * s, &quot;#FFFFFF&quot;, INK.line, L * 0.8);
   });
-  if (acc === &quot;devil&quot;) [-1, 1].forEach(sd =&gt; {
-    const wx = dx =&gt; x + sd * dx * s;
-    G.shape([[&quot;M&quot;, wx(36), Y(-18)], [&quot;L&quot;, wx(64), Y(-30)], [&quot;Q&quot;, wx(62), Y(-18), wx(68), Y(-10)], [&quot;Q&quot;, wx(58), Y(-12), wx(58), Y(-2)], [&quot;Q&quot;, wx(50), Y(-6), wx(44), Y(2)]], &quot;#B884DE&quot;, INK.line, L * 0.8);
-  });
-  // 尾巴
   if (acc === &quot;devil&quot;) {
-    G.line([[&quot;M&quot;, X(-40), Y(16)], [&quot;Q&quot;, X(-66), Y(22), X(-62), Y(-2)]], INK.line, L * 1.4);
-    G.line([[&quot;M&quot;, X(-40), Y(16)], [&quot;Q&quot;, X(-66), Y(22), X(-62), Y(-2)]], &quot;#B884DE&quot;, L * 0.7);
-    G.shape([[&quot;M&quot;, X(-62), Y(-14)], [&quot;L&quot;, X(-55), Y(-1)], [&quot;L&quot;, X(-69), Y(-1)]], &quot;#FF7FAE&quot;, INK.line, L * 0.7);
-  } else G.ell(X(-47), Y(10), 8 * s, 7 * s, BODY, INK.line, L);
-  // 耳朵
-  if (stage !== &quot;baby&quot;) [-1, 1].forEach(side =&gt; {
-    const ex = dx =&gt; x + side * dx * s;
-    G.shape([[&quot;M&quot;, ex(36), Y(-16)], [&quot;Q&quot;, ex(41), Y(-38), ex(30), Y(-47)], [&quot;Q&quot;, ex(18), Y(-45), ex(10), Y(-33)]], BODY, INK.line, L);
-    G.shape([[&quot;M&quot;, ex(31), Y(-24)], [&quot;Q&quot;, ex(33), Y(-35), ex(28), Y(-40)], [&quot;Q&quot;, ex(21), Y(-38), ex(18), Y(-31)]], INK.ear, null, 0);
-  });
-  // 角
+    [-1, 1].forEach(sd =&gt; {
+      const wx = dx =&gt; x + sd * dx * s;
+      G.shape([[&quot;M&quot;, wx(30), Y(-16)], [&quot;L&quot;, wx(60), Y(-30)], [&quot;Q&quot;, wx(58), Y(-18), wx(64), Y(-10)], [&quot;Q&quot;, wx(54), Y(-12), wx(54), Y(-2)], [&quot;Q&quot;, wx(46), Y(-6), wx(38), Y(2)]], &quot;#B884DE&quot;, INK.line, L * 0.8);
+    });
+    G.line([[&quot;M&quot;, X(-30), Y(30)], [&quot;Q&quot;, X(-58), Y(36), X(-54), Y(12)]], INK.line, L * 1.4);
+    G.line([[&quot;M&quot;, X(-30), Y(30)], [&quot;Q&quot;, X(-58), Y(36), X(-54), Y(12)]], &quot;#B884DE&quot;, L * 0.7);
+    G.shape([[&quot;M&quot;, X(-54), Y(0)], [&quot;L&quot;, X(-47), Y(13)], [&quot;L&quot;, X(-61), Y(13)]], &quot;#FF7FAE&quot;, INK.line, L * 0.7);
+  }
+  // 腳
+  if (!sleep) {
+    const fy = gy - 3 * s - lift, foot = (fx, yy) =&gt; G.ell(fx, yy, 9 * s, 6 * s, BODY, INK.line, L);
+    if (pose === &quot;run&quot;) { if (f) { foot(X(-20), fy - 5 * s); foot(X(16), fy); } else { foot(X(-10), fy); foot(X(22), fy - 5 * s); } }
+    else { foot(X(-14), fy); foot(X(14), fy); }
+  }
+  // 角（在身體前畫會比較清楚，但根部要藏，所以先畫）
   if (acc === &quot;nubs&quot; || acc === &quot;devil&quot;) [-1, 1].forEach(sd =&gt; {
     const hx2 = dx =&gt; x + sd * dx * s, big = acc === &quot;devil&quot; ? 1.5 : 1;
-    G.shape([[&quot;M&quot;, hx2(8), Y(-34)], [&quot;Q&quot;, hx2(10), Y(-34 - 14 * big), hx2(4), Y(-36 - 16 * big)], [&quot;Q&quot;, hx2(16), Y(-34 - 6 * big), hx2(20), Y(-32)]], acc === &quot;devil&quot; ? &quot;#FF7FAE&quot; : &quot;#B79AE8&quot;, INK.line, L * 0.8);
+    G.shape([[&quot;M&quot;, hx2(8), Y(-40)], [&quot;Q&quot;, hx2(10), Y(-40 - 14 * big), hx2(5), Y(-42 - 16 * big)], [&quot;Q&quot;, hx2(18), Y(-40 - 6 * big), hx2(22), Y(-34)]], acc === &quot;devil&quot; ? &quot;#FF7FAE&quot; : &quot;#B79AE8&quot;, INK.line, L * 0.8);
   });
-  // 腳
-  const fy = cy + 35 * s, foot = (fx, yy) =&gt; G.ell(fx, yy, 10 * s, 7 * s, BODY, INK.line, L);
-  if (pose === &quot;run&quot;) { if (f) { foot(X(-26), fy - 6 * s); foot(X(22), fy); } else { foot(X(-14), fy); foot(X(28), fy - 6 * s); } }
-  else if (pose !== &quot;sleep&quot;) { foot(X(-18), fy); foot(X(18), fy); }
-  // 身體
-  G.ell(x, by, rx, ry, BODY, INK.line, L);
-  if (pose !== &quot;sleep&quot;) G.ell(X(5), by + 13 * s, 25 * s, 18 * s, fm.belly, null, 0);
-  if (acc === &quot;tuft&quot;) G.line([[&quot;M&quot;, x, Y(-37)], [&quot;Q&quot;, x + 7 * s, Y(-50), x + 2 * s, Y(-50)], [&quot;Q&quot;, x - 4 * s, Y(-48), x - 1 * s, Y(-44)]], INK.line, L);
-  // 蝴蝶結
+  // 蛋身
+  G.shape(eggPath(x, cy, rx, ry), BODY, INK.line, L);
+  // 花紋
+  if (acc === &quot;spots&quot;) { G.ell(X(-18), Y(-26), 6 * s, 4.5 * s, &quot;#FFD3B8&quot;, null, 0); G.ell(X(22), Y(-16), 5 * s, 4 * s, &quot;#FFD3B8&quot;, null, 0); G.ell(X(-24), Y(22), 4.5 * s, 3.5 * s, &quot;#FFD3B8&quot;, null, 0); G.ell(X(20), Y(28), 6 * s, 4 * s, &quot;#FFD3B8&quot;, null, 0); }
+  if (acc === &quot;crack&quot;) {
+    G.line([[&quot;M&quot;, x - 33 * s, Y(-22)], [&quot;L&quot;, x - 22 * s, Y(-15)], [&quot;L&quot;, x - 12 * s, Y(-24)], [&quot;L&quot;, x - 1 * s, Y(-15)], [&quot;L&quot;, x + 10 * s, Y(-24)], [&quot;L&quot;, x + 21 * s, Y(-15)], [&quot;L&quot;, x + 33 * s, Y(-22)]], INK.line, 1.8 * s);
+    G.line([[&quot;M&quot;, x, Y(-46)], [&quot;Q&quot;, x + 7 * s, Y(-60), x + 2 * s, Y(-60)], [&quot;Q&quot;, x - 4 * s, Y(-58), x - 1 * s, Y(-53)]], INK.line, L);
+  }
+  if (acc === &quot;bow&quot;) { G.ell(X(-24), Y(26), 3 * s, 3 * s, &quot;#FFFFFF&quot;, null, 0); G.ell(X(24), Y(30), 2.6 * s, 2.6 * s, &quot;#FFFFFF&quot;, null, 0); heart(G, X(18), Y(-30), 4 * s, &quot;#FFFFFF&quot;); }
+  if (acc === &quot;nubs&quot;) G.line([[&quot;M&quot;, x - 38 * s, Y(24)], [&quot;L&quot;, x - 26 * s, Y(18)], [&quot;L&quot;, x - 14 * s, Y(26)], [&quot;L&quot;, x - 2 * s, Y(18)], [&quot;L&quot;, x + 10 * s, Y(26)], [&quot;L&quot;, x + 22 * s, Y(18)], [&quot;L&quot;, x + 37 * s, Y(24)]], &quot;#9C80DB&quot;, 2.6 * s);
+  if (acc === &quot;devil&quot;) G.line([[&quot;M&quot;, x - 38 * s, Y(24)], [&quot;L&quot;, x - 26 * s, Y(18)], [&quot;L&quot;, x - 14 * s, Y(26)], [&quot;L&quot;, x - 2 * s, Y(18)], [&quot;L&quot;, x + 10 * s, Y(26)], [&quot;L&quot;, x + 22 * s, Y(18)], [&quot;L&quot;, x + 37 * s, Y(24)]], &quot;#B884DE&quot;, 2.6 * s);
   if (acc === &quot;bow&quot;) {
-    const bx = X(-16), byy = Y(-36);
+    const bx = X(-14), byy = Y(-42);
     G.shape([[&quot;M&quot;, bx, byy], [&quot;L&quot;, bx - 12 * s, byy - 8 * s], [&quot;Q&quot;, bx - 15 * s, byy, bx - 12 * s, byy + 8 * s]], &quot;#FF7FAE&quot;, INK.line, L * 0.7);
     G.shape([[&quot;M&quot;, bx, byy], [&quot;L&quot;, bx + 12 * s, byy - 8 * s], [&quot;Q&quot;, bx + 15 * s, byy, bx + 12 * s, byy + 8 * s]], &quot;#FF7FAE&quot;, INK.line, L * 0.7);
     G.ell(bx, byy, 4 * s, 4 * s, &quot;#FFB3CF&quot;, INK.line, L * 0.7);
   }
-  // 光環
-  if (acc === &quot;angel&quot;) G.ell(x, Y(-56), 17 * s, 5 * s, null, &quot;#FFCF4D&quot;, 3.2 * s);
+  if (acc === &quot;angel&quot;) G.ell(x, Y(-56), 16 * s, 5 * s, null, &quot;#FFCF4D&quot;, 3.2 * s);
 
   // 臉
-  const fx = dx =&gt; x + d * 8 * s + dx * s;
-  const ey = Y(pose === &quot;sleep&quot; ? -1 : -6);
-  let eyes = &quot;open&quot;;
-  if (pose === &quot;sleep&quot; || pose === &quot;yawn&quot; || mood === &quot;sick&quot;) eyes = &quot;closed&quot;;
-  else if (mood === &quot;happy&quot; || pose === &quot;wave&quot; || pose === &quot;eat&quot;) eyes = &quot;happy&quot;;
+  const fx = dx =&gt; x + d * 6 * s + dx * s, ey = Y(-2);
   const naughty = acc === &quot;nubs&quot; || acc === &quot;devil&quot;;
-  [-15, 15].forEach(dx =&gt; {
+  [-13, 13].forEach(dx =&gt; {
     const ex = fx(dx);
-    if (eyes === &quot;open&quot;) {
-      G.ell(ex, ey, 5 * s, 5.8 * s, INK.eye, null, 0);
+    if (mood === &quot;sleep&quot; || mood === &quot;sick&quot;) G.line([[&quot;M&quot;, ex - 5 * s, ey], [&quot;Q&quot;, ex, ey + 4 * s, ex + 5 * s, ey]], INK.eye, 2.2 * s);
+    else if (mood === &quot;happy&quot; &amp;&amp; (pose === &quot;wave&quot; || pose === &quot;eat&quot; || lift || o.joy)) G.line([[&quot;M&quot;, ex - 5 * s, ey + 1 * s], [&quot;Q&quot;, ex, ey - 5 * s, ex + 5 * s, ey + 1 * s]], INK.eye, 2.2 * s);
+    else {
+      G.ell(ex, ey, 4.8 * s, 5.6 * s, INK.eye, null, 0);
       G.ell(ex + 1.7 * s, ey - 2 * s, 1.9 * s, 1.9 * s, &quot;#FFFFFF&quot;, null, 0);
-      G.ell(ex - 1.6 * s, ey + 2.2 * s, 0.9 * s, 0.9 * s, &quot;#FFFFFF&quot;, null, 0);
+      G.ell(ex - 1.5 * s, ey + 2.2 * s, 0.9 * s, 0.9 * s, &quot;#FFFFFF&quot;, null, 0);
     }
-    else if (eyes === &quot;happy&quot;) G.line([[&quot;M&quot;, ex - 5 * s, ey + 1 * s], [&quot;Q&quot;, ex, ey - 5 * s, ex + 5 * s, ey + 1 * s]], INK.eye, 2.2 * s);
-    else G.line([[&quot;M&quot;, ex - 5 * s, ey], [&quot;Q&quot;, ex, ey + 4 * s, ex + 5 * s, ey]], INK.eye, 2.2 * s);
   });
-  if (naughty &amp;&amp; pose !== &quot;sleep&quot;) [-1, 1].forEach(sd =&gt; G.line([[&quot;M&quot;, fx(sd * 21), ey - 10 * s], [&quot;L&quot;, fx(sd * 10), ey - 7 * s]], INK.eye, 1.8 * s));
+  if (mood === &quot;angry&quot;) [-1, 1].forEach(sd =&gt; G.line([[&quot;M&quot;, fx(sd * 20), ey - 11 * s], [&quot;L&quot;, fx(sd * 8), ey - 7 * s]], INK.eye, 2 * s));
+  else if (naughty &amp;&amp; mood !== &quot;sleep&quot;) [-1, 1].forEach(sd =&gt; G.line([[&quot;M&quot;, fx(sd * 19), ey - 10 * s], [&quot;L&quot;, fx(sd * 9), ey - 8 * s]], INK.eye, 1.6 * s));
   const bl = mood === &quot;sick&quot; ? &quot;#A9C7E8&quot; : INK.blush;
-  G.ell(fx(-23), ey + 10 * s, 6.5 * s, 3.8 * s, bl, null, 0);
-  G.ell(fx(23), ey + 10 * s, 6.5 * s, 3.8 * s, bl, null, 0);
+  G.ell(fx(-21), ey + 9 * s, 6 * s, 3.6 * s, bl, null, 0);
+  G.ell(fx(21), ey + 9 * s, 6 * s, 3.6 * s, bl, null, 0);
   const my = ey + 10 * s;
-  if (pose === &quot;yawn&quot;) G.ell(fx(0), my + 2 * s, 4 * s, 5.5 * s, INK.mouth, INK.eye, 1.4 * s);
-  else if (pose === &quot;eat&quot;) G.ell(fx(0), my + 1 * s, 4 * s, 3.4 * s, INK.mouth, null, 0);
-  else if (mood === &quot;hungry&quot;) G.ell(fx(0), my + 2 * s, 3 * s, 3.4 * s, INK.mouth, INK.eye, 1.2 * s);
-  else if (mood === &quot;sad&quot; || mood === &quot;sick&quot;) G.line([[&quot;M&quot;, fx(-5), my + 3 * s], [&quot;Q&quot;, fx(0), my - 2 * s, fx(5), my + 3 * s]], INK.eye, 1.8 * s);
-  else if (naughty &amp;&amp; pose !== &quot;sleep&quot;) { G.line([[&quot;M&quot;, fx(-6), my], [&quot;Q&quot;, fx(1), my + 5 * s, fx(6), my - 2 * s]], INK.eye, 1.8 * s); G.shape([[&quot;M&quot;, fx(2), my + 2 * s], [&quot;L&quot;, fx(4), my + 6 * s], [&quot;L&quot;, fx(5), my + 1 * s]], &quot;#FFFFFF&quot;, INK.eye, 1 * s); }
-  else if (pose !== &quot;sleep&quot;) G.line([[&quot;M&quot;, fx(-5), my], [&quot;Q&quot;, fx(-2.5), my + 4 * s, fx(0), my], [&quot;Q&quot;, fx(2.5), my + 4 * s, fx(5), my]], INK.eye, 1.8 * s);
-  // 生病：額頭藍線；餓或病：汗珠
-  if (mood === &quot;sick&quot;) [-8, 0, 8].forEach(dx =&gt; G.line([[&quot;M&quot;, fx(dx), Y(-30)], [&quot;L&quot;, fx(dx), Y(-22)]], &quot;#7C9BE0&quot;, 1.8 * s));
-  if (mood === &quot;hungry&quot; || mood === &quot;sick&quot;) G.shape([[&quot;M&quot;, X(-30), Y(-24)], [&quot;Q&quot;, X(-35), Y(-15), X(-30), Y(-13)], [&quot;Q&quot;, X(-25), Y(-15), X(-30), Y(-24)]], &quot;#8FD0FF&quot;, null, 0);
+  if (pose === &quot;eat&quot;) G.ell(fx(0), my + 1 * s, 4 * s, 3.4 * s, INK.mouth, null, 0);
+  else if (mood === &quot;hungry&quot;) { G.ell(fx(0), my + 2 * s, 3.4 * s, 4 * s, INK.mouth, INK.eye, 1.2 * s); G.shape([[&quot;M&quot;, fx(3), my + 5 * s], [&quot;Q&quot;, fx(5), my + 11 * s, fx(3), my + 12 * s], [&quot;Q&quot;, fx(1), my + 11 * s, fx(3), my + 5 * s]], &quot;#9AD8FF&quot;, null, 0); }
+  else if (mood === &quot;sick&quot; || mood === &quot;angry&quot;) G.line([[&quot;M&quot;, fx(-5), my + 3 * s], [&quot;Q&quot;, fx(0), my - 2 * s, fx(5), my + 3 * s]], INK.eye, 1.8 * s);
+  else if (mood === &quot;sleep&quot;) G.ell(fx(0), my + 1 * s, 2.2 * s, 1.6 * s, INK.mouth, null, 0);
+  else if (naughty) { G.line([[&quot;M&quot;, fx(-6), my], [&quot;Q&quot;, fx(1), my + 5 * s, fx(6), my - 2 * s]], INK.eye, 1.8 * s); G.shape([[&quot;M&quot;, fx(2), my + 2 * s], [&quot;L&quot;, fx(4), my + 6 * s], [&quot;L&quot;, fx(5), my + 1 * s]], &quot;#FFFFFF&quot;, INK.eye, 1 * s); }
+  else G.line([[&quot;M&quot;, fx(-5), my], [&quot;Q&quot;, fx(-2.5), my + 4 * s, fx(0), my], [&quot;Q&quot;, fx(2.5), my + 4 * s, fx(5), my]], INK.eye, 1.8 * s);
+  // 心情的小記號
+  if (mood === &quot;sick&quot;) { [-8, 0, 8].forEach(dx =&gt; G.line([[&quot;M&quot;, fx(dx), Y(-28)], [&quot;L&quot;, fx(dx), Y(-20)]], &quot;#7C9BE0&quot;, 1.8 * s)); G.shape(rrect(X(26), Y(-30), 14 * s, 9 * s, 3 * s), &quot;#FFFFFF&quot;, INK.line, 1.2 * s); G.line([[&quot;M&quot;, X(33), Y(-28)], [&quot;L&quot;, X(33), Y(-23)], [&quot;M&quot;, X(30.5), Y(-25.5)], [&quot;L&quot;, X(35.5), Y(-25.5)]], &quot;#FF6B8A&quot;, 1.4 * s); }
+  if (mood === &quot;hungry&quot; || mood === &quot;sick&quot;) G.shape([[&quot;M&quot;, X(-30), Y(-22)], [&quot;Q&quot;, X(-35), Y(-13), X(-30), Y(-11)], [&quot;Q&quot;, X(-25), Y(-13), X(-30), Y(-22)]], &quot;#8FD0FF&quot;, null, 0);
+  if (mood === &quot;angry&quot;) {
+    G.ell(X(-22), Y(30), 5 * s, 3 * s, &quot;#B9926A99&quot;, null, 0); G.ell(X(16), Y(36), 4 * s, 2.5 * s, &quot;#B9926A99&quot;, null, 0);
+    const ax = X(28), ay = Y(-36);
+    [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([a, b]) =&gt; G.line([[&quot;M&quot;, ax + a * 2 * s + b * 3 * s, ay + b * 2 * s - a * 3 * s], [&quot;Q&quot;, ax + a * 5 * s, ay + b * 5 * s, ax + a * 2 * s - b * 3 * s, ay + b * 2 * s + a * 3 * s]], &quot;#FF5C6C&quot;, 1.8 * s));
+  }
   // 手
-  if (pose === &quot;wave&quot;) { G.ell(X(42), Y(f ? -26 : -20), 7 * s, 9 * s, BODY, INK.line, L); G.ell(X(-38), Y(14), 7 * s, 6 * s, BODY, INK.line, L); }
-  if (pose === &quot;eat&quot;) G.ell(X(32), Y(18), 7 * s, 6 * s, BODY, INK.line, L);
-  // 閃光
-  if ((acc === &quot;angel&quot; || acc === &quot;bow&quot;) &amp;&amp; pose !== &quot;sleep&quot; &amp;&amp; mood !== &quot;sick&quot;) {
-    sparkle(G, X(50), Y(-40), 6 * s, &quot;#FFD84D&quot;);
-    sparkle(G, X(-56), Y(-30), 4.5 * s, &quot;#FFB3CF&quot;);
-    if (acc === &quot;angel&quot;) sparkle(G, X(60), Y(14), 3.5 * s, &quot;#B9E6FF&quot;);
+  if (pose === &quot;wave&quot;) { G.ell(X(38), Y(f ? -12 : -6), 6 * s, 8 * s, BODY, INK.line, L); G.ell(X(-38), Y(12), 6 * s, 5 * s, BODY, INK.line, L); }
+  if (pose === &quot;eat&quot;) G.ell(X(30), Y(18), 6 * s, 5 * s, BODY, INK.line, L);
+  if ((acc === &quot;angel&quot; || acc === &quot;bow&quot;) &amp;&amp; mood === &quot;happy&quot;) {
+    sparkle(G, X(46), Y(-42), 6 * s, &quot;#FFD84D&quot;);
+    sparkle(G, X(-50), Y(-30), 4.5 * s, &quot;#FFB3CF&quot;);
+    if (acc === &quot;angel&quot;) sparkle(G, X(54), Y(16), 3.5 * s, &quot;#B9E6FF&quot;);
   }
 }
+
+function drawFood(G, x, y, s) { G.shape([[&quot;M&quot;, x, y - 13 * s], [&quot;Q&quot;, x + 16 * s, y + 9 * s, x, y + 9 * s], [&quot;Q&quot;, x - 16 * s, y + 9 * s, x, y - 13 * s]], &quot;#FFFFFF&quot;, INK.line, 2 * s); G.rect(x - 6 * s, y + 1 * s, 12 * s, 8 * s, &quot;#2F4A3A&quot;); }
+function drawMedicine(G, x, y, s) { G.shape(rrect(x - 13 * s, y - 6 * s, 26 * s, 12 * s, 6 * s), &quot;#FFFFFF&quot;, INK.line, 1.8 * s); G.shape([[&quot;M&quot;, x, y - 6 * s], [&quot;L&quot;, x + 7 * s, y - 6 * s], [&quot;Q&quot;, x + 13 * s, y - 6 * s, x + 13 * s, y], [&quot;Q&quot;, x + 13 * s, y + 6 * s, x + 7 * s, y + 6 * s], [&quot;L&quot;, x, y + 6 * s]], &quot;#FF8FB1&quot;, INK.line, 1.8 * s); }
 
 function drawPoop(G, x, gy, s, old) {
   const c = &quot;#8A5A2E&quot;, l = &quot;#5A3818&quot;, L = 1.8 * s;
@@ -246,23 +260,13 @@ function drawPoop(G, x, gy, s, old) {
   if (old) [-6, 2, 10].forEach((dx, i) =&gt; G.line([[&quot;M&quot;, x + dx * s, gy - 30 * s], [&quot;Q&quot;, x + (dx - 4) * s, gy - 35 * s, x + dx * s, gy - 39 * s], [&quot;Q&quot;, x + (dx + 4) * s, gy - 43 * s, x + dx * s, gy - 47 * s]], &quot;#7E9A63&quot;, 1.6 * s));
 }
 
-function drawEgg(G, x, gy, s, prog, wob) {
-  const ex = x + (wob || 0) * s;
-  G.ell(x, gy - 2 * s, 30 * s, 8 * s, &quot;#B9864C&quot;, &quot;#7A5530&quot;, 2 * s);
-  G.ell(ex, gy - 30 * s, 23 * s, 28 * s, &quot;#FFF8EC&quot;, INK.line, 2.4 * s);
-  G.ell(ex - 8 * s, gy - 40 * s, 5 * s, 4 * s, &quot;#FFC9A8&quot;, null, 0);
-  G.ell(ex + 9 * s, gy - 26 * s, 6 * s, 4.5 * s, &quot;#FFC9A8&quot;, null, 0);
-  G.ell(ex - 5 * s, gy - 16 * s, 4 * s, 3 * s, &quot;#FFC9A8&quot;, null, 0);
-  if (prog &gt; 0.4) G.line([[&quot;M&quot;, ex - 18 * s, gy - 34 * s], [&quot;L&quot;, ex - 10 * s, gy - 29 * s], [&quot;L&quot;, ex - 4 * s, gy - 35 * s], [&quot;L&quot;, ex + 3 * s, gy - 29 * s]], INK.line, 1.8 * s);
-  if (prog &gt; 0.75) G.line([[&quot;M&quot;, ex + 3 * s, gy - 29 * s], [&quot;L&quot;, ex + 10 * s, gy - 35 * s], [&quot;L&quot;, ex + 18 * s, gy - 30 * s]], INK.line, 1.8 * s);
-}
-
 function drawGrave(G, x, gy, s, name, line2) {
-  G.shape([[&quot;M&quot;, x - 26 * s, gy], [&quot;L&quot;, x - 26 * s, gy - 42 * s], [&quot;Q&quot;, x - 26 * s, gy - 68 * s, x, gy - 68 * s], [&quot;Q&quot;, x + 26 * s, gy - 68 * s, x + 26 * s, gy - 42 * s], [&quot;L&quot;, x + 26 * s, gy]], &quot;#BCC1C9&quot;, &quot;#6E747C&quot;, 2.4 * s);
+  G.shape(eggPath(x, gy - 34 * s, 28 * s, 36 * s), &quot;#BCC1C9&quot;, &quot;#6E747C&quot;, 2.4 * s);
+  G.rect(x - 34 * s, gy - 4 * s, 68 * s, 6 * s, &quot;#8E949C&quot;);
   G.text(&quot;R.I.P&quot;, x, gy - 48 * s, 11 * s, &quot;#5B6068&quot;);
-  G.text(name, x, gy - 31 * s, 9.5 * s, &quot;#5B6068&quot;);
-  if (line2) G.text(line2, x, gy - 17 * s, 8 * s, &quot;#5B6068&quot;);
-  [-36, 34].forEach(dx =&gt; { G.line([[&quot;M&quot;, x + dx * s, gy], [&quot;L&quot;, x + dx * s, gy - 12 * s]], &quot;#4E8A3E&quot;, 1.6 * s); G.ell(x + dx * s, gy - 14 * s, 4 * s, 4 * s, &quot;#FF8FB1&quot;, null, 0); G.ell(x + dx * s, gy - 14 * s, 1.6 * s, 1.6 * s, &quot;#FFE066&quot;, null, 0); });
+  G.text(name, x, gy - 33 * s, 9.5 * s, &quot;#5B6068&quot;);
+  if (line2) G.text(line2, x, gy - 20 * s, 7.5 * s, &quot;#5B6068&quot;);
+  [-40, 38].forEach(dx =&gt; { G.line([[&quot;M&quot;, x + dx * s, gy], [&quot;L&quot;, x + dx * s, gy - 12 * s]], &quot;#4E8A3E&quot;, 1.6 * s); G.ell(x + dx * s, gy - 14 * s, 4 * s, 4 * s, &quot;#FF8FB1&quot;, null, 0); G.ell(x + dx * s, gy - 14 * s, 1.6 * s, 1.6 * s, &quot;#FFE066&quot;, null, 0); });
   // 小幽靈
   const gx = x + 40 * s, gyy = gy - 62 * s;
   G.shape([[&quot;M&quot;, gx - 9 * s, gyy + 10 * s], [&quot;L&quot;, gx - 9 * s, gyy], [&quot;Q&quot;, gx - 9 * s, gyy - 11 * s, gx, gyy - 11 * s], [&quot;Q&quot;, gx + 9 * s, gyy - 11 * s, gx + 9 * s, gyy], [&quot;L&quot;, gx + 9 * s, gyy + 10 * s], [&quot;L&quot;, gx + 4.5 * s, gyy + 6 * s], [&quot;L&quot;, gx, gyy + 10 * s], [&quot;L&quot;, gx - 4.5 * s, gyy + 6 * s]], &quot;#FFFFFFE6&quot;, &quot;#9AA0AA&quot;, 1.4 * s);
@@ -304,12 +308,12 @@ function drawBars(G, x, y, w, s, st, ink) {
 }
 // ===== 共用畫法結束 =====
 
-function moodOf(v) {
+function moodOf(v, sleeping) {
+  if (sleeping) return &quot;sleep&quot;;
   if (v.sick) return &quot;sick&quot;;
   if (v.hunger &lt; 25) return &quot;hungry&quot;;
-  if (v.happy &lt; 25 || v.health &lt; 40) return &quot;sad&quot;;
-  if (v.happy &gt; 70 &amp;&amp; v.hunger &gt; 50) return &quot;happy&quot;;
-  return &quot;ok&quot;;
+  if (v.poop &gt;= 2 || v.happy &lt; 25 || v.health &lt; 40) return &quot;angry&quot;;
+  return &quot;happy&quot;;
 }
 function bubbleOf(v, sleeping, sc, R) {
   if (v.sick) return &quot;不舒服…想吃藥&quot;;
@@ -495,7 +499,7 @@ async function plan(st, now, fresh) {
   if (tD) notifyAt(st, &quot;tt-danger&quot;, tD, nm + &quot;快撐不住了！&quot;, &quot;健康剩不到三成，現在救還來得及&quot;);
 }
 
-// ===== 自己的圖（放在網站 pet/img/蛋=egg、幼兒=baby、好小孩=good、壞小孩=bad、天使=angel、惡魔=devil .png）=====
+// ===== 自己的圖：網站 pet/img/「形態-心情.png」（egg/baby/good/bad/angel/devil × happy/hungry/sick/sleep/angry），道具 poop/grave/food/medicine/heart.png =====
 const IMG = {};
 async function getImg(key) {
   const f = fm.joinPath(fm.cacheDirectory(), &quot;tuantuan-&quot; + key + &quot;.png&quot;), m = f + &quot;.chk&quot;;
@@ -555,37 +559,39 @@ function scene(st, now, fam) {
   drawBackdrop(G, W, H, gy, sc, s, 0);
   G.text(st.name + &quot;・&quot; + stageName(st), 10, 13, big ? 14 : 11, sc.ink, true);
   if (st.dead) {
-    drawGrave(G, W / 2, gy + 4 * s, s * 1.05, st.name, &quot;活了&quot; + fmtAge(st.diedAt - st.hatch));
+    if (IMG.grave) { const z = 90 * s; G.img(IMG.grave, W / 2 - z / 2, gy + 8 * s - z, z, z); G.text(st.name + &quot;・活了&quot; + fmtAge(st.diedAt - st.hatch), W / 2, gy - 88 * s, 10 * s * 1.2, &quot;#EEF0FF&quot;); }
+    else drawGrave(G, W / 2, gy + 4 * s, s * 1.05, st.name, &quot;活了&quot; + fmtAge(st.diedAt - st.hatch));
     G.text(&quot;（&quot; + st.cause + &quot;）&quot;, W / 2, gy + (big ? 26 : 14) * s, (big ? 10 : 9) * s * 1.2, &quot;#EEF0FF&quot;);
     return dc.getImage();
   }
   if (st.stage === &quot;egg&quot;) {
     const prog = clamp((now - st.born) / RULE.egg, 0, 1);
-    if (IMG.cur) { const z = 76 * s; G.img(IMG.cur, W / 2 - z / 2 + (slot % 2 ? 2 : -2), gy + 6 * s - z, z, z); }
-    else drawEgg(G, W / 2, gy + 3 * s, s, prog, slot % 2 ? 2 : -2);
-    drawBubble(G, W / 2, gy - 88 * s, prog &gt; 0.6 ? &quot;喀…喀喀…&quot; : &quot;（蛋動了一下）&quot;, (big ? 12 : 9.5), W);
+    drawPet(G, W / 2 + (slot % 2 ? 3 : -3) * s, gy + 3 * s, s, { form: &quot;egg&quot;, mood: &quot;happy&quot;, img: IMG.cur });
+    drawBubble(G, W / 2, gy - 82 * s - (big ? 12 : 22), prog &gt; 0.6 ? &quot;喀…喀喀…&quot; : &quot;我快出來了！&quot;, (big ? 12 : 9.5), W);
     return dc.getImage();
   }
   const v = viewOf(st);
   drawBars(G, W - (big ? 120 : 78), 7, big ? 110 : 70, big ? 1.25 : 0.82, v, sc.ink);
   // 便便放在兩邊
   const spots = [0.1, 0.9, 0.24, 0.76];
-  for (let i = 0; i &lt; st.poop; i++) drawPoop(G, W * spots[i], gy + 3 * s, s * 0.9, now - st.poopSince &gt; 2 * H1);
+  for (let i = 0; i &lt; st.poop; i++) {
+    if (IMG.poop) { const z = 34 * s; G.img(IMG.poop, W * spots[i] - z / 2, gy + 6 * s - z, z, z); }
+    else drawPoop(G, W * spots[i], gy + 3 * s, s * 0.9, now - st.poopSince &gt; 2 * H1);
+  }
   // 每次更新換位置，面向移動方向
   const nx = 0.32 + R() * 0.36;
   if (Math.abs(nx - st.x) &gt; 0.04) st.dir = nx &gt; st.x ? 1 : -1;
   st.x = nx;
-  const x = W * nx, mood = moodOf(v);
-  let pose = asleep ? &quot;sleep&quot; : sc.pose;
-  if (!asleep &amp;&amp; (mood === &quot;sick&quot; || mood === &quot;hungry&quot; || mood === &quot;sad&quot;)) pose = &quot;idle&quot;;
-  if (!asleep &amp;&amp; st.want) pose = &quot;wave&quot;;
+  const x = W * nx, mood = moodOf(v, asleep);
+  let pose = sc.pose === &quot;sleep&quot; ? &quot;idle&quot; : sc.pose;
+  if (mood !== &quot;happy&quot;) pose = &quot;idle&quot;;
+  else if (st.want) pose = &quot;wave&quot;;
   if (pose === &quot;run&quot; &amp;&amp; sc === SCENES.afternoon) drawBall(G, x + st.dir * 70 * s, gy - 9 * s - (slot % 2 ? 16 * s : 0), s);
   if (pose === &quot;run&quot;) [-10, 2, 14].forEach(dy =&gt; G.line([[&quot;M&quot;, x - st.dir * 62 * s, gy - 40 * s + dy * s], [&quot;L&quot;, x - st.dir * 78 * s, gy - 40 * s + dy * s]], &quot;#FFFFFFCC&quot;, 2 * s));
-  drawPet(G, x, gy + 3 * s, s, { stage: st.stage, form: st.form, pose, dir: st.dir, f: slot % 2, mood, img: IMG.cur });
+  drawPet(G, x, gy + 3 * s, s, { form: formKey(st), pose, dir: st.dir, f: slot % 2, mood, img: IMG.cur });
   if (asleep) { G.text(&quot;Z&quot;, x + 30 * s, gy - 70 * s, 13 * s, &quot;#FFFFFF&quot;); G.text(&quot;z&quot;, x + 42 * s, gy - 84 * s, 10 * s, &quot;#FFFFFF&quot;); }
-  if (st.sick) G.text(&quot;🤒&quot;, x - 44 * s, gy - 72 * s, 16 * s, &quot;#000000&quot;);
-  const k = st.stage === &quot;baby&quot; ? 0.66 : st.stage === &quot;kid&quot; ? 0.84 : 1;
-  drawBubble(G, x, gy - (40 + 52 * k) * s - (big ? 12 : 22), bubbleOf(v, asleep, sc, R), big ? 12 : 9.5, W);
+  const k = { baby: 0.76, kid: 0.9, adult: 1 }[st.stage] || 1;
+  drawBubble(G, x, gy - 100 * k * s - (big ? 12 : 22), bubbleOf(v, asleep, sc, R), big ? 12 : 9.5, W);
   return dc.getImage();
 }
 
@@ -701,7 +707,7 @@ async function menu(st) {
     if (k === &quot;set&quot;) st = await settings(st);
     if (k === &quot;new&quot;) { st = fresh(st); note = &quot;新的蛋來了！5 分鐘後孵化。&quot;; }
     if (k === &quot;pat&quot;) note = &quot;蛋暖暖的，好像在動。&quot;;
-    if (k === &quot;pre&quot;) { IMG.cur = st.dead ? null : await getImg(formKey(st)); const w = buildWidget(st, Date.now()); await w.presentMedium(); }
+    if (k === &quot;pre&quot;) { await loadImgs(st, Date.now()); const w = buildWidget(st, Date.now()); await w.presentMedium(); }
     save(st);
   }
   return st;
@@ -726,8 +732,14 @@ const now = Date.now();
 const before = st.log.length ? st.log[st.log.length - 1].t : 0;
 sim(st, now, false);
 const freshEv = st.log.filter(e =&gt; e.t &gt; before);
+async function loadImgs(st, now) {
+  const asleep = st.stage !== &quot;egg&quot; &amp;&amp; isSleep(now, st.cfg);
+  IMG.cur = st.dead ? null : await getImg(spriteKey(formKey(st), st.stage === &quot;egg&quot; ? &quot;happy&quot; : moodOf(viewOf(st), asleep)));
+  IMG.poop = st.poop ? await getImg(&quot;poop&quot;) : null;
+  IMG.grave = st.dead ? await getImg(&quot;grave&quot;) : null;
+}
 if (config.runsInWidget) {
-  if (!st.dead) IMG.cur = await getImg(formKey(st));
+  await loadImgs(st, now);
   const w = buildWidget(st, now);
   save(st);
   await plan(st, now, freshEv);
@@ -757,9 +769,9 @@ Script.complete();
 <div class="box">
 <table>
 <tr><td>蛋</td><td>5 分鐘孵化</td></tr>
-<tr><td>幼兒</td><td>第 1 天，最容易餓（約 4 小時就空了）</td></tr>
-<tr><td>小時候</td><td>第 2–3 天。幼兒期疏忽 2 次以內變好小孩，否則壞小孩</td></tr>
-<tr><td>成年</td><td>第 4 天起。小時候疏忽 2 次以內變天使，否則惡魔</td></tr>
+<tr><td>寶寶蛋</td><td>第 1 天，最容易餓（約 4 小時就空了）</td></tr>
+<tr><td>小孩蛋</td><td>第 2–3 天。寶寶蛋時期疏忽 2 次以內變好小孩蛋，否則壞小孩蛋</td></tr>
+<tr><td>大人蛋</td><td>第 4 天起。小孩蛋時期疏忽 2 次以內變天使蛋，否則惡魔蛋</td></tr>
 <tr><td>疏忽</td><td>餓到 0、便便放超過 3 小時、生病拖超過 2 小時，各算一次</td></tr>
 <tr><td>會死</td><td>健康掉到 0。完全不管大約半天</td></tr>
 <tr><td>睡覺</td><td>預設 0:00–7:00，牠也睡，不會死、不吵你。可在選單「設定」改</td></tr>
