@@ -54,8 +54,11 @@ def money(s):
     if not m:
         return None
     v = float(m[0])
-    if "萬" in s[m.end():m.end() + 3]:
+    unit = s[m.end():m.end() + 3]
+    if "萬" in unit:
         v *= 10000
+    elif "千" in unit:
+        v *= 1000
     return int(round(v))
 
 
@@ -228,7 +231,7 @@ def apply_detail(tenders, key, recs):
         "budget": budget,
         "deadline": field(dtl, "截止投標"),
         "open_time": field(dtl, "開標時間"),
-        "bond": (f"{bond_amt:,} 元" if bond_amt else ("要繳" if bond_yes.startswith("是") else ("免" if bond_yes.startswith("否") else ""))),
+        "bond": (f"{bond_amt:,} 元" if bond_amt and bond_amt >= 1000 else field(dtl, "押標金額度") if bond_amt else ("要繳" if bond_yes.startswith("是") else ("免" if bond_yes.startswith("否") else ""))),
         "place": field(dtl, "履約地點"),
         "qual": field(dtl, "廠商資格摘要"),
         "announce": field(dtl, "公告日"),
