@@ -332,11 +332,12 @@ const picks=()=>Q&&Q.firm==='xf'?PICKS_XF:PICKS;
 const NOTES='本報價單有效期限如上，逾期請重新報價。\n以上金額均為新臺幣。\n實際數量依現場完工丈量計算。\n付款方式：完工驗收後請款。';
 const DEF={firms:{
   zy:{key:'zy',name:'展耀環境工程行',tax:'00434826',boss:'陳加平',tel:'0955-658-271',addr:'臺南市東區龍山里東門路1段358號11樓',prefix:'ZY',days:30,notes:NOTES},
-  xf:{key:'xf',name:'鑫富土木包工業',tax:'82729561',boss:'',tel:'',addr:'',prefix:'XF',days:30,notes:NOTES}},
+  xf:{key:'xf',name:'鑫富土木包工業',tax:'82729561',boss:'',tel:'',addr:'高雄市仁武區仁雄路16之9號1樓',prefix:'XF',days:30,notes:NOTES}},
   active:'zy',round:'round',memo:[],updatedAt:0};
 
+const mergeF=(k,o)=>{const r=Object.assign({},DEF.firms[k],o||{});for(const f in DEF.firms[k])if(r[f]===''&&DEF.firms[k][f])r[f]=DEF.firms[k][f];return r};
 let S=store.get('qk.settings',null)||JSON.parse(JSON.stringify(DEF));
-for(const k of ['zy','xf'])S.firms[k]=Object.assign({},DEF.firms[k],S.firms[k]||{});
+for(const k of ['zy','xf'])S.firms[k]=mergeF(k,S.firms[k]);
 let saved=store.get('qk.saved',[]);
 let Q=store.get(DKEY,null);if(LOCK&&Q&&Q.firm!==LOCK)Q=null;
 let photos=[];let dirty=false;
@@ -513,7 +514,7 @@ function dbDel(id){if(!db||!me)return;q1(()=>db.doc(`data/users/${me}/lists/quot
 async function cloud(){if(!window.claude||!claude.use)return;
  try{const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;me=await u.id();if(!me)return;db=d;$('setHint').textContent='設定會自動存起來，換手機用同一個 Claude 帳號打開也會在。'}catch(e){return}
  const timeout=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('t')),10000))]);
- try{const s=await timeout(db.doc(`data/users/${me}/settings`).get());if(s&&s.exists){const r=s.data();if(r&&r.firms&&(r.updatedAt||0)>(S.updatedAt||0)){S=JSON.parse(JSON.stringify(r));for(const k of ['zy','xf'])S.firms[k]=Object.assign({},DEF.firms[k],S.firms[k]||{});if(!Array.isArray(S.memo))S.memo=[];store.set('qk.settings',S);renderHead()}}}catch(e){}
+ try{const s=await timeout(db.doc(`data/users/${me}/settings`).get());if(s&&s.exists){const r=s.data();if(r&&r.firms&&(r.updatedAt||0)>(S.updatedAt||0)){S=JSON.parse(JSON.stringify(r));for(const k of ['zy','xf'])S.firms[k]=mergeF(k,S.firms[k]);if(!Array.isArray(S.memo))S.memo=[];store.set('qk.settings',S);renderHead()}}}catch(e){}
  try{const c=await timeout(db.collection(`data/users/${me}/lists/quotes`).get());const map=new Map(saved.map(x=>[x.id,x]));for(const d2 of (c.docs||[])){const r=d2.data();if(!r||!r.id)continue;const l=map.get(r.id);if(!l||(r.updatedAt||0)>(l.updatedAt||0))map.set(r.id,JSON.parse(JSON.stringify(r)))}
   const remoteIds=new Set((c.docs||[]).map(d2=>(d2.data()||{}).id));for(const l of saved){if(!remoteIds.has(l.id))dbPut(l)}
   saved=[...map.values()].sort((a,b)=>b.updatedAt-a.updatedAt);store.set('qk.saved',saved);if($('shSaved').classList.contains('on'))renderSaved()}catch(e){}}
