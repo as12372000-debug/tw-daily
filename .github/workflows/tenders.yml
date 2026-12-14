@@ -7,6 +7,12 @@ on:
     - cron: "43 23 * * *"   # 台北 07:43
     - cron: "23 5 * * *"    # 台北 13:23
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "full = 抓資料；notify-test = 只發測試推播"
+        default: full
+        type: choice
+        options: [full, notify-test]
 
 permissions:
   contents: write
@@ -24,7 +30,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests
-      - run: python tenders.py
+      - run: python tenders.py ${{ inputs.mode == 'notify-test' && 'build-only notify-test' || '' }}
       - name: save
         run: |
           git config user.name "github-actions"

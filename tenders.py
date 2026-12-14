@@ -425,6 +425,61 @@ def build(state):
     write_today(data)
     n_open = sum(1 for r in rows if not r["closed"])
     print(f"網頁：可投且未截止 {n_open} 案，共列 {len(rows)} 案", file=sys.stderr)
+    return data
+
+
+def notify(state, data, test=False):
+    """每天第一次成功更新後，用 ntfy.sh 推播給訂閱的人（展耀、鑫富各一個主題）。"""
+    if not test and state.get("notified") == TODAY:
+        return False
+    rows = [r for r in data["rows"] if not r["closed"]]
+    keys = {f"{r['unit']}|{r['job']}" for r in rows}
+    seen = state.get("announced")
+    if seen is None:  # 第一次：之前的都當作已通知，只算今天新出現的
+        seen = [k for k in keys if not any(r["new"] for r in rows if f"{r['unit']}|{r['job']}" == k)]
+    seen = set(seen)
+    sent = False
+    for k, f in CFG["firms"].items():
+        topic = f.get("ntfy")
+        app = CFG.get("apps", {}).get(k)
+        if not topic or not app:
+            continue
+        mine = [r for r in rows if k in r["firms"]]
+        new = sorted((r for r in mine if f"{r['unit']}|{r['job']}" not in seen), key=lambda r: r["dl"] or "9")
+        today_close = [r for r in mine if (r["dl"] or "").startswith(TODAY)]
+        soon_cut = (NOW + dt.timedelta(days=3)).isoformat()
+        soon = [r for r in mine if r["dl"] and r["dl"] < soon_cut]
+        def line(r):
+            b = r["budget"]
+            amt = "金額未公開" if b is None else f"{b / 10000:,.0f}萬" if b >= 1000000 else f"{b / 10000:.1f}萬"
+            unit = re.sub(r"^(臺南市|高雄市)", "", r["unit"] or "")
+            return f"• {r['title']}｜{unit}｜{amt}｜截止 {r['deadline'] or '看公告'}"
+        msg = []
+        if new:
+            msg.append(f"新出現 {len(new)} 件：")
+            msg += [line(r) for r in new[:5]]
+            if len(new) > 5:
+                msg.append(f"…還有 {len(new) - 5} 件")
+        else:
+            msg.append("今天沒有新出現的標案。")
+        if today_close:
+            msg.append(f"今天截止 {len(today_close)} 件：")
+            msg += [line(r) for r in today_close[:3]]
+        msg.append(f"3 天內截止共 {len(soon)} 件，可投共 {len(mine)} 件。")
+        title = f"{'【測試】' if test else ''}{f['label']}標案：新 {len(new)} 件・今天截止 {len(today_close)} 件"
+        body = {"topic": topic, "title": title, "message": "\n".join(msg),
+                "click": f"https://as12372000-debug.github.io/tw-daily/tenders/{app['slug']}/",
+                "tags": ["clipboard"], "priority": 4 if today_close or new else 3}
+        try:
+            r = requests.post("https://ntfy.sh/", json=body, timeout=20)
+            print(f"ntfy {f['label']}：{r.status_code}", file=sys.stderr)
+            sent = sent or r.ok
+        except Exception as e:
+            print(f"ntfy {f['label']} 失敗：{e}", file=sys.stderr)
+    if sent and not test:
+        state["notified"] = TODAY
+        state["announced"] = sorted(keys)
+    return sent and not test
 
 
 def main():
@@ -434,7 +489,11 @@ def main():
         state["updated"] = NOW.isoformat()
         STATE.parent.mkdir(parents=True, exist_ok=True)
         STATE.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
-    build(state)
+    data = build(state)
+    if "notify-test" in sys.argv:
+        notify(state, data, test=True)
+    elif "build-only" not in sys.argv and notify(state, data):
+        STATE.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":
