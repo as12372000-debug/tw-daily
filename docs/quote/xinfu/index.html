@@ -363,6 +363,16 @@ function ctUi(){$('fNo').placeholder=ctOn()?'儲存或出單時自動取號':'';
 const firm=()=>S.firms[Q.firm]||S.firms.zy;
 function newNo(f){const d=parseD(Q&&Q.date);return (f.prefix||'')+(d.getFullYear()-1911)+pad(d.getMonth()+1)+pad(d.getDate())+'-'+String(Math.floor(Math.random()*10000)).padStart(4,'0')}
 function blank(){const f=S.firms[LOCK||S.active]||S.firms.zy;const q={id:uid(),firm:f.key,date:today(),days:f.days||30,project:'',client:'',site:'',items:[{id:uid(),name:'',qty:'',unit:'式',price:''}],notes:f.notes||NOTES,tax:true,updatedAt:Date.now()};Q=q;q.no=ctOn()?'':newNo(f);return q}
+/* open a prepared quote from a link: ?q=<base64url JSON> (saved into 已存, current unsaved draft kept in 已存 too) */
+try{const qp=new URLSearchParams(location.search);const raw=qp.get('q');if(raw){
+ const b=atob(raw.replace(/-/g,'+').replace(/_/g,'/'));const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))));
+ const str=v=>String(v??'').slice(0,300);const fk=(j.firm==='xf'||j.firm==='zy')?j.firm:'zy';
+ if(LOCK&&fk!==LOCK)throw 0;
+ const f=S.firms[fk];const its=(Array.isArray(j.items)?j.items:[]).slice(0,60).map(i=>({id:uid(),name:str(i.name),qty:str(i.qty),unit:str(i.unit)||'式',price:str(i.price)}));
+ const nq={id:str(j.id).replace(/[^a-z0-9]/gi,'').slice(0,24)||uid(),firm:fk,no:str(j.no).replace(/[^A-Za-z0-9-]/g,'').slice(0,24),date:/^\d{4}-\d\d-\d\d$/.test(j.date)?j.date:today(),days:String(parseInt(j.days)||f.days||30),project:str(j.project),client:str(j.client),site:str(j.site),items:its.length?its:[{id:uid(),name:'',qty:'',unit:'式',price:''}],notes:j.notes!=null?str(j.notes).slice(0,2000):(f.notes||NOTES),tax:j.tax!==false,updatedAt:Date.now()};
+ if(Q&&Q.items&&Q.id!==nq.id&&Q.items.some(i=>i.name||i.price)&&!saved.some(x=>x.id===Q.id)){saved.unshift(JSON.parse(JSON.stringify(Q)))}
+ const k=saved.findIndex(x=>x.id===nq.id);if(k>=0)saved[k]=nq;else saved.unshift(nq);store.set('qk.saved',saved);
+ Q=nq;store.set(DKEY,Q);history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>toast('已打開這張估價單，也存在「已存」裡'),600)}}catch(e){}
 if(!Q||!Q.items)blank();
 
 function calc(q){const sub=q.items.reduce((a,i)=>a+Math.round(num(i.qty)*num(i.price)),0);const r=Math[S.round]||Math.round;const tax=q.tax?r(sub*0.05):0;return{sub,tax,tot:sub+tax}}
