@@ -299,6 +299,36 @@ def render_page(tpl, data, title="", force="", head=""):
     return page.replace("/*TITLE*/", "")
 
 
+def write_today(data):
+    """不用 JS 就能讀的今日清單（給提醒用）：today.txt 與 today.json。"""
+    soon_cut = (NOW + dt.timedelta(days=CFG.get("soon_days", 3))).isoformat()
+    items = []
+    for r in sorted((r for r in data["rows"] if not r["closed"]), key=lambda r: r["dl"] or "9999"):
+        b = r["budget"]
+        items.append({
+            "title": r["title"], "unit": r["unit"], "job": r["job"],
+            "budget": b, "budget_text": "金額未公開" if b is None else f"{b / 10000:,.1f}萬",
+            "deadline": r["deadline"], "deadline_iso": r["dl"],
+            "firms": [CFG["firms"][k]["label"] for k in sorted(r["firms"])],
+            "needs": r.get("needs") or [], "new_today": bool(r["new"]),
+            "closing_3days": bool(r["dl"]) and r["dl"] < soon_cut, "url": r["url"],
+        })
+    out = {"updated": data["updated"], "count": len(items),
+           "new_today": sum(i["new_today"] for i in items),
+           "closing_3days": sum(i["closing_3days"] for i in items), "items": items}
+    (OUT.parent / "today.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    lines = [f"區公所標案今日清單（{data['updated']} 更新）",
+             f"可投未截止 {out['count']} 件；今天新出現 {out['new_today']} 件；3 天內截止 {out['closing_3days']} 件",
+             "欄位：名稱｜機關｜預算｜截止｜可投公司｜標記｜公告連結", ""]
+    for i in items:
+        tags = [t for t, on in (("今天新", i["new_today"]), ("3天內截止", i["closing_3days"])) if on]
+        if i["needs"]:
+            tags.append("需：" + "、".join(i["needs"]))
+        lines.append("｜".join([i["title"], i["unit"], i["budget_text"], i["deadline"] or "看公告",
+                                "、".join(i["firms"]), "、".join(tags) or "-", i["url"]]))
+    (OUT.parent / "today.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def build_widget_page():
     src = (ROOT / "tenders_widget.js").read_text(encoding="utf-8")
     tpl = (ROOT / "tenders_widget_page.html").read_text(encoding="utf-8")
@@ -306,6 +336,14 @@ def build_widget_page():
     out.mkdir(parents=True, exist_ok=True)
     (out / "tenders-widget.js").write_text(src, encoding="utf-8")
     (out / "index.html").write_text(tpl.replace("/*CODE*/", html.escape(src)), encoding="utf-8")
+
+
+def fetched_at(state):
+    """顯示的更新時間用最後一次抓資料的時間，不是重產網頁的時間。"""
+    try:
+        return dt.datetime.fromisoformat(state["updated"]).astimezone(TW).strftime("%Y-%m-%d %H:%M")
+    except Exception:
+        return NOW.strftime("%Y-%m-%d %H:%M")
 
 
 def build(state):
@@ -332,7 +370,7 @@ def build(state):
     rows = [r for r in rows if not r["closed"] or (r["dl"] or r.get("closed", "")) >= cutoff[:10]]
     rows.sort(key=lambda r: r["dl"] or "9999")
     data = {
-        "updated": NOW.strftime("%Y-%m-%d %H:%M"),
+        "updated": fetched_at(state),
         "bands": [b[2] for b in CFG["bands"]] + ["金額未公開"],
         "firms": {k: {"label": v["label"], "items": [f"{c} {CFG['items'][c]['name']}" for c in v["items"]],
                       "extra": v.get("extra", []), "region_order": v.get("region_order", CFG["default_region_order"])}
@@ -384,6 +422,7 @@ def build(state):
         (out / "widget.json").write_text(json.dumps(widget, ensure_ascii=False), encoding="utf-8")
         (out / "manifest.webmanifest").write_text(json.dumps(man, ensure_ascii=False, indent=1), encoding="utf-8")
     build_widget_page()
+    write_today(data)
     n_open = sum(1 for r in rows if not r["closed"])
     print(f"網頁：可投且未截止 {n_open} 案，共列 {len(rows)} 案", file=sys.stderr)
 

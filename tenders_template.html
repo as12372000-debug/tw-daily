@@ -127,7 +127,7 @@ function card(r){
 function srow(r){return `<a class="srow" href="#${id(r)}" data-j="${id(r)}"><div class="st"><div class="tt">${r.new?'<span class="new">新</span>':""}${esc(r.title)}</div>
   <div class="ss">${esc(short(r.unit))}・${wan(r.budget)}・${esc(dshort(r.deadline))}</div></div><span class="left${lcls(r)}">${esc(left(r))}</span></a>`}
 function render(){
-  $("#upd").textContent=`${D.updated} 更新・每天 7:30、13:30 自動更新`;
+  $("#upd").textContent=`${D.updated} 更新・每天早上、下午自動更新`;
   if(FORCE)$("#firmSeg").style.display="none";
   else $("#firmSeg").innerHTML=[["","兩家都看"],...Object.entries(D.firms).map(([k,v])=>[k,v.label])].map(([k,l])=>`<button data-f="${k}" class="${k===firm?"on":""}">${esc(l)}</button>`).join("");
   const open=D.rows.filter(r=>!r.closed&&vis(r));

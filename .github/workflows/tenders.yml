@@ -2,8 +2,10 @@ name: 區公所標案追蹤
 
 on:
   schedule:
-    - cron: "30 23 * * *"   # 台北 07:30
-    - cron: "30 5 * * *"    # 台北 13:30
+    # GitHub 排程常延遲或跳過，所以早上排兩次，避開整點
+    - cron: "17 22 * * *"   # 台北 06:17
+    - cron: "43 23 * * *"   # 台北 07:43
+    - cron: "23 5 * * *"    # 台北 13:23
   workflow_dispatch:
 
 permissions:
