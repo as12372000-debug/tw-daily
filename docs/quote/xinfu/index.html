@@ -331,7 +331,7 @@ const picks=()=>Q&&Q.firm==='xf'?PICKS_XF:PICKS;
 const NOTES='本報價單有效期限如上，逾期請重新報價。\n以上金額均為新臺幣。\n實際數量依現場完工丈量計算。\n付款方式：完工驗收後請款。';
 const DEF={firms:{
   zy:{key:'zy',name:'展耀環境工程行',tax:'00434826',boss:'陳加平',tel:'0955-658-271',addr:'臺南市東區龍山里東門路1段358號11樓',prefix:'ZY',days:30,notes:NOTES},
-  xf:{key:'xf',name:'鑫富土木包工業',tax:'82729561',boss:'',tel:'',addr:'高雄市仁武區仁雄路16之9號1樓',prefix:'XF',days:30,notes:NOTES}},
+  xf:{key:'xf',name:'鑫富土木包工業',tax:'82729561',boss:'黃俊閣',tel:'',addr:'高雄市仁武區仁雄路16之9號1樓',prefix:'XF',days:30,notes:NOTES}},
   active:'zy',round:'round',memo:[],updatedAt:0};
 
 const mergeF=(k,o)=>{const r=Object.assign({},DEF.firms[k],o||{});for(const f in DEF.firms[k])if(r[f]===''&&DEF.firms[k][f])r[f]=DEF.firms[k][f];return r};
