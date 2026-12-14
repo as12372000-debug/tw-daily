@@ -211,7 +211,7 @@ textarea{min-height:110px;resize:vertical}
 
 <div class="sheet" id="shImg">
   <div class="shead"><button class="hbtn" data-close>‹ 返回</button><h2>報價單圖片</h2></div>
-  <div class="sbody"><p class="hint">長按圖片，選「加入照片」或「分享」就能傳 LINE。</p><button class="btn" id="bShareImg" hidden style="width:100%;margin-bottom:10px">分享或存這張圖</button><img class="imgout" id="imgOut" alt="報價單圖片"></div>
+  <div class="sbody"><button class="btn" id="bShareImg" style="width:100%;margin-bottom:8px">存到相簿／傳 LINE</button><p class="hint" id="imgHint" style="margin:0 0 10px">按上面的按鈕，在選單裡選「儲存影像」就會存進相簿，選 LINE 可以直接傳。也可以長按下面的圖片，選「加入照片」。</p><img class="imgout" id="imgOut" alt="報價單圖片"></div>
 </div>
 
 <div class="sheet" id="shSaved">
@@ -447,11 +447,12 @@ const papers=q=>[paperMain(q),...paperPhotos(q)];
 function fitPv(){const box=$('pvBox');const w=box.clientWidth;box.querySelectorAll('.pv').forEach(pv=>{const p=pv.firstElementChild;const k=w/794;p.style.transform=`scale(${k})`;pv.style.width=w+'px';pv.style.height=Math.ceil(p.offsetHeight*k)+'px'})}
 const pvObs=new ResizeObserver(fitPv);pvObs.observe($('pvBox'));
 function refreshPv(){if($('shPv').classList.contains('on')){$('pvBox').innerHTML=papers(Q).map(h=>`<div class="pv">${h}</div>`).join('');requestAnimationFrame(fitPv)}}
-$('bPv').onclick=()=>{$('pvBox').innerHTML=papers(Q).map(h=>`<div class="pv">${h}</div>`).join('');$('pvMsg').textContent='';open('shPv');requestAnimationFrame(fitPv);setTimeout(fitPv,300)};
+$('bPv').onclick=()=>{$('pvBox').innerHTML=papers(Q).map(h=>`<div class="pv">${h}</div>`).join('');$('pvMsg').textContent='';open('shPv');requestAnimationFrame(fitPv);setTimeout(fitPv,300);preImg()};
 
 /* ---------- export ---------- */
 function load(src,test){return test()?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s)})}
-async function shots(){await load('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>window.html2canvas);
+let shotQ=Promise.resolve();function shots(){const r=shotQ.then(shots1);shotQ=r.catch(()=>{});return r}
+async function shots1(){await load('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>window.html2canvas);
  try{await document.fonts.ready}catch(e){}
  const st=$('stage');st.innerHTML=papers(Q).join('');const out=[];const y0=window.scrollY;window.scrollTo(0,0);
  try{await new Promise(r=>requestAnimationFrame(()=>r()));for(const el of st.children){out.push(await html2canvas(el,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false,scrollX:0,scrollY:0,windowWidth:1200}))}}finally{st.innerHTML='';window.scrollTo(0,y0)}return out}
@@ -459,7 +460,7 @@ let dl=null,pend=null;
 function shareFile(){if(!pend)return;const file=new File([pend.blob],pend.name,{type:pend.blob.type});
  if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(()=>{});return}
  const a=document.createElement('a');a.href=URL.createObjectURL(pend.blob);a.download=pend.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
-$('bShare').onclick=shareFile;$('bShareImg').onclick=shareFile;
+$('bShare').onclick=shareFile;
 async function busy(btn,fn){const t=btn.textContent;btn.disabled=true;btn.textContent='處理中…';$('pvMsg').textContent='';$('bShare').hidden=true;try{await fn()}catch(e){$('pvMsg').textContent=e&&e.code==='declined'?'已取消存檔。':'沒有存成功：'+(e&&e.message?e.message:'請再試一次')}finally{btn.disabled=false;btn.textContent=t}}
 const fname=ext=>(Q.no||'報價單')+(Q.project?'_'+Q.project:'')+'.'+ext;
 $('bPdf').onclick=()=>busy($('bPdf'),async()=>{if(!await ensureNo())return;refreshPv();
@@ -469,10 +470,23 @@ $('bPdf').onclick=()=>busy($('bPdf'),async()=>{if(!await ensureNo())return;refre
  const pb=pdf.output('blob');
  if(dl){const r=await dl.save({filename:fname('pdf'),data:pb});if(r&&r.status==='saved')$('pvMsg').textContent='PDF 已存好。';return}
  pend={blob:pb,name:fname('pdf')};$('bShare').textContent='PDF 好了，按這裡存檔或傳 LINE';$('bShare').hidden=false});
-$('bImg').onclick=()=>busy($('bImg'),async()=>{if(!await ensureNo())return;refreshPv();const cs=await shots();const W=cs[0].width,gap=24;const H=cs.reduce((a,c)=>a+c.height,0)+gap*(cs.length-1);const m=document.createElement('canvas');m.width=W;m.height=H;const g=m.getContext('2d');g.fillStyle='#dfe9e7';g.fillRect(0,0,W,H);let y=0;for(const c of cs){g.drawImage(c,0,y);y+=c.height+gap}
- const blob=await new Promise(ok=>m.toBlob(ok,'image/jpeg',.9));
- if(dl){try{const r=await dl.save({filename:fname('jpg'),data:blob});if(r&&r.status==='saved')$('pvMsg').textContent='圖片已存好。';return}catch(e){if(e&&e.code==='declined')throw e}}
- pend={blob,name:fname('jpg')};$('bShareImg').hidden=!(navigator.canShare||'download' in HTMLAnchorElement.prototype);$('imgOut').src=URL.createObjectURL(blob);open('shImg')});
+/* image: render once, share as a File (iOS share sheet has 儲存影像), long-press fallback with a data: URL */
+let IMG=null;
+const imgKey=()=>JSON.stringify([Q,S.firms[Q.firm],S.round,photos.map(p=>p.src.length+'|'+p.cap)]);
+async function makeImg(){const cs=await shots();const W=cs[0].width,gap=24;const H=cs.reduce((a,c)=>a+c.height,0)+gap*(cs.length-1);const m=document.createElement('canvas');m.width=W;m.height=H;const g=m.getContext('2d');g.fillStyle='#dfe9e7';g.fillRect(0,0,W,H);let y=0;for(const c of cs){g.drawImage(c,0,y);y+=c.height+gap}
+ const url=m.toDataURL('image/jpeg',.92);const bin=atob(url.split(',')[1]);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);const blob=new Blob([arr],{type:'image/jpeg'});return{k:imgKey(),url,blob,name:fname('jpg')}}
+function imgFile(im){return new File([im.blob],im.name,{type:'image/jpeg'})}
+const canShareImg=im=>{try{return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:[imgFile(im)]}))}catch(e){return false}};
+function showImg(im){$('imgOut').src=im.url;$('imgHint').textContent=canShareImg(im)?'按上面的按鈕，在選單裡選「儲存影像」就會存進相簿，選 LINE 可以直接傳。也可以長按下面的圖片，選「加入照片」。':'長按下面的圖片，選「加入照片」就會存進相簿。';$('bShareImg').hidden=!(canShareImg(im)||dl||'download' in HTMLAnchorElement.prototype);open('shImg')}
+async function shareImg(im){if(canShareImg(im)){try{await navigator.share({files:[imgFile(im)]});return 'ok'}catch(e){if(e&&e.name==='AbortError')return 'cancel';if(!dl)return 'fail'}}
+ if(dl){try{const r=await dl.save({filename:im.name,data:im.blob});return r&&r.status==='saved'?'ok':'cancel'}catch(e){return 'fail'}}
+ const a=document.createElement('a');a.href=im.url;a.download=im.name;document.body.appendChild(a);a.click();a.remove();return 'ok'}
+let preT;function preImg(){clearTimeout(preT);preT=setTimeout(async()=>{if(!Q.no||!$('shPv').classList.contains('on'))return;if(IMG&&IMG.k===imgKey())return;try{IMG=await makeImg()}catch(e){IMG=null}},600)}
+$('bImg').onclick=async()=>{
+ // ready already: share straight away while the tap still counts (iOS needs this)
+ if(IMG&&IMG.k===imgKey()&&canShareImg(IMG)){const r=await shareImg(IMG);if(r==='ok'){$('pvMsg').textContent='好了。選了「儲存影像」的話，圖片已在相簿。';return}if(r==='cancel')return;showImg(IMG);return}
+ await busy($('bImg'),async()=>{if(!await ensureNo())return;refreshPv();if(!(IMG&&IMG.k===imgKey()))IMG=await makeImg();showImg(IMG)})};
+$('bShareImg').onclick=async()=>{if(!IMG)return;const r=await shareImg(IMG);if(r==='fail')$('imgHint').textContent='這支手機不能直接分享，請長按下面的圖片，選「加入照片」。'};
 
 /* ---------- text ---------- */
 function asText(q){const f=S.firms[q.firm]||S.firms.zy,t=calc(q);const its=q.items.filter(i=>i.name||num(i.price));
