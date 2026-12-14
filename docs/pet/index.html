@@ -142,7 +142,7 @@ function drawPet(G, x, gy, s0, o) {
   const s = s0 * k, d = o.dir || 1, f = o.f || 0, pose = o.pose || "idle", mood = o.mood || "happy";
   const L = 2.4 * s0, lift = o.lift || 0;
   G.ell(x, gy + 2 * s0, 34 * s * (lift ? 0.6 : 1), 5 * s, "#00000022", null, 0);
-  if (o.img && G.img) { const sz = 112 * s; G.img(o.img, x - sz / 2, gy - sz + 6 * s - lift - (pose === "run" && f ? 4 * s : 0), sz, sz, d < 0); return; }
+  if (o.img && G.img) { const sz = 112 * s, w = sz * (o.sx || 1), h = sz * (o.sy || 1); G.img(o.img, x - w / 2, gy - h + 6 * s - lift - (pose === "run" && f ? 4 * s : 0), w, h, d < 0); return; }
   const sleep = mood === "sleep";
   let cy = gy - 47 * s - lift, rx = 39 * s, ry = 47 * s;
   if (pose === "run" && f) cy -= 4 * s;
@@ -305,6 +305,37 @@ function moodOf(v, sleeping) {
   if (v.poop >= 2 || v.happy < 25 || v.health < 40) return "angry";
   return "happy";
 }
+// ===== 一天的動作時間表：每 5 分鐘一格，依時段挑動作（心情不好時改秀心情）=====
+const ACTS = {
+  stretch: { name: "伸懶腰", img: "happy", sx: 0.86, sy: 1.14, msgs: ["嗯～伸個懶腰", "睡飽飽！", "筋骨鬆一鬆"] },
+  wave:    { name: "打招呼", img: "happy", lift: 8, prop: "heart", msgs: ["嗨～你好！", "有看到我嗎？", "揮揮手～"] },
+  eat:     { name: "吃東西", img: "hungry", msgs: ["開飯囉～", "好香好香", "再一口！"] },
+  play:    { name: "玩球",   img: "happy", lift: 14, ball: 1, msgs: ["接球！", "看我的！", "再丟一次～"] },
+  walk:    { name: "散步",   img: "happy", lines: 1, msgs: ["出去走走～", "我去探路", "散步好舒服"] },
+  nap:     { name: "打瞌睡", img: "sleep", msgs: ["瞇一下…", "呼…好睏", "（小睡中）"] },
+  love:    { name: "撒嬌",   img: "happy", prop: "heart", hearts: 2, sx: 1.06, sy: 0.94, msgs: ["最喜歡你了", "摸摸我～", "陪我一下嘛"] },
+};
+const ACT_PLAN = [ // [開始小時, 這個時段會輪到的動作]
+  [5, ["stretch", "wave", "eat", "walk"]],      // 早上起床
+  [9, ["walk", "play", "wave", "love"]],
+  [11, ["eat", "nap", "love", "wave"]],         // 中午吃飯、午睡
+  [13, ["play", "walk", "nap", "love", "stretch"]],
+  [17, ["walk", "wave", "eat"]],                // 傍晚散步、晚餐
+  [19, ["love", "nap", "stretch", "wave"]],     // 晚上放鬆
+];
+const ACT_SLOT = 5 * 60000;
+function actionOf(now, seed) {
+  const d = new Date(now), h = d.getHours(), slot = Math.floor(now / ACT_SLOT);
+  let list = ACT_PLAN[ACT_PLAN.length - 1][1];
+  for (const [at, l] of ACT_PLAN) if (h >= at) list = l;
+  if (h < 5) list = ACT_PLAN[ACT_PLAN.length - 1][1];
+  // 每小時洗一次牌，相鄰兩格不會一樣
+  const R = rng(Math.floor(now / 3600000) * 97 + (seed || 0)), order = list.slice();
+  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  const key = order[slot % order.length];
+  return Object.assign({ key }, ACTS[key]);
+}
+
 function bubbleOf(v, sleeping, sc, R) {
   if (v.sick) return "不舒服…想吃藥";
   if (sleeping) return R() < 0.5 ? "Zzz…" : "呼嚕…";

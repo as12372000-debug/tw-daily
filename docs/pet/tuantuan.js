@@ -119,7 +119,7 @@ function drawPet(G, x, gy, s0, o) {
   const s = s0 * k, d = o.dir || 1, f = o.f || 0, pose = o.pose || "idle", mood = o.mood || "happy";
   const L = 2.4 * s0, lift = o.lift || 0;
   G.ell(x, gy + 2 * s0, 34 * s * (lift ? 0.6 : 1), 5 * s, "#00000022", null, 0);
-  if (o.img && G.img) { const sz = 112 * s; G.img(o.img, x - sz / 2, gy - sz + 6 * s - lift - (pose === "run" && f ? 4 * s : 0), sz, sz, d < 0); return; }
+  if (o.img && G.img) { const sz = 112 * s, w = sz * (o.sx || 1), h = sz * (o.sy || 1); G.img(o.img, x - w / 2, gy - h + 6 * s - lift - (pose === "run" && f ? 4 * s : 0), w, h, d < 0); return; }
   const sleep = mood === "sleep";
   let cy = gy - 47 * s - lift, rx = 39 * s, ry = 47 * s;
   if (pose === "run" && f) cy -= 4 * s;
@@ -282,6 +282,37 @@ function moodOf(v, sleeping) {
   if (v.poop >= 2 || v.happy < 25 || v.health < 40) return "angry";
   return "happy";
 }
+// ===== 一天的動作時間表：每 5 分鐘一格，依時段挑動作（心情不好時改秀心情）=====
+const ACTS = {
+  stretch: { name: "伸懶腰", img: "happy", sx: 0.86, sy: 1.14, msgs: ["嗯～伸個懶腰", "睡飽飽！", "筋骨鬆一鬆"] },
+  wave:    { name: "打招呼", img: "happy", lift: 8, prop: "heart", msgs: ["嗨～你好！", "有看到我嗎？", "揮揮手～"] },
+  eat:     { name: "吃東西", img: "hungry", msgs: ["開飯囉～", "好香好香", "再一口！"] },
+  play:    { name: "玩球",   img: "happy", lift: 14, ball: 1, msgs: ["接球！", "看我的！", "再丟一次～"] },
+  walk:    { name: "散步",   img: "happy", lines: 1, msgs: ["出去走走～", "我去探路", "散步好舒服"] },
+  nap:     { name: "打瞌睡", img: "sleep", msgs: ["瞇一下…", "呼…好睏", "（小睡中）"] },
+  love:    { name: "撒嬌",   img: "happy", prop: "heart", hearts: 2, sx: 1.06, sy: 0.94, msgs: ["最喜歡你了", "摸摸我～", "陪我一下嘛"] },
+};
+const ACT_PLAN = [ // [開始小時, 這個時段會輪到的動作]
+  [5, ["stretch", "wave", "eat", "walk"]],      // 早上起床
+  [9, ["walk", "play", "wave", "love"]],
+  [11, ["eat", "nap", "love", "wave"]],         // 中午吃飯、午睡
+  [13, ["play", "walk", "nap", "love", "stretch"]],
+  [17, ["walk", "wave", "eat"]],                // 傍晚散步、晚餐
+  [19, ["love", "nap", "stretch", "wave"]],     // 晚上放鬆
+];
+const ACT_SLOT = 5 * 60000;
+function actionOf(now, seed) {
+  const d = new Date(now), h = d.getHours(), slot = Math.floor(now / ACT_SLOT);
+  let list = ACT_PLAN[ACT_PLAN.length - 1][1];
+  for (const [at, l] of ACT_PLAN) if (h >= at) list = l;
+  if (h < 5) list = ACT_PLAN[ACT_PLAN.length - 1][1];
+  // 每小時洗一次牌，相鄰兩格不會一樣
+  const R = rng(Math.floor(now / 3600000) * 97 + (seed || 0)), order = list.slice();
+  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  const key = order[slot % order.length];
+  return Object.assign({ key }, ACTS[key]);
+}
+
 function bubbleOf(v, sleeping, sc, R) {
   if (v.sick) return "不舒服…想吃藥";
   if (sleeping) return R() < 0.5 ? "Zzz…" : "呼嚕…";
@@ -522,7 +553,7 @@ function scene(st, now, fam) {
   const G = makeG(dc);
   const asleep = st.stage !== "egg" && !st.dead && isSleep(now, st.cfg);
   const sc = st.dead ? SCENES.night : sceneOf(new Date(now).getHours(), asleep);
-  const slot = Math.floor(now / (15 * 6e4)), R = rng(slot * 31 + st.gen);
+  const slot = Math.floor(now / ACT_SLOT), R = rng(slot * 31 + st.gen);
   drawBackdrop(G, W, H, gy, sc, s, 0);
   G.text(st.name + "・" + stageName(st), 10, 13, big ? 14 : 11, sc.ink, true);
   if (st.dead) {
@@ -550,22 +581,25 @@ function scene(st, now, fam) {
   if (Math.abs(nx - st.x) > 0.04) st.dir = nx > st.x ? 1 : -1;
   st.x = nx;
   const x = W * nx, mood = moodOf(v, asleep);
-  let pose = sc.pose === "sleep" ? "idle" : sc.pose;
-  if (mood !== "happy") pose = "idle";
-  else if (st.want) pose = "wave";
-  if (pose === "run" && sc === SCENES.afternoon) drawBall(G, x + st.dir * 70 * s, gy - 9 * s - (slot % 2 ? 16 * s : 0), s);
-  if (pose === "run") [-10, 2, 14].forEach(dy => G.line([["M", x - st.dir * 62 * s, gy - 40 * s + dy * s], ["L", x - st.dir * 78 * s, gy - 40 * s + dy * s]], "#FFFFFFCC", 2 * s));
-  drawPet(G, x, gy + 3 * s, s, { form: formKey(st), pose, dir: st.dir, f: slot % 2, mood, img: IMG.cur });
-  if (asleep) { G.text("Z", x + 30 * s, gy - 70 * s, 13 * s, "#FFFFFF"); G.text("z", x + 42 * s, gy - 84 * s, 10 * s, "#FFFFFF"); }
+  const a = petAct(st, now, v, asleep), act = a.act;
+  if (act && act.ball) drawBall(G, x + st.dir * 66 * s, gy - 9 * s - (slot % 2 ? 22 * s : 6 * s), s);
+  if (act && act.lines) [-10, 2, 14].forEach(dy => G.line([["M", x - st.dir * 62 * s, gy - 40 * s + dy * s], ["L", x - st.dir * 78 * s, gy - 40 * s + dy * s]], "#FFFFFFCC", 2 * s));
+  if (act && act.key === "eat" && IMG.food) { const z = 34 * s; G.img(IMG.food, x + st.dir * 48 * s - z / 2, gy + 6 * s - z, z, z); }
+  drawPet(G, x, gy + 3 * s, s, { form: formKey(st), pose: act && act.lines ? "run" : "idle", dir: st.dir, f: slot % 2, mood: a.mood, img: IMG.cur, lift: act && act.lift ? act.lift * s : 0, sx: act && act.sx, sy: act && act.sy });
+  if (act && act.prop === "heart") {
+    const n = act.hearts || 1;
+    for (let i = 0; i < n; i++) { const z = (18 - i * 4) * s, hx2 = x + (i ? -1 : 1) * 46 * s, hy = gy - (70 + i * 18) * s; if (IMG.heart) G.img(IMG.heart, hx2 - z / 2, hy - z / 2, z, z); else heart(G, hx2, hy, z / 2.4, "#FF7FAE"); }
+  }
+  if (asleep || (act && act.key === "nap")) { G.text("Z", x + 30 * s, gy - 70 * s, 13 * s, "#FFFFFF"); G.text("z", x + 42 * s, gy - 84 * s, 10 * s, "#FFFFFF"); }
   const k = { baby: 0.76, kid: 0.9, adult: 1 }[st.stage] || 1;
-  drawBubble(G, x, gy - 100 * k * s - (big ? 12 : 22), bubbleOf(v, asleep, sc, R), big ? 12 : 9.5, W);
+  drawBubble(G, x, gy - 100 * k * s - (big ? 12 : 22) - (act && act.lift ? act.lift * s : 0), a.bubble || bubbleOf(v, asleep, sc, R), big ? 12 : 9.5, W);
   return dc.getImage();
 }
 
 function buildWidget(st, now) {
   const fam = config.widgetFamily || "medium";
   const w = new ListWidget();
-  w.refreshAfterDate = new Date(now + 15 * 6e4);
+  w.refreshAfterDate = new Date((Math.floor(now / ACT_SLOT) + 1) * ACT_SLOT + 5000); // 要求下一格就換；iPhone 實際大約 15–60 分鐘才換一次
   if (fam.startsWith("accessory")) {
     const t = w.addText(st.dead ? "🪦 " + st.name : st.stage === "egg" ? "🥚 快孵了" : "🍚" + Math.round(st.hunger) + " ❤️" + Math.round(st.health) + (st.poop ? " 💩" + st.poop : "") + (st.sick ? " 🤒" : ""));
     t.font = Font.boldSystemFont(13);
@@ -699,9 +733,22 @@ const now = Date.now();
 const before = st.log.length ? st.log[st.log.length - 1].t : 0;
 sim(st, now, false);
 const freshEv = st.log.filter(e => e.t > before);
+// 這一格要做什麼：心情不好就秀心情；想玩就打招呼；開心又醒著就照時間表換動作
+function petAct(st, now, v, asleep) {
+  const mood = moodOf(v, asleep);
+  if (asleep || mood !== "happy") return { mood, act: null, bubble: null };
+  if (v.want) return { mood: "happy", act: ACTS.wave, bubble: "陪我玩嘛！" };
+  const act = actionOf(now, st.gen);
+  const R = rng(Math.floor(now / ACT_SLOT) * 13 + st.gen);
+  const bubble = v.poop === 1 ? "我大便了…" : v.happy < 25 ? "好無聊…" : act.msgs[Math.floor(R() * act.msgs.length)];
+  return { mood: act.img, act, bubble };
+}
 async function loadImgs(st, now) {
   const asleep = st.stage !== "egg" && isSleep(now, st.cfg);
-  IMG.cur = st.dead ? null : await getImg(spriteKey(formKey(st), st.stage === "egg" ? "happy" : moodOf(viewOf(st), asleep)));
+  const a = st.stage === "egg" || st.dead ? null : petAct(st, now, viewOf(st), asleep);
+  IMG.cur = st.dead ? null : await getImg(spriteKey(formKey(st), st.stage === "egg" ? "happy" : a.mood));
+  IMG.food = a && a.act && a.act.key === "eat" ? await getImg("food") : null;
+  IMG.heart = a && a.act && a.act.prop === "heart" ? await getImg("heart") : null;
   IMG.poop = st.poop ? await getImg("poop") : null;
   IMG.grave = st.dead ? await getImg("grave") : null;
 }
