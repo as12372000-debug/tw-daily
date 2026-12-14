@@ -1,5 +1,5 @@
 區公所標案今日清單（2026-12-14 08:59 更新）
-可投未截止 96 件；今天新出現 8 件；3 天內截止 50 件
+可投未截止 96 件；今天新出現 8 件；3 天內截止 52 件
 欄位：名稱｜機關｜預算｜截止｜可投公司｜標記｜公告連結
 
 楠西區楠西段363-1地號農路側溝排水改善工程｜臺南市楠西區公所｜59.5萬｜115/12/14 17:00｜鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTQ1MjM
@@ -52,8 +52,8 @@ Danas-H-06-02-8(114年7月丹娜絲颱風及豪雨)那瑪夏區瑪雅吊橋下�
 仁德區文宏路195巷路面暨排水改善工程｜臺南市仁德區公所｜83.4萬｜115/12/16 17:00｜鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTM2ODQ
 116年度全區零星排水設施修繕及中小排清疏開口合約工程｜高雄市大社區公所｜111.9萬｜115/12/16 17:00｜鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTc4MzM
 116年度高雄市苓雅區行政中心辦公大樓公共區域清潔維護外包工作｜高雄市苓雅區公所｜126.7萬｜115/12/16 17:30｜鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTc0NDI
-116年新營美術園區暨周邊環境清潔維護及植栽養護開口契約｜臺南市新營區公所｜230.0萬｜115/12/17 09:00｜展耀、鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MDk0MTM
-116年度臺南市將軍區木棉修剪、摘果等工作(開口契約)｜臺南市將軍區公所｜148.0萬｜115/12/17 09:00｜展耀、鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTk1MDU
+116年新營美術園區暨周邊環境清潔維護及植栽養護開口契約｜臺南市新營區公所｜230.0萬｜115/12/17 09:00｜展耀、鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MDk0MTM
+116年度臺南市將軍區木棉修剪、摘果等工作(開口契約)｜臺南市將軍區公所｜148.0萬｜115/12/17 09:00｜展耀、鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTk1MDU
 115年六甲林鳳營段814-2及岩埤段205、220-2地號農路改善工程｜臺南市六甲區公所｜225.6萬｜115/12/17 09:30｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MDYwNDk
 116年度六甲區全區轄內公園行道樹暨綠美化管理維護開口契約｜臺南市六甲區公所｜280.0萬｜115/12/17 09:30｜展耀、鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MDYxNDg
 115年0625豪雨麻豆區K幹線(K4~K5)災後復建工程｜臺南市麻豆區公所｜378.7萬｜115/12/17 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTM5OTg

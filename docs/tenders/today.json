@@ -2,7 +2,7 @@
  "updated": "2026-12-14 08:59",
  "count": 96,
  "new_today": 8,
- "closing_3days": 50,
+ "closing_3days": 52,
  "items": [
   {
    "title": "楠西區楠西段363-1地號農路側溝排水改善工程",
@@ -833,7 +833,7 @@
    ],
    "needs": [],
    "new_today": false,
-   "closing_3days": false,
+   "closing_3days": true,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MDk0MTM"
   },
   {
@@ -850,7 +850,7 @@
    ],
    "needs": [],
    "new_today": false,
-   "closing_3days": false,
+   "closing_3days": true,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTk1MDU"
   },
   {
