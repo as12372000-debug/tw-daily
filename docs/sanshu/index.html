@@ -35,126 +35,171 @@ label>input,label>select,label>textarea{display:block;width:100%;margin-top:4px}
 input,select,textarea{font-size:16px;background:var(--field);border:1px solid var(--line);border-radius:10px;min-height:46px;padding:8px 10px;color:var(--ink)}
 textarea{min-height:70px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
-.ppl{display:grid;grid-template-columns:7em 1fr 1fr;gap:6px;align-items:center;margin-bottom:6px;font-size:14px}
+.ppl{display:grid;grid-template-columns:6.5em 1fr 1fr;gap:6px;align-items:center;margin-bottom:6px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chips label{display:flex;align-items:center;gap:6px;margin:0;border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:var(--ink);background:var(--field)}
+.chips input{min-height:auto;width:18px;height:18px}
+.ck{display:flex;align-items:center;gap:8px;color:var(--ink)}
+.ck input{min-height:auto;width:20px;height:20px}
+.mod{border-top:1px dashed var(--line);padding-top:10px;margin-top:6px}
+.mod h3{font-size:15px;margin:0 0 6px;color:var(--teal)}
 .item{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
 .item .row{display:grid;grid-template-columns:1fr 5em;gap:6px;margin-bottom:6px}
 .item .row2{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:6px;align-items:center}
+.ind{display:grid;grid-template-columns:1fr 6em 7em;gap:6px;align-items:center;margin-bottom:6px;font-size:14px}
 .sum{font-weight:700;text-align:right}
 .del{border:0;background:none;color:var(--acc);font-size:22px;width:40px;min-height:40px}
 .btn{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:700}
 .btn.pri{background:var(--teal);color:#fff;border:0}
 .total{font-size:18px;font-weight:700;text-align:right;margin-top:8px}
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center}
-.bar .btn{flex:1;max-width:240px}
+.bar .btn{flex:1;max-width:220px}
 .ex{color:var(--acc);font-size:12px}
-/* documents */
-#docs{display:none;background:#fff;color:#111;margin:14px auto;max-width:760px;padding:0}
-.doc{background:#fff;color:#111;padding:28px 24px;margin-bottom:14px;border-radius:6px;font-family:"PingFang TC","Noto Serif TC","Noto Sans TC",serif;font-size:14px;line-height:1.7}
+#docs{display:none;margin:14px auto;max-width:800px}
+.doc{background:#fff;color:#111;padding:28px 24px;margin-bottom:14px;border-radius:6px;font-family:"PingFang TC","Noto Serif TC","Noto Sans TC",serif;font-size:13.5px;line-height:1.7}
 .doc h3{font-size:22px;text-align:center;margin:0 0 4px}
 .doc .sub{text-align:center;margin:0 0 18px;font-size:15px}
-.doc h4{font-size:16px;margin:18px 0 6px;border-bottom:1px solid #999}
+.doc h4{font-size:16px;margin:20px 0 6px;border-bottom:1.5px solid #333}
+.doc h5{font-size:14px;margin:12px 0 4px}
 .doc table{width:100%;border-collapse:collapse;margin:6px 0}
-.doc th,.doc td{border:1px solid #555;padding:4px 6px;vertical-align:top}
+.doc th,.doc td{border:1px solid #555;padding:3px 5px;vertical-align:top}
 .doc th{background:#eee}
 .doc td.n{text-align:right;white-space:nowrap}
 .doc .blank{color:#b00}
 .doc ol,.doc ul{margin:4px 0;padding-left:1.6em}
-.doc .sign{margin-top:24px;display:flex;justify-content:space-between}
+.doc .sign{margin-top:20px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .doc .note{font-size:12px;color:#555}
+.doc .coverp{min-height:60vh;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.doc .coverp .t1{font-size:26px;font-weight:700;margin:0}
+.doc .coverp .t2{font-size:30px;font-weight:700;margin:8px 0}
+.doc .coverp .t3{font-size:18px;margin:0 0 40px}
+.doc .coverp table{width:auto;margin:0 auto;border:0}
+.doc .coverp td{border:0;text-align:left;font-size:16px;padding:4px 8px}
+.doc .toc td{border:0;border-bottom:1px dotted #999}
+.doc .pb{break-after:page;page-break-after:always}
+.doc .flow{display:flex;flex-direction:column;align-items:center;gap:2px;margin:8px 0}
+.doc .flow span{border:1px solid #555;padding:3px 12px;border-radius:4px;background:#f7f7f7}
+.doc .flow i{font-style:normal}
 body.preview #form{display:none}
 body.preview #docs{display:block}
 @media print{
   body{background:#fff;padding:0}
   header,.bar,#form{display:none!important}
   #docs{display:block!important;margin:0;max-width:none}
-  .doc{border-radius:0;margin:0;padding:0;page-break-after:always;break-after:page}
+  .doc{border-radius:0;margin:0;padding:0;break-after:page;page-break-after:always}
   .doc .blank{color:#000}
+  .doc .coverp{min-height:85vh}
 }
 </style>
 </head>
 <body>
 <header><div class="wrap">
 <h1>工程三書產生器</h1>
-<p>填好工程資料，一鍵產生施工計畫書、品質計畫書、職安衛計畫書和標單，可列印或存 PDF。資料只存在這支手機。</p>
-<div class="seg" role="group" aria-label="公司">
+<p>照公共工程送審格式，產生施工計畫書、品質計畫書、職業安全衛生計畫書和標單。可列印或存 PDF，資料只存在這支手機。</p>
+<div class="seg" role="group" aria-label="承攬廠商">
 <button type="button" data-firm="zy" aria-pressed="true">展耀</button>
 <button type="button" data-firm="xf" aria-pressed="false">鑫富</button>
+<button type="button" data-firm="cu" aria-pressed="false">其他廠商</button>
 </div>
 </div></header>
 
 <main id="form">
+<section class="card" id="cuBox" hidden>
+<h2>承攬廠商</h2>
+<label>廠商名稱<input id="cName"></label>
+<div class="g2"><label>統一編號<input id="cTax" inputmode="numeric"></label><label>電話<input id="cTel" inputmode="tel"></label></div>
+<label>地址<input id="cAddr"></label>
+</section>
+
 <section class="card">
 <h2>一、工程資料</h2>
 <p class="hint">照招標公告和契約填。沒填的地方，文件裡會留【　　】讓你手寫。</p>
-<label>工程名稱<input id="name" placeholder="範例：○○區○○路AC路面修補及側溝清淤工程"></label>
+<label>工程名稱<input id="name" placeholder="範例：○○區○○路路面修補工程"></label>
 <div class="g2">
+<label>工程案號<input id="caseNo"></label>
 <label>主辦機關<input id="agency" placeholder="範例：○○區公所"></label>
-<label>監造單位<input id="sup" placeholder="通常同主辦機關"></label>
+<label>設計單位<input id="design"></label>
+<label>監造單位<input id="sup" placeholder="自辦監造就填主辦機關"></label>
 </div>
 <label>工程地點<input id="loc"></label>
 <div class="g2">
 <label>契約金額（元）<input id="amount" inputmode="numeric"></label>
-<label>工期<input id="days" placeholder="範例：30 日曆天"></label>
+<label>工期<input id="days" placeholder="範例：60 日曆天"></label>
 <label>開工日<input id="start" type="date"></label>
 <label>預定完工日<input id="end" type="date"></label>
+<label>版次<select id="ver"><option>第一版</option><option>第二版</option><option>第三版</option><option>核定版</option></select></label>
+<label>提報日期<input id="subDate" type="date"></label>
+<label>依據契約條款<input id="clause" placeholder="範例：契約第○條"></label>
+<label>表單編號字首<input id="qcPre" placeholder="範例：QC"></label>
 </div>
-<div class="g2">
-<label>AC 修補面積（m²）<input id="acArea" inputmode="decimal"></label>
-<label>側溝清淤長度（m）<input id="ditchLen" inputmode="decimal"></label>
-</div>
+<label class="ck"><input type="checkbox" id="restricted"> 施工地點在營區或管制區（加進出管制、保密規定）</label>
+<label>工程概要（現況、範圍，幾句話）<textarea id="summary"></textarea></label>
 </section>
 
 <section class="card">
-<h2>二、人員</h2>
+<h2>二、工程項目</h2>
+<p class="hint">勾選這案有做的工項，三本書的施工要領、檢驗、自主檢查表、危害對策會跟著換。</p>
+<div class="chips" id="modPick"></div>
+<label>計畫書詳細程度
+<select id="level">
+<option value="auto">依契約金額自動決定</option>
+<option value="simple">簡易版（未達 1,000 萬）</option>
+<option value="std">標準版（1,000 萬至未達 5,000 萬）</option>
+<option value="full">完整版（5,000 萬以上，照大型案章節）</option>
+</select></label>
+<p class="hint" id="levelHint"></p>
+</section>
+
+<section class="card">
+<h2>三、人員</h2>
 <p class="hint">三本都會用到。</p>
 <div class="ppl"><span>職稱</span><span>姓名</span><span>電話</span></div>
 <div class="ppl"><span>負責人</span><input id="p_boss"><input id="t_boss" inputmode="tel"></div>
-<div class="ppl"><span>工地負責人</span><input id="p_site"><input id="t_site" inputmode="tel"></div>
+<div class="ppl"><span>專任工程人員</span><input id="p_eng"><input id="t_eng" inputmode="tel"></div>
+<div class="ppl"><span>工地主任</span><input id="p_site"><input id="t_site" inputmode="tel"></div>
 <div class="ppl"><span>品管人員</span><input id="p_qc"><input id="t_qc" inputmode="tel"></div>
 <div class="ppl"><span>職安人員</span><input id="p_sh"><input id="t_sh" inputmode="tel"></div>
-<div class="ppl"><span>協力廠商</span><input id="p_sub" placeholder="AC料、刨除機"><input id="t_sub" inputmode="tel"></div>
+<div class="ppl"><span>現場工程師</span><input id="p_fe"><input id="t_fe" inputmode="tel"></div>
+<div class="ppl"><span>協力廠商</span><input id="p_sub"><input id="t_sub" inputmode="tel"></div>
 <div class="ppl"><span>機關承辦人</span><input id="p_agc"><input id="t_agc" inputmode="tel"></div>
-<div class="ppl"><span>監造</span><input id="p_sv"><input id="t_sv" inputmode="tel"></div>
-<label>最近醫院（名稱、電話）<input id="hosp"></label>
+<div class="ppl"><span>監造主管</span><input id="p_sv"><input id="t_sv" inputmode="tel"></div>
+<div class="g2">
+<label>最近醫院<input id="hosp"></label>
+<label>醫院電話<input id="hospTel" inputmode="tel"></label>
+<label>轄區派出所<input id="police"></label>
+<label>派出所電話<input id="policeTel" inputmode="tel"></label>
+</div>
 </section>
 
 <section class="card">
-<h2>三、施工參數</h2>
+<h2>四、施工參數</h2>
 <p class="hint">一律照該案的施工規範和圖說抄。<span class="ex">框內灰字只是範例，不是標準。</span></p>
 <div class="g2">
-<label>刨除深度（cm）<input id="millDepth" inputmode="decimal" placeholder="範例：5"></label>
-<label>AC 厚度（cm）<input id="acThick" inputmode="decimal" placeholder="範例：5"></label>
-<label>AC 種類<input id="acType" placeholder="範例：密級配"></label>
-<label>黏層用量（L/m²）<input id="tack" inputmode="decimal"></label>
-<label>到場溫度（℃以上）<input id="temp" inputmode="decimal"></label>
-<label>壓實度（%以上）<input id="compact" inputmode="decimal" placeholder="範例：96"></label>
-<label>鑽心處數<input id="cores" placeholder="依規範"></label>
-<label>平整度高差（mm以內）<input id="flat" inputmode="decimal"></label>
-</div>
-<label>送驗實驗室<input id="lab"></label>
-<label>淤泥處理場所（合法場所名稱）<input id="sludge"></label>
-<label>刨除料去處<input id="millTo" placeholder="範例：回收廠"></label>
-<div class="g2">
+<label>送驗實驗室<input id="lab" placeholder="需符合 CNS 17025"></label>
+<label>內部品質稽核頻率<input id="audit" placeholder="範例：每月一次"></label>
 <label>施工時段<input id="hours" placeholder="範例：09:00–16:00"></label>
-<label>佔用車道<input id="lane" placeholder="範例：外側一車道"></label>
+<label>佔用車道<input id="lane"></label>
 </div>
-<label>側溝是否屬局限空間
-<select id="confined"><option value="">未評估</option><option value="是">是，要測氣、通風、監視人員</option><option value="否">否，開放式溝渠</option></select></label>
+<div id="modParams"></div>
 </section>
 
 <section class="card">
-<h2>四、標單</h2>
-<p class="hint">數量照機關給的標單或預算書，不要自己改。單價你自己填。</p>
+<h2>五、標單</h2>
+<p class="hint">數量照機關給的標單或預算書，不要自己改。單價和比例你自己填。</p>
 <div id="items"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
 <button type="button" class="btn" id="addItem">＋ 加一項</button>
-<label style="margin-top:10px"><input type="checkbox" id="taxAuto" style="display:inline;width:auto;min-height:auto"> 營業稅自動算 5%（勾了就不用在上面填營業稅項）</label>
+<button type="button" class="btn" id="resetItems">依勾選工項重排標單</button>
+</div>
+<h3 style="font-size:15px;margin:14px 0 6px">間接費用（照預算書比例填，不用就留空）</h3>
+<div id="indBox"></div>
 <div class="total" id="totalLine"></div>
 </section>
 
 <section class="card">
 <h2>其他</h2>
 <button type="button" class="btn" id="clearAll">清空重填</button>
-<p class="hint" style="margin-top:8px">清空不會影響另一家公司的資料。</p>
+<p class="hint" style="margin-top:8px">清空只影響目前這家廠商的資料。</p>
 </section>
 </main>
 
@@ -168,47 +213,141 @@ body.preview #docs{display:block}
 <script>
 const FIRMS={
  zy:{name:'展耀環境工程行',tax:'00434826',boss:'陳加平',tel:'0955-658-271',addr:'臺南市東區龍山里東門路1段358號11樓'},
- xf:{name:'鑫富土木包工業',tax:'82729561',boss:'黃俊閣',tel:'',addr:'高雄市仁武區仁雄路16之9號1樓'}
+ xf:{name:'鑫富土木包工業',tax:'82729561',boss:'黃俊閣',tel:'',addr:'高雄市仁武區仁雄路16之9號1樓'},
+ cu:null
 };
-const DEF_ITEMS=[
- ['AC路面刨除','m²'],['黏層','m²'],['密級配AC鋪築','m²'],['側溝清淤（含運棄）','m'],
- ['交通維持設施','式'],['職業安全衛生費','式'],['品質管理費','式']
-];
-const FIELDS=[...document.querySelectorAll('#form input:not([type=checkbox]),#form select')].map(e=>e.id).filter(Boolean);
-let firm=localStorage.getItem('sanshu_firm')||'zy';
-let state={};
+/* 工項模組：{xxx} 會換成欄位值，沒填就變【　　】 */
+const MODS={
+ ac:{name:'AC路面修補',cat:'civil',
+  params:[['millDepth','刨除深度（cm）','依圖說'],['acThick','AC厚度（cm）','依圖說'],['acType','AC種類','範例：密級配'],['tack','黏層用量（L/m²）','依規範'],['temp','AC到場溫度（℃以上）','依規範'],['compact','壓實度（%以上）','依規範'],['cores','鑽心處數','依規範'],['flat','平整度高差（mm以內）','依規範'],['millTo','刨除料去處','範例：再生料廠']],
+  steps:['布設交通維持設施（錐、警示燈、旗手），拍施工前照片。','放樣，標出破損範圍，切成方正邊。','刨除或挖除舊AC，深度 {millDepth} cm，刨除料運至 {millTo}。','清除碎料及灰塵，底層保持乾燥。','噴黏層，用量 {tack} L/m²。','鋪築 {acType} AC，厚度 {acThick} cm，到場溫度 {temp} ℃以上。','鐵輪壓路機初壓，再膠輪及鐵輪壓實；接縫與舊路面齊平。','溫度降到可通車後開放，拍施工後照片。'],
+  std:[['刨除','刨除深度','{millDepth} cm','施工中','量測','每處','自主檢查表'],['鋪築','到場溫度','{temp} ℃以上','進場時','溫度計','每車','溫度紀錄表'],['壓實','壓實度','{compact} %以上','完成後','鑽心試驗','{cores}','試驗報告'],['完成面','平整度','高差 {flat} mm以內','完成後','3m直尺','全段','自主檢查表']],
+  mat:[['瀝青混凝土','出廠證明、配合設計','每批','符合契約規範','出廠證明'],['瀝青混凝土','壓實度、厚度（鑽心）','{cores}','壓實度 {compact} %以上、厚度 {acThick} cm以上','試驗報告'],['黏層乳化瀝青','出廠證明','每批','符合契約規範','出廠證明']],
+  chk:[['交維設施','依交維計畫布設'],['切割邊','方正、垂直'],['刨除深度','{millDepth} cm'],['底層','清潔乾燥、無鬆散物'],['黏層','噴灑均勻、用量 {tack} L/m²'],['AC到場溫度','{temp} ℃以上'],['壓實後外觀','無推擠、無坑洞、無析油'],['接縫','與舊路面無高差'],['照片','施工前、中、後齊全']],
+  haz:[['路面作業','被過往車輛撞擊','交維設施、旗手、反光背心、夜間警示燈'],['切割、刨除','割傷、噪音、粉塵','機具防護罩、耳塞、灑水'],['AC鋪築','高溫燙傷','長袖、手套、安全鞋'],['壓路機、卡車','被撞、被夾','倒車警報、專人指揮、人機分離']],
+  bid:[['AC路面刨除','m²'],['黏層','m²'],['AC鋪築','m²']]},
+ ditch:{name:'側溝清淤',cat:'civil',
+  params:[['sludge','淤泥處理場所','合法處理場所名稱'],['confined','側溝是否屬局限空間','是／否']],
+  steps:['布設交維與圍籬，掀開溝蓋。','判定是否屬局限空間：{confined}。屬局限空間者，先測氧氣與有害氣體、通風、設監視人員才進入。','人工或機具清除淤泥，裝袋或裝車。','淤泥運到 {sludge}，留存過磅單。','沖洗溝底，確認排水順暢，蓋回溝蓋並拍照。'],
+  std:[['清淤','清淤完成度','無淤積、排水順暢','完成後','目視、通水','每段','前中後照片'],['清運','去處','送 {sludge}','每車','核對單據','每車','過磅單']],
+  mat:[],
+  chk:[['交維與圍籬','就位'],['局限空間判定','完成，需要時已測氣'],['淤泥清除','清到溝底'],['淤泥運送','過磅單已取得'],['沖洗後排水','順暢'],['溝蓋','完整復位、無鬆動'],['照片','施工前、中、後齊全']],
+  haz:[['側溝清淤','缺氧、硫化氫中毒','作業前測氣、通風、監視人員、不得單獨進入'],['掀蓋','夾傷、墜落','掀蓋工具、開口設圍欄']],
+  bid:[['側溝清淤（含運棄）','m']]},
+ elec:{name:'電氣設備',cat:'mech',
+  params:[['elecRule','適用規範','範例：用戶用電設備裝置規則、契約規範'],['insul','絕緣電阻標準（MΩ以上）','依規範'],['ground','接地電阻標準（Ω以下）','依圖說']],
+  steps:['核對設計圖說與設備規範，繪製施工圖並送審（含各系統套繪）。','材料設備送審（型錄、出廠證明、試驗報告），核准後才進場。','配管：埋設或明管配置，管口加護套，彎曲半徑符合規範。','穿線：依迴路拉線，線號標示清楚，不得在管內接續。','盤體安裝：配電盤、分電盤固定、水平，盤內接線依單線圖。','接地：接地棒、接地線施作，量測接地電阻 {ground} Ω以下。','絕緣電阻測試：每迴路 {insul} MΩ以上，做成紀錄。','送電前檢查，送電後做功能運轉測試。'],
+  std:[['施工圖','圖說內容','符合 {elecRule}','送審前','核對','每次送審','送審紀錄'],['材料進場','規格、數量','符合核准型錄','進場時','目視、核對','每批','材料進場檢查表'],['配管','固定、彎曲、管口','符合規範','施工中','目視、量測','每區','自主檢查表'],['接地','接地電阻','{ground} Ω以下','完成後','接地電阻計','每處','測試紀錄'],['配線','絕緣電阻','{insul} MΩ以上','送電前','高阻計','每迴路','測試紀錄']],
+  mat:[['電線電纜','型號、規格、出廠證明','每批','符合 CNS 及契約規範','出廠證明'],['導管（PVC、EMT、RSG 等）','型號、規格、出廠證明','每批','符合契約規範','出廠證明'],['配電盤、分電盤','型錄送審、出廠試驗報告','每台','符合核准圖說','試驗報告']],
+  chk:[['施工圖','已核准並依圖施工'],['導管固定','間距符合規範、牢固'],['管口','有護套、無毛邊'],['導線','線號清楚、管內無接頭'],['盤體','固定、水平、標示清楚'],['接地電阻','{ground} Ω以下（記錄量測值）'],['絕緣電阻','{insul} MΩ以上（記錄量測值）'],['防火填塞','貫穿處已填塞']],
+  run:[['無熔絲開關動作','手動投入、跳脫正常'],['漏電斷路器','按測試鈕能跳脫'],['盤面指示燈、儀表','顯示正常'],['相序、電壓','符合設計值'],['照明、插座迴路','逐迴路點亮、通電正常'],['標示','迴路名稱與圖說相符']],
+  haz:[['配線、送電','感電','停電作業、上鎖掛牌、驗電、使用絕緣工具'],['高處配管','墜落','合格施工架或合梯、安全帶'],['切割、焊接','火災、燙傷','滅火器、火花防護、動火許可']],
+  bid:[['電氣配管工程','式'],['電線電纜工程','式'],['配電盤工程','面'],['接地工程','式']]},
+ weak:{name:'弱電設備',cat:'mech',
+  params:[['netStd','網路測試標準','範例：Cat 6 永久鏈路測試']],
+  steps:['施工圖與設備送審。','配管、線槽安裝。','佈線：電話、網路、CCTV、門禁、廣播依系統分別佈放並標示。','設備安裝：機櫃、交換器、攝影機、讀卡機、喇叭。','測試：網路線依 {netStd}、CCTV 影像、門禁開關門、廣播分區。','系統整合與教育訓練。'],
+  std:[['佈線','線材標示','兩端標示一致','施工中','目視','每條','自主檢查表'],['網路','傳輸測試','{netStd}','完成後','測試儀','每條','測試報告'],['系統','功能','符合設計要求','完成後','實際操作','每系統','運轉檢測表']],
+  mat:[['網路線、電話線','型號、規格、出廠證明','每批','符合契約規範','出廠證明'],['攝影機、讀卡機等設備','型錄送審','每型式','符合核准型錄','送審核准函']],
+  chk:[['線材標示','兩端一致'],['機櫃','固定、接地'],['網路測試','{netStd} 合格'],['CCTV','畫面清楚、錄影正常'],['門禁','讀卡開門、關門正常'],['廣播','各分區音量正常']],
+  run:[['網路連線','各點位能連線'],['CCTV 錄影','錄影、回放正常'],['門禁','授權卡可開、未授權卡不可開'],['廣播','分區選擇、緊急廣播優先'],['電話','撥出、撥入正常']],
+  haz:[['高處佈線','墜落','合格施工架或合梯、安全帶'],['機房作業','感電','停電作業、驗電']],
+  bid:[['弱電配管佈線工程','式'],['弱電設備工程','式']]},
+ plumb:{name:'給排水設備',cat:'mech',
+  params:[['waterP','給水管試壓壓力（kgf/cm²）','依規範'],['waterMin','試壓保持時間（分鐘）','依規範'],['drainTest','排水試驗方式','範例：灌水或通水試驗']],
+  steps:['施工圖與材料送審。','管路配置：依圖放樣，套管預埋。','給水管安裝，接頭依規範施作。','給水管試壓：{waterP} kgf/cm²，保持 {waterMin} 分鐘無滲漏。','排水管安裝，坡度符合圖說，做 {drainTest}。','衛生器具、泵浦安裝。','泵浦運轉測試，管路沖洗消毒。'],
+  std:[['給水管','試壓','{waterP} kgf/cm²、{waterMin} 分鐘無滲漏','覆蓋前','試壓','每系統','試壓紀錄'],['排水管','坡度、通水','依圖說、{drainTest} 無滲漏','覆蓋前','量測、試驗','每系統','試驗紀錄'],['泵浦','運轉','符合設計要求','完成後','實際運轉','每台','運轉檢測表']],
+  mat:[['給水管材及另件','型號、規格、出廠證明','每批','符合 CNS 及契約規範','出廠證明'],['排水管材','型號、規格、出廠證明','每批','符合契約規範','出廠證明'],['泵浦、衛生器具','型錄送審','每型式','符合核准型錄','送審核准函']],
+  chk:[['管路位置','符合施工圖'],['支撐吊架','間距符合規範'],['給水試壓','{waterP} kgf/cm²、{waterMin} 分鐘無滲漏'],['排水坡度','符合圖說'],['排水試驗','{drainTest} 無滲漏'],['衛生器具','固定、出水正常']],
+  run:[['積熱電驛','過載時會跳脫'],['液位控制','依設定水位啟動、停止'],['閘閥','在設定位置'],['控制盤','乾燥、盤面清潔'],['啟動開關','自動、手動切換正常'],['防震','設備及管路防震符合送審資料'],['固定螺絲','運轉時無鬆動、無異常振動'],['指示燈','運轉、停止時會變換']],
+  haz:[['管路吊裝','物體飛落、被撞','吊掛作業人員、管制區域'],['人孔、機坑','缺氧','測氣、通風、監視人員'],['熱熔、焊接','火災、燙傷','滅火器、動火許可']],
+  bid:[['給水配管工程','式'],['排水配管工程','式'],['衛生器具','式']]},
+ fire:{name:'消防設備',cat:'mech',
+  params:[['fireP','消防管試壓壓力（kgf/cm²）','依規範'],['fireMin','試壓保持時間（分鐘）','依規範']],
+  steps:['消防圖說與設備送審（需有認可標示之產品）。','消防管路安裝，試壓 {fireP} kgf/cm²，保持 {fireMin} 分鐘。','火警探測器、受信總機、緊急廣播、避難指標安裝。','逐點測試探測器動作與連動。','系統整合測試後，配合消防機關竣工查驗。'],
+  std:[['消防管路','試壓','{fireP} kgf/cm²、{fireMin} 分鐘無滲漏','覆蓋前','試壓','每系統','試壓紀錄'],['火警','探測器動作','每點動作並回報總機','完成後','加煙、加熱測試','每點','測試紀錄'],['系統','連動','符合設計要求','完成後','實際操作','每系統','運轉檢測表']],
+  mat:[['消防管材及閥類','型號、規格、出廠證明','每批','符合契約規範','出廠證明'],['探測器、受信總機等','認可標示、型錄送審','每型式','有認可標示','送審核准函']],
+  chk:[['管路試壓','{fireP} kgf/cm²、{fireMin} 分鐘無滲漏'],['探測器位置','符合圖說'],['探測器動作','逐點測試合格'],['受信總機','區域顯示正確'],['緊急廣播','連動正常'],['避難指標','亮度、方向正確']],
+  run:[['火警受信總機','各區域火警、斷線顯示正常'],['探測器','加煙、加熱後動作'],['連動','火警連動廣播、排煙等設備'],['消防泵浦','壓力下降自動啟動'],['緊急電源','切換正常']],
+  haz:[['高處安裝','墜落','合格施工架或合梯、安全帶'],['管路焊接','火災','滅火器、動火許可']],
+  bid:[['消防配管工程','式'],['消防設備工程','式']]}
+};
+const IND_DEF=[['環境保護費',''],['職業安全衛生費',''],['品質管理費',''],['廠商利潤及管理費',''],['保險費',''],['營業稅','5']];
+const CN=['壹','貳','參','肆','伍','陸','柒','捌','玖','拾','拾壹','拾貳','拾參','拾肆','拾伍','拾陸','拾柒','拾捌','拾玖','貳拾'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const B=v=>(v===undefined||v===null||String(v).trim()==='')?'<span class="blank">【　　】</span>':esc(v);
+const isBlank=v=>v===undefined||v===null||String(v).trim()==='';
+const BL='<span class="blank">【　　】</span>';
+const B=v=>isBlank(v)?BL:esc(v);
 const num=v=>{const n=parseFloat(String(v??'').replace(/,/g,''));return isNaN(n)?null:n};
 const money=n=>n===null?'':Math.round(n).toLocaleString('zh-TW');
+let firm=localStorage.getItem('sanshu_firm')||'zy';
+let state={};
 
-function key(){return 'sanshu_'+firm}
+/* 每個工項的參數欄位 */
+(function(){
+ const pick=$('modPick'),pp=$('modParams');
+ Object.entries(MODS).forEach(([k,m])=>{
+  const l=document.createElement('label');l.innerHTML=`<input type="checkbox" data-mod="${k}"> ${m.name}`;pick.appendChild(l);
+  const d=document.createElement('div');d.className='mod';d.dataset.modp=k;
+  d.innerHTML=`<h3>${m.name}</h3><div class="g2">`+m.params.map(([id,lab,ph])=>id==='confined'?`<label>${lab}<select id="${id}"><option value="">未評估</option><option value="屬局限空間">是</option><option value="非局限空間（開放式溝渠）">否</option></select></label>`:`<label>${lab}<input id="${id}" placeholder="${esc(ph)}"></label>`).join('')+'</div>';
+  pp.appendChild(d);
+ });
+})();
+const FIELDS=[...document.querySelectorAll('#form input:not([type=checkbox]),#form select,#form textarea')].map(e=>e.id).filter(Boolean);
+const F=()=>firm==='cu'?{name:$('cName').value,tax:$('cTax').value,tel:$('cTel').value,addr:$('cAddr').value,boss:''}:FIRMS[firm];
+const V=id=>$(id)?$(id).value:'';
+const fill=s=>esc(s).replace(/\{(\w+)\}/g,(m,id)=>B(V(id)));
+const mods=()=>Object.keys(MODS).filter(k=>state.mods.includes(k));
+const hasMech=()=>mods().some(k=>MODS[k].cat==='mech');
+function level(){
+ const s=V('level');if(s!=='auto')return s;
+ const a=num(V('amount'));
+ if(a===null||a<1e7)return 'simple';
+ if(a<5e7)return 'std';return 'full';
+}
+function key(){return 'sanshu2_'+firm}
 function load(){
- try{state=JSON.parse(localStorage.getItem(key())||'{}')}catch(e){state={}}
- if(!state.f){state.f={}}
- if(!state.items){state.items=DEF_ITEMS.map(([n,u])=>({n,u,q:u==='式'?'1':'',p:''}))}
- if(state.taxAuto===undefined)state.taxAuto=true;
- const F=FIRMS[firm];
- FIELDS.forEach(id=>{$(id).value=state.f[id]??''});
- if(!state.f.p_boss)$('p_boss').value=F.boss;
- if(!state.f.t_boss)$('t_boss').value=F.tel;
- $('taxAuto').checked=state.taxAuto;
+ try{state=JSON.parse(localStorage.getItem(key())||'null')}catch(e){state=null}
+ if(!state){ /* 舊版資料帶過來 */
+  let old={};try{old=JSON.parse(localStorage.getItem('sanshu_'+firm)||'{}')}catch(e){}
+  state={f:old.f||{},mods:['ac','ditch'],items:old.items||null,ind:null};
+  if(state.f.confined==='是')state.f.confined='屬局限空間';else if(state.f.confined==='否')state.f.confined='非局限空間（開放式溝渠）';
+ }
+ if(!state.f)state.f={};
+ if(!state.mods)state.mods=['ac','ditch'];
+ if(!state.items)state.items=defItems();
+ if(!state.ind)state.ind=IND_DEF.map(([n,p])=>({n,p}));
+ FIELDS.forEach(id=>{$(id).value=state.f[id]??($(id).tagName==='SELECT'?$(id).options[0].value:'')});
+ const f=FIRMS[firm];
+ if(f&&!state.f.p_boss)$('p_boss').value=f.boss;
+ if(f&&!state.f.t_boss)$('t_boss').value=f.tel;
+ $('restricted').checked=!!state.restricted;
+ document.querySelectorAll('[data-mod]').forEach(c=>c.checked=state.mods.includes(c.dataset.mod));
  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.firm===firm));
- renderItems();
+ $('cuBox').hidden=firm!=='cu';
+ showParams();renderItems();renderInd();
+}
+function defItems(){
+ const list=[];(state&&state.mods?state.mods:['ac','ditch']).forEach(k=>MODS[k].bid.forEach(([n,u])=>list.push({n,u,q:u==='式'?'1':'',p:''})));
+ list.push({n:'交通維持設施',u:'式',q:'1',p:''});return list;
 }
 function save(){
  FIELDS.forEach(id=>{state.f[id]=$(id).value});
- state.taxAuto=$('taxAuto').checked;
+ state.restricted=$('restricted').checked;
  localStorage.setItem(key(),JSON.stringify(state));
  localStorage.setItem('sanshu_firm',firm);
- updateTotal();
+ updateTotal();showLevel();
+}
+function showParams(){document.querySelectorAll('[data-modp]').forEach(d=>d.hidden=!state.mods.includes(d.dataset.modp));showLevel();}
+function showLevel(){
+ const L={simple:'簡易版：品質計畫只寫管理權責及分工、材料及施工檢驗程序、自主檢查表三章。',std:'標準版：品質計畫寫計畫範圍、管理權責、品質管理標準、檢驗程序、自主檢查表、文件紀錄管理六章。',full:'完整版：品質計畫寫十章'+(hasMech()?'加設備功能運轉檢測':'')+'，施工計畫和職安計畫也用完整章節。'};
+ $('levelHint').textContent='目前會產生：'+L[level()]+'（依公共工程施工品質管理作業要點第三點）';
 }
 function renderItems(){
  const box=$('items');box.innerHTML='';
  state.items.forEach((it,i)=>{
   const d=document.createElement('div');d.className='item';
-  d.innerHTML=`<div class="row"><input aria-label="工項" value="${esc(it.n)}" data-k="n"><input aria-label="單位" value="${esc(it.u)}" data-k="u"></div>
+  d.innerHTML=`<div class="row"><input aria-label="工項" placeholder="工項" value="${esc(it.n)}" data-k="n"><input aria-label="單位" placeholder="單位" value="${esc(it.u)}" data-k="u"></div>
   <div class="row2"><input aria-label="數量" placeholder="數量" inputmode="decimal" value="${esc(it.q)}" data-k="q"><input aria-label="單價" placeholder="單價" inputmode="decimal" value="${esc(it.p)}" data-k="p"><div class="sum" data-sum></div><button type="button" class="del" aria-label="刪除這項">×</button></div>`;
   d.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{it[inp.dataset.k]=inp.value;save();}));
   d.querySelector('.del').onclick=()=>{state.items.splice(i,1);save();renderItems();};
@@ -216,120 +355,190 @@ function renderItems(){
  });
  updateTotal();
 }
+function renderInd(){
+ const box=$('indBox');box.innerHTML='';
+ state.ind.forEach(r=>{
+  const d=document.createElement('div');d.className='ind';
+  d.innerHTML=`<span>${esc(r.n)}</span><input aria-label="${esc(r.n)}比例" placeholder="%" inputmode="decimal" value="${esc(r.p)}"><span class="sum" data-isum></span>`;
+  d.querySelector('input').addEventListener('input',e=>{r.p=e.target.value;save();});
+  box.appendChild(d);
+ });
+}
 function totals(){
  let sub=0,ok=true;
  const rows=state.items.map(it=>{const q=num(it.q),p=num(it.p);const s=(q!==null&&p!==null)?q*p:null;if(s===null)ok=false;else sub+=s;return s});
- const tax=$('taxAuto').checked?Math.round(sub*0.05):0;
- return {rows,sub,tax,total:sub+tax,ok};
+ /* 環保、職安、品管、保險以直接工程費為基數；利潤管理費、營業稅以前面累計為基數 */
+ let run=sub;const ind=[];
+ state.ind.forEach(r=>{
+  const p=num(r.p);if(p===null){ind.push(null);return}
+  const base=(r.n==='廠商利潤及管理費'||r.n==='營業稅')?run:sub;
+  const v=Math.round(base*p/100);ind.push(v);run+=v;
+ });
+ return {rows,sub,ind,total:run,ok};
 }
 function updateTotal(){
  const t=totals();
  document.querySelectorAll('#items [data-sum]').forEach((el,i)=>{el.textContent=t.rows[i]===null?'—':money(t.rows[i])});
- $('totalLine').textContent=`小計 ${money(t.sub)}　${$('taxAuto').checked?'營業稅 '+money(t.tax)+'　':''}總價 ${money(t.total)} 元${t.ok?'':'（有項目還沒填完）'}`;
+ document.querySelectorAll('#indBox [data-isum]').forEach((el,i)=>{el.textContent=t.ind[i]===null?'—':money(t.ind[i])});
+ $('totalLine').textContent=`直接工程費 ${money(t.sub)}　總價 ${money(t.total)} 元${t.ok?'':'（有項目還沒填完）'}`;
 }
-function V(id){return $(id).value}
-function people(rows){return `<table><tr><th>職稱</th><th>姓名</th><th>電話</th><th>工作</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${B(V('p_'+r[1]))}</td><td>${B(V('t_'+r[1]))}</td><td>${r[2]}</td></tr>`).join('')}</table>`}
-function cover(title){
- const F=FIRMS[firm];
- return `<h3>${title}</h3><p class="sub">${B(V('name'))}</p>
- <table><tr><th style="width:7em">主辦機關</th><td>${B(V('agency'))}</td></tr>
- <tr><th>監造單位</th><td>${B(V('sup'))}</td></tr>
- <tr><th>承攬廠商</th><td>${esc(F.name)}（統編 ${esc(F.tax)}）<br>${esc(F.addr)}</td></tr>
- <tr><th>工程地點</th><td>${B(V('loc'))}</td></tr></table>`;
+
+/* ---------- 文件 ---------- */
+function roc(d){if(!d)return '中華民國　　年　　月　　日';const [y,m,dd]=d.split('-');return `中華民國 ${y-1911} 年 ${+m} 月 ${+dd} 日`}
+function coverPage(bk){
+ const f=F();
+ return `<div class="coverp pb"><p class="t1">${B(V('name'))}</p><p class="t2">${bk}</p><p class="t3">（${esc(V('ver'))}）</p>
+ <table><tr><td>主辦機關：</td><td>${B(V('agency'))}</td></tr><tr><td>監造單位：</td><td>${B(V('sup'))}</td></tr><tr><td>承攬廠商：</td><td>${B(f.name)}</td></tr></table>
+ <p style="margin-top:40px">${roc(V('subDate'))}</p></div>`;
 }
-function sign(){return `<div class="sign"><span>承攬廠商：${esc(FIRMS[firm].name)}</span><span>負責人：${B(V('p_boss'))}（簽章）</span></div><div class="sign"><span>日期：　　年　　月　　日</span><span>監造審查：＿＿＿＿＿＿</span></div>`}
-function build(){
- const F=FIRMS[firm],t=totals();
- const confined=V('confined');
- const plan=`<div class="doc">${cover('施工計畫書')}
- <h4>一、工程概述</h4><table>
- <tr><th style="width:7em">契約金額</th><td>新臺幣 ${B(V('amount')?money(num(V('amount'))):'')} 元</td></tr>
- <tr><th>工期</th><td>${B(V('days'))}，開工日 ${B(V('start'))}，預定完工日 ${B(V('end'))}</td></tr>
- <tr><th>主要工項</th><td>AC路面刨除重鋪約 ${B(V('acArea'))} m²；側溝清淤約 ${B(V('ditchLen'))} m（數量依標單）</td></tr></table>
- <h4>二、工程組織</h4>${people([['負責人','boss','簽約、對機關窗口'],['工地負責人','site','現場指揮、進度'],['品管人員','qc','自主檢查、試驗送樣'],['職安人員','sh','危害告知、工具箱會議'],['協力廠商','sub','供料、機具']])}
- <h4>三、施工要領</h4><b>AC路面修補</b><ol>
- <li>布設交通維持設施（錐、警示燈、旗手），拍施工前照片。</li>
- <li>放樣，標出破損範圍，切成方正邊。</li>
- <li>刨除或挖除舊AC，深度 ${B(V('millDepth'))} cm（依圖說）。</li>
- <li>清除碎料及灰塵，路面保持乾燥。</li>
- <li>噴黏層，用量 ${B(V('tack'))} L/m²（依規範）。</li>
- <li>鋪築 ${B(V('acType'))} AC，厚度 ${B(V('acThick'))} cm，到場溫度 ${B(V('temp'))} ℃以上。</li>
- <li>鐵輪壓路機初壓，再膠輪及鐵輪壓實；接縫與舊路面齊平。</li>
- <li>溫度降到可通車再開放，拍施工後照片。</li></ol>
- <b>側溝清淤</b><ol>
- <li>布設交維與圍籬，掀開溝蓋。</li>
- <li>局限空間判定：${confined?esc(confined==='是'?'屬局限空間，依職安衛計畫書先測氧氣與有害氣體、通風、設監視人員後才進入。':'非局限空間（開放式溝渠）。'):'<span class="blank">【未評估】</span>'}</li>
- <li>人工或機具清除淤泥，裝袋或裝車。</li>
- <li>淤泥運到 ${B(V('sludge'))}，留存過磅單。</li>
- <li>沖洗溝底，確認排水順暢，蓋回溝蓋並拍照。</li></ol>
- <h4>四、施工預定進度</h4>
- <table><tr><th>工作</th><th>起</th><th>迄</th></tr>
- ${['交維布設、放樣','刨除、清理','AC鋪築、壓實','側溝清淤','清運、復原、自主檢查'].map(w=>`<tr><td>${w}</td><td>　</td><td>　</td></tr>`).join('')}</table>
- <p class="note">起迄日期依實際排程填寫，總工期不超過契約工期。</p>
- <h4>五、附屬說明</h4><ul>
- <li>交通維持：施工時段 ${B(V('hours'))}，佔用車道 ${B(V('lane'))}，夜間設警示燈。</li>
- <li>環境保護：灑水抑制揚塵；刨除料送 ${B(V('millTo'))}；淤泥不得隨意堆置。</li>
- <li>職業安全衛生：詳職業安全衛生計畫書。</li>
- <li>緊急應變：事故時先救人、圍區、通報工地負責人與機關，聯絡表見職業安全衛生計畫書。</li></ul>${sign()}</div>`;
+function approvePage(bk,signers){
+ return `<div class="pb"><h3>${bk}送審核章表</h3>
+ <table><tr><th style="width:6em">工程名稱</th><td colspan="2">${B(V('name'))}</td></tr>
+ <tr><th>計畫書名稱</th><td colspan="2">${bk}（${esc(V('ver'))}）</td></tr>
+ <tr><th>承攬單位<br>（提報）</th><td>提報次數：第　　次<br>提報日期：${roc(V('subDate'))}<br><br>【蓋公司章】</td><td style="width:40%">${signers.map(s=>`【${s}】<br><br>`).join('')}</td></tr>
+ <tr><th>監造單位<br>（審查）</th><td>審查結果：<br>□依修正意見重新提報（限定提報日期：　　　）<br>□審查合格（合格日期：　　　）<br>審查合格文號：<br><br>【蓋公司章】</td><td>【現場監工】<br><br>【現場監造主管】<br><br></td></tr>
+ <tr><th>主辦機關<br>（核定）</th><td colspan="2">□依修正意見重新提報（限定提報日期：　　　）<br>□准予核定（備查）<br>核定日期：　　　　核定文號：<br>機關戳章：</td></tr></table>
+ <p class="note">備註：計畫書經監造單位審查後於本表核章，轉請主辦機關核定後函覆監造單位、承攬單位，始完成審核程序。承攬單位${signers.join('、')}應簽章並簽署日期。</p></div>`;
+}
+function book(title,signers,chapters){
+ const toc=`<h4 style="text-align:center;border:0">目　錄</h4><table class="toc">${chapters.map((c,i)=>`<tr><td>第${CN[i]}章　${c[0]}</td></tr>`).join('')}</table><div class="pb"></div>`;
+ return `<div class="doc">${coverPage(title)}${approvePage(title,signers)}${toc}${chapters.map((c,i)=>`<h4>第${CN[i]}章　${c[0]}</h4>${c[1]}`).join('')}${sign()}</div>`;
+}
+function sign(){const f=F();return `<div class="sign"><span>承攬廠商：${B(f.name)}</span><span>負責人：${B(V('p_boss'))}（簽章）</span></div>`}
+function tbl(head,rows){return `<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`}
+function people(list){return tbl(['職稱','姓名','電話','職掌'],list.map(([t,k,d])=>[t,B(V('p_'+k)),B(V('t_'+k)),d]))}
+function flow(steps){return `<div class="flow">${steps.map((s,i)=>`${i?'<i>↓</i>':''}<span>${s}</span>`).join('')}</div>`}
+function basic(){
+ const f=F();
+ return tbl(['項目','內容'],[['工程名稱',B(V('name'))],['工程案號',B(V('caseNo'))],['主辦機關',B(V('agency'))],['設計單位',B(V('design'))],['監造單位',B(V('sup'))],['承攬廠商',`${B(f.name)}（統編 ${B(f.tax)}）<br>${B(f.addr)}`],['工程地點',B(V('loc'))],['契約金額',`新臺幣 ${V('amount')?money(num(V('amount'))):BL} 元`],['工期',`${B(V('days'))}，開工日 ${B(V('start'))}，預定完工日 ${B(V('end'))}`]]);
+}
+function scope(){
+ return `<p>${B(V('summary'))}</p><h5>主要施工項目及數量</h5>`+tbl(['項次','工項','單位','數量'],state.items.map((it,i)=>[i+1,esc(it.n),esc(it.u),B(it.q)]));
+}
+const ORG=[['負責人','boss','督導全案、對外簽約'],['專任工程人員','eng','督察施工計畫、品管與職安，簽章'],['工地主任','site','工地全盤管理、進度、對監造窗口'],['品管人員','qc','品質計畫執行、材料送審與檢驗、自主檢查、紀錄'],['職安人員','sh','職安巡查、危害告知、教育訓練、自動檢查'],['現場工程師','fe','現場施工、自主檢查、施工紀錄'],['協力廠商','sub','依分包範圍施工並遵守本計畫']];
+function stepsHtml(){return mods().map(k=>`<h5>${MODS[k].name}</h5><ol>${MODS[k].steps.map(s=>`<li>${fill(s)}</li>`).join('')}</ol>`).join('')||`<p>${BL}</p>`}
+function chkTable(k,n){
+ const m=MODS[k],pre=V('qcPre')||'QC';
+ return `<h5>表 ${esc(pre)}-${String(n).padStart(2,'0')}　${m.name}施工自主檢查表</h5>
+ ${tbl(['工程名稱',B(V('name')),'編號',''],[['分項工程',m.name,'協力廠商',B(V('p_sub'))],['檢查位置','','檢查日期','　年　月　日'],['檢查時機','□施工前　□施工中　□施工完成','檢查結果','○合格　╳缺失需改正　／無此項目']])}
+ ${tbl(['檢查項目','設計圖說、規範之檢查標準（定量定性）','實際檢查情形（量測值）','檢查結果'],m.chk.map(([a,b])=>[esc(a),fill(b),'','']))}
+ <p>缺失複查結果：□已完成改善（檢附改善前中後照片）　□未完成改善，填缺失改善追蹤表追蹤<br>改善複查日期：　年　月　日　複查人員：＿＿＿＿</p>
+ <p>工地主任：＿＿＿＿＿＿　現場檢查人員：＿＿＿＿＿＿</p>`;
+}
+function runTable(k){
+ const m=MODS[k];if(!m.run)return '';
+ return `<h5>${m.name}設備功能運轉檢測表</h5>${tbl(['工程名稱',B(V('name')),'檢驗日期','　年　月　日'],[['檢驗系統',m.name,'承攬廠商',B(F().name)]])}
+ ${tbl(['項次','檢驗項目','檢驗標準','是','否','檢驗紀錄'],m.run.map(([a,b],i)=>[i+1,esc(a),fill(b),'□','□','']))}
+ <p>工地負責人：＿＿＿＿　品管負責人：＿＿＿＿　工程師：＿＿＿＿</p>`;
+}
 
- const qc=`<div class="doc">${cover('品質計畫書')}
- <h4>一、管理權責及分工</h4><table><tr><th>人員</th><th>權責</th></tr>
- <tr><td>負責人 ${B(V('p_boss'))}</td><td>核定本計畫，督導品質</td></tr>
- <tr><td>工地負責人 ${B(V('p_site'))}</td><td>依計畫施工，不合格即停工改善</td></tr>
- <tr><td>品管人員 ${B(V('p_qc'))}</td><td>材料進場檢驗、自主檢查、紀錄歸檔</td></tr>
- <tr><td>監造單位 ${B(V('sup'))}</td><td>抽查、簽認</td></tr></table>
- <h4>二、材料及施工檢驗程序</h4><table><tr><th>檢驗項目</th><th>時機</th><th>頻率</th><th>合格標準</th><th>紀錄</th></tr>
- <tr><td>AC料出廠證明、配比</td><td>進場前</td><td>每批</td><td>符合契約規範</td><td>出廠證明</td></tr>
- <tr><td>AC到場溫度</td><td>鋪築時</td><td>每車</td><td>${B(V('temp'))} ℃以上</td><td>溫度紀錄表</td></tr>
- <tr><td>AC壓實度（鑽心）</td><td>完成後</td><td>${B(V('cores'))}</td><td>${B(V('compact'))} %以上</td><td>試驗報告（${B(V('lab'))}）</td></tr>
- <tr><td>AC厚度</td><td>完成後</td><td>同鑽心</td><td>不小於 ${B(V('acThick'))} cm</td><td>試驗報告</td></tr>
- <tr><td>平整度、接縫</td><td>完成後</td><td>全段目視、3m直尺</td><td>高差 ${B(V('flat'))} mm以內</td><td>自主檢查表</td></tr>
- <tr><td>側溝清淤完成度</td><td>完成後</td><td>每段</td><td>無淤積、排水順暢</td><td>前中後照片</td></tr>
- <tr><td>淤泥清運</td><td>每車</td><td>每車</td><td>送 ${B(V('sludge'))}</td><td>過磅單</td></tr></table>
- <h4>三、自主檢查表</h4>
- <b>AC路面修補自主檢查表</b>　日期＿＿＿＿　位置＿＿＿＿
- <table><tr><th>檢查項目</th><th style="width:5em">合格</th><th style="width:5em">不合格</th></tr>
- ${['交維設施依計畫布設','切割邊方正、垂直',`刨除深度 ${V('millDepth')||'＿'} cm 達設計`,'底層清潔乾燥','黏層噴灑均勻',`AC到場溫度 ${V('temp')||'＿'} ℃ 以上`,'壓實後無推擠、無坑洞','接縫平順，與舊路面無高差','施工前、中、後照片齊全'].map(x=>`<tr><td>${esc(x)}</td><td>□</td><td>□</td></tr>`).join('')}</table>
- <b>側溝清淤自主檢查表</b>　日期＿＿＿＿　位置＿＿＿＿
- <table><tr><th>檢查項目</th><th style="width:5em">合格</th><th style="width:5em">不合格</th></tr>
- ${['交維與圍籬就位','局限空間判定完成（需要時已測氣）','淤泥清除到溝底','淤泥裝運，過磅單已取得','沖洗後排水順暢','溝蓋完整復位，無鬆動','施工前、中、後照片齊全'].map(x=>`<tr><td>${x}</td><td>□</td><td>□</td></tr>`).join('')}</table>
- <p>檢查人：＿＿＿＿＿＿　工地負責人：＿＿＿＿＿＿</p>${sign()}</div>`;
+/* 施工計畫書 */
+function buildPlan(){
+ const L=level(),mech=hasMech(),R=$('restricted').checked;
+ const ch=[];
+ ch.push(['工程概述',`<h5>一、工程基本資料</h5>${basic()}<h5>二、工程概要及範圍</h5>${scope()}<h5>三、工地現況</h5><p>${BL}（現場照片、既有管線、交通狀況）</p>`]);
+ ch.push(['施工作業管理',`<h5>一、工地組織及職掌</h5>${people(ORG)}<h5>二、施工流程及作業程序</h5>${flow(['施工圖說核對與套繪','施工計畫、材料設備送審','材料設備進場檢驗','現場施工（自主檢查）','申請監造查驗',mech?'測試運轉、調整':'完成面檢查','清理、驗收'])}<h5>三、施工要領</h5>${stepsHtml()}`]);
+ ch.push(['進度管理',`<h5>一、主要工項預定進度</h5>${tbl(['工項','預定開始','預定完成','備註'],state.items.map(it=>[esc(it.n),'','','']))}<p class="note">起迄日期依實際排程填寫，總工期不超過契約工期。</p>`+(L==='simple'?'':`<h5>二、進度管制</h5><ul><li>每週比對預定與實際進度，落後時於工程會議提出原因與對策。</li><li>落後時增加人力機具、延長工時或分區同時施工趕工，並報監造同意。</li></ul><h5>三、設備材料採購及送審管制</h5>${tbl(['材料設備名稱','預定施工時程','交期（下單到進場）','送審最遲完成時間'],mods().flatMap(k=>MODS[k].mat.map(r=>[esc(r[0]),'','',BL])).concat([['','','','']]))}`)]);
+ if(L!=='simple'){
+  ch.push(['分項施工管理',`<ul><li>各分項工程施工前提送分項施工計畫及分項品質計畫，報監造核備後施工。</li><li>分項計畫內容：施工範圍、施工方法與流程、使用機具、材料、品質管制、安全措施。</li><li>介面整合：與其他承商或各系統之界面，於施工前開會協調並套繪確認。</li></ul>${tbl(['分項計畫名稱','預定提送日期','核定日期'],mods().map(k=>[MODS[k].name+'分項施工計畫','','']))}`]);
+  if(mech)ch.push(['設備材料搬運及存放',`<ul><li>設備採購依進度控制交期，進場前通知監造會同檢驗。</li><li>工地存放場地：${BL}，防潮、防曬、墊高，電氣設備加防塵套。</li><li>搬運動線：${BL}，大型設備吊運前擬定吊掛計畫。</li><li>器材維護及防盜：倉庫上鎖、出入登記。</li></ul>`]);
+ }
+ ch.push(['安全衛生管理及防災應變',`<ul><li>交通維持：施工時段 ${B(V('hours'))}，佔用車道 ${B(V('lane'))}，夜間設警示燈。</li><li>環境保護：灑水抑制揚塵、噪音管制、廢棄物分類合法清運。</li><li>職業安全衛生：詳職業安全衛生計畫書。</li><li>緊急應變：事故時先救人、圍區、通報工地主任與機關，聯絡表見職業安全衛生計畫書。</li></ul>`]);
+ if(mech&&L!=='simple')ch.push(['臨時用電申請',`<ul><li>施工臨時用電向台電或機關申請，設置臨時電箱並裝漏電斷路器。</li><li>臨時電箱每日檢點，接地確實。</li></ul>`]);
+ if(R)ch.push(['進出管制及保密',`<ul><li>人員、車輛、機具進出營區（管制區）依主辦機關規定申請、登記，團進團出。</li><li>施工人員簽署保密切結書，不得拍攝或外流非施工必要之影像與資料。</li></ul>`]);
+ if(L!=='simple'){
+  ch.push(['工程紀錄',`<ul><li>施工日誌每日填寫，依契約格式報監造。</li><li>施工照片：施工前、中、後，同一位置同一角度。</li><li>材料檢驗、試驗報告、自主檢查表、查驗紀錄依品質計畫文件紀錄管理系統歸檔。</li></ul>`]);
+  ch.push(['驗收移交管理',`<ul><li>竣工後提送竣工圖、竣工報告、材料檢驗與試驗紀錄${mech?'、測試運轉紀錄、操作維護手冊、保固書':'、保固書'}。</li>${mech?'<li>設備操作及維護教育訓練：時數與對象依契約。</li>':''}<li>驗收缺失限期改善，複驗合格後辦理移交。</li></ul>`]);
+ }
+ return book('施工計畫書',['專任工程人員','工地主任','品管人員'],ch);
+}
 
- const sh=`<div class="doc">${cover('職業安全衛生計畫書')}
- <h4>一、政策與目標</h4><ul><li>政策：零災害，人人戴好安全帽與反光背心。</li><li>目標：工期內失能傷害 0 件、交通事故 0 件。</li></ul>
- <h4>二、危害辨識與對策</h4><table><tr><th>作業</th><th>危害</th><th>對策</th></tr>
- <tr><td>路面作業</td><td>被過往車輛撞擊</td><td>交維設施、旗手、反光背心、夜間警示燈</td></tr>
- <tr><td>切割、刨除</td><td>割傷、噪音、粉塵</td><td>機具防護罩、耳塞、灑水</td></tr>
- <tr><td>AC鋪築</td><td>高溫燙傷</td><td>長袖、手套、安全鞋</td></tr>
- <tr><td>壓路機、卡車</td><td>被撞、被夾</td><td>倒車警報、專人指揮、人機分離</td></tr>
- <tr><td>側溝清淤</td><td>缺氧、硫化氫中毒${confined==='否'?'（本案評估非局限空間）':''}</td><td>${confined==='否'?'保持開口通風、不得單獨作業':'作業前測氣、通風、監視人員、不得單獨進入'}</td></tr>
- <tr><td>掀蓋</td><td>夾傷、墜落</td><td>使用掀蓋工具、開口設圍欄</td></tr></table>
- <h4>三、防護具與自動檢查</h4><ul><li>必備：安全帽、反光背心、安全鞋、手套、耳塞、口罩；清淤加防水靴。</li><li>每日開工前：工具箱會議、機具外觀檢點、交維設施檢點，簽名紀錄。</li></ul>
- <h4>四、汛期防災</h4><ul><li>豪雨或颱風警報時停止溝內作業，收好機具，加固交維設施。</li></ul>
- <h4>五、緊急通報表</h4><table><tr><th>單位</th><th>聯絡人</th><th>電話</th></tr>
- <tr><td>工地負責人</td><td>${B(V('p_site'))}</td><td>${B(V('t_site'))}</td></tr>
- <tr><td>職安人員</td><td>${B(V('p_sh'))}</td><td>${B(V('t_sh'))}</td></tr>
- <tr><td>主辦機關承辦人</td><td>${B(V('p_agc'))}</td><td>${B(V('t_agc'))}</td></tr>
- <tr><td>監造</td><td>${B(V('p_sv'))}</td><td>${B(V('t_sv'))}</td></tr>
- <tr><td>最近醫院</td><td colspan="2">${B(V('hosp'))}</td></tr>
- <tr><td>消防、救護</td><td>—</td><td>119</td></tr><tr><td>警察</td><td>—</td><td>110</td></tr></table>${sign()}</div>`;
+/* 品質計畫書 */
+function buildQC(){
+ const L=level(),mech=hasMech(),pre=V('qcPre')||'QC';
+ const ch=[];
+ const respHtml=`<h5>品管組織</h5>${people(ORG.slice(0,6))}<h5>工作職掌</h5><ul><li>工地主任：督導品質計畫執行，不合格即停工改善。</li><li>品管人員：依品質計畫執行品管、材料送審與檢驗、自主檢查、紀錄歸檔，每週撰寫品管報表。</li><li>現場工程師：依施工要領施工並填自主檢查表。</li><li>監造單位：抽查、查驗、簽認。</li></ul>`;
+ const stdRows=mods().flatMap(k=>MODS[k].std.map(r=>[esc(r[0]),esc(r[1]),fill(r[2]),esc(r[3]),esc(r[4]),fill(r[5]),esc(r[6]),'停工改善，複查合格再施工']));
+ const matRows=mods().flatMap(k=>MODS[k].mat.map(r=>[esc(r[0]),esc(r[1]),fill(r[2]),fill(r[3]),esc(r[4])]));
+ const insp=`<h5>一、材料設備檢驗程序</h5>${flow(['材料設備送審（型錄、出廠證明、試驗報告）','監造審查核准','進場：工地第一階段自主檢查','會同監造取樣送驗（第二階段）','合格品標示使用／不合格品退場'])}
+ ${tbl(['材料設備','檢驗項目','頻率','合格標準','紀錄'],matRows.length?matRows:[[BL,'','','','']])}<p>試驗由 ${B(V('lab'))} 辦理${num(V('amount'))>=1e6?'（新臺幣 100 萬元以上工程，試驗室需符合 CNS 17025）':''}。</p>
+ <h5>二、施工檢驗程序</h5>${flow(['施工圖、施工計畫核准','現場施工','工地自主檢查（第一階段）','檢驗停留點：申請監造查驗（第二階段）','合格後繼續施工／不合格改善複驗'])}`;
+ const chk=mods().map((k,i)=>chkTable(k,i+1)).join('');
+ const chkCh=['自主檢查表',`<p>現場工程師依下列表格逐項檢查，量測值照實填寫；無該項目者打「／」。</p>${chk}`];
+ if(L==='simple'){
+  ch.push(['管理權責及分工',respHtml]);
+  ch.push(['材料及施工檢驗程序',insp]);
+  ch.push(chkCh);
+ }else{
+  ch.push(['計畫範圍',`<p>本品質計畫依${B(V('clause'))}及公共工程施工品質管理作業要點訂定，適用於本工程全部施工、分包商及供應商，有效期間自開工日起至驗收合格止。</p>${basic()}${scope()}`]);
+  ch.push(['管理權責及分工',respHtml]);
+  if(L==='full')ch.push(['施工要領',stepsHtml()]);
+  ch.push(['品質管理標準',tbl(['作業','管理項目','管理標準','檢查時間','檢查方法','檢查頻率','管理紀錄','不符合之處理'],stdRows.length?stdRows:[[BL,'','','','','','','']])]);
+  ch.push(['材料及施工檢驗程序',insp]);
+  if(L==='full'&&mech)ch.push(['設備功能運轉檢測程序及標準',`<p>機電系統分單機測試、系統測試、整體連動測試三階段，試運轉計畫經監造核准後實施。</p>${flow(['試運轉計畫送審','單機測試','系統測試','整體連動測試','測試報告送監造'])}${mods().map(runTable).join('')}`]);
+  ch.push(chkCh);
+  if(L==='full'){
+   ch.push(['不合格品之管制',`<ul><li>材料設備檢驗不合格：標示「禁止使用」，填退料紀錄，限期運離工地。</li><li>施工不合格：記錄於自主檢查表，填不合格報告單，擬改善措施報工地主任及監造，改善後自主初驗再請監造複驗。</li><li>品管人員每月彙整不合格清單，分析原因。</li></ul><h5>表 ${esc(pre)}-NC　不合格報告單</h5>${tbl(['工程名稱',B(V('name')),'編號',''],[['發生日期','','位置',''],['不合格內容','','',''],['改善措施','','',''],['完成日期','','複查結果','□合格　□不合格']])}`]);
+   ch.push(['矯正與預防措施',`<ul><li>矯正：針對已發生之不合格，找出原因、改正並防止再發。</li><li>預防：針對可能發生之問題，於施工前檢討（例如施工前協調會、教育訓練）。</li></ul><h5>表 ${esc(pre)}-CA　矯正與預防措施處理單</h5>${tbl(['問題描述',''],[['原因分析',''],['矯正措施',''],['預防措施',''],['追蹤結果','']])}`]);
+   ch.push(['內部品質稽核',`<ul><li>稽核頻率：${B(V('audit'))}，由負責人或指定人員執行。</li><li>稽核範圍：品質計畫執行、材料檢驗、自主檢查、文件紀錄。</li><li>缺失開立矯正措施單限期改善。</li></ul><h5>表 ${esc(pre)}-AU　內部品質稽核表</h5>${tbl(['稽核項目','結果','說明'],[['品質計畫是否核定並依計畫執行','□符合 □不符合',''],['材料設備是否送審並檢驗','□符合 □不符合',''],['自主檢查表是否確實填寫','□符合 □不符合',''],['不合格品是否追蹤改善','□符合 □不符合',''],['文件紀錄是否歸檔完整','□符合 □不符合','']])}`]);
+  }
+  ch.push(['文件紀錄管理系統',`<ul><li>收文、發文登記，依類別編號歸檔：送審文件、檢驗試驗、自主檢查、查驗紀錄、不合格及矯正、會議紀錄。</li><li>表單編號：${esc(pre)}-類別-流水號。</li><li>紀錄保存至驗收合格（保固期內需要者保存至保固期滿）。</li></ul>`]);
+ }
+ return book('品質計畫書',['專任工程人員','工地主任','品管人員'],ch);
+}
 
- const bid=`<div class="doc"><h3>標　單</h3><p class="sub">${B(V('name'))}</p>
- <p>主辦機關：${B(V('agency'))}<br>投標廠商：${esc(F.name)}（統編 ${esc(F.tax)}）<br>地址：${esc(F.addr)}　電話：${B(F.tel)}</p>
+/* 職安衛計畫書 */
+function buildSH(){
+ const L=level(),R=$('restricted').checked;
+ const hz=mods().flatMap(k=>MODS[k].haz.map(r=>r.map(esc)));
+ const emer=tbl(['單位','聯絡人','電話'],[['工地主任',B(V('p_site')),B(V('t_site'))],['職安人員',B(V('p_sh')),B(V('t_sh'))],['主辦機關承辦人',B(V('p_agc')),B(V('t_agc'))],['監造',B(V('p_sv')),B(V('t_sv'))],['最近醫院',B(V('hosp')),B(V('hospTel'))],['轄區派出所',B(V('police')),B(V('policeTel'))],['消防、救護','—','119'],['警察','—','110']]);
+ const auto=tbl(['檢查項目','頻率（依職業安全衛生管理辦法及契約調整）','紀錄'],[['作業前勤前教育、危害告知','每日作業前','勤前教育紀錄'],['一般作業安全巡查','每日','現場安全檢查表'],['交通維持設施','每日','交維檢查表'],['電氣設備、漏電斷路器','每日作業前','電氣檢點表'],['車輛系營建機械','作業前檢點；定期檢查依法規','機械檢查表'],['施工架、合梯','使用前','施工架檢查表'],['局限空間（如有）','每次進入前測定','測定紀錄']]);
+ const ch=[];
+ ch.push(['工程概述',`${basic()}<p>${B(V('summary'))}</p>`]);
+ ch.push(['職業安全衛生組織及職掌',`${people([['負責人','boss','職安政策核定、資源提供'],['工地主任','site','工地職安總負責'],['職安人員','sh','巡查、教育訓練、自動檢查、災害通報'],['現場工程師','fe','作業前危害告知、督導作業'],['協力廠商','sub','遵守本計畫，派員參加協議組織']])}<p>有共同作業時組織協議組織，定期召開協議會議並記錄。</p>`]);
+ ch.push(['政策與目標',`<ul><li>政策：零災害，人人戴好安全帽與反光背心。</li><li>目標：工期內失能傷害 0 件、交通事故 0 件。</li></ul>`]);
+ ch.push(['危害辨識與安全作業標準',tbl(['作業','危害','對策'],hz.length?hz:[[BL,'','']])]);
+ ch.push(['安全衛生自動檢查',auto]);
+ if(L!=='simple'){
+  ch.push(['安全衛生工作守則',`<ul><li>進入工地一律戴安全帽、穿安全鞋、反光背心。</li><li>未經教育訓練不得作業；不得酒後作業。</li><li>機具須檢查合格才可使用，不得拆除安全裝置。</li><li>高處作業使用安全帶，開口處設護欄或蓋板。</li><li>電氣作業停電、上鎖掛牌、驗電後才施作。</li><li>工作守則公告於工地明顯處。</li></ul>`]);
+  ch.push(['健康檢查及管理',`<ul><li>新進勞工依法實施體格檢查，在職勞工定期健康檢查。</li><li>高溫季節備飲水、遮陽，調整作業時間預防熱危害。</li></ul>`]);
+  ch.push(['安全衛生教育訓練',`<ul><li>新進人員依職業安全衛生教育訓練規則實施一般安全衛生教育訓練，時數依規則。</li><li>每日勤前教育、危害告知，簽名紀錄。</li><li>特殊作業人員（如吊掛、局限空間）需具相關訓練證明。</li></ul>`]);
+ }
+ ch.push(['防護具及進場管理',`<ul><li>必備：安全帽、反光背心、安全鞋、手套、耳塞、口罩；依作業加安全帶、絕緣手套、防水靴。</li><li>人員進場：完成教育訓練並投保勞保（或職災保險）。</li><li>機具進場：檢附檢查合格證明；電動工具需有漏電保護、接地。</li></ul>`]);
+ if(R)ch.push(['營區進出管制及保密',`<ul><li>人員、車輛、機具進出依主辦機關規定申請、登記，團進團出。</li><li>簽署保密切結書，不得拍攝或外流非施工必要之影像與資料。</li></ul>`]);
+ if(L!=='simple'){
+  ch.push(['承攬管理',`<ul><li>協力廠商進場前告知工作環境、危害因素及應採措施，並簽認。</li><li>協力廠商加入協議組織，報備人員名冊。</li></ul>`]);
+  ch.push(['防火措施',`<ul><li>動火作業申請許可，現場備滅火器並清除可燃物。</li><li>易燃物分開存放、標示。</li></ul>`]);
+  ch.push(['危害性化學品管理',`<ul><li>瀝青、油料、氣體鋼瓶等標示、安全資料表放置現場。</li><li>廢棄物分類，委託合法業者清運。</li></ul>`]);
+  ch.push(['環境保護及交通維持',`<ul><li>灑水抑制揚塵、噪音管制、車輛出場清洗。</li><li>交通維持：施工時段 ${B(V('hours'))}，佔用車道 ${B(V('lane'))}，夜間設警示燈；交維計畫依主管機關核定內容辦理。</li></ul>`]);
+ }
+ ch.push(['防汛及颱風防災',`<ul><li>豪雨或颱風警報時停止溝內、高處及吊掛作業，收好機具，加固交維設施與臨時設施。</li><li>汛期前檢查工區排水，備抽水機與沙包。</li></ul>`]);
+ ch.push(['緊急應變',`${flow(['發生事故','現場人員搶救、圍區、通報工地主任','工地主任通報機關、監造；重大職災 8 小時內通報勞動檢查機構','送醫、保持現場','檢討改善'])}<h5>緊急通報表</h5>${emer}`]);
+ return book('職業安全衛生計畫書',['專任工程人員','工地主任','職安人員'],ch);
+}
+
+function buildBid(){
+ const f=F(),t=totals();
+ const indRows=state.ind.map((r,i)=>t.ind[i]===null?'':`<tr><td colspan="5" class="n">${esc(r.n)}（${esc(r.p)}%）</td><td class="n">${money(t.ind[i])}</td></tr>`).join('');
+ return `<div class="doc"><h3>標　單</h3><p class="sub">${B(V('name'))}</p>
+ <p>主辦機關：${B(V('agency'))}　工程案號：${B(V('caseNo'))}<br>投標廠商：${B(f.name)}（統編 ${B(f.tax)}）<br>地址：${B(f.addr)}　電話：${B(f.tel)}</p>
  <table><tr><th>項次</th><th>工項</th><th>單位</th><th>數量</th><th>單價（元）</th><th>複價（元）</th></tr>
- ${state.items.map((it,i)=>`<tr><td>${i+1}</td><td>${esc(it.n)}</td><td>${esc(it.u)}</td><td class="n">${B(it.q)}</td><td class="n">${B(it.p)}</td><td class="n">${t.rows[i]===null?B(''):money(t.rows[i])}</td></tr>`).join('')}
- <tr><td colspan="5" class="n">小計</td><td class="n">${money(t.sub)}</td></tr>
- ${$('taxAuto').checked?`<tr><td colspan="5" class="n">營業稅 5%</td><td class="n">${money(t.tax)}</td></tr>`:''}
+ ${state.items.map((it,i)=>`<tr><td>${i+1}</td><td>${esc(it.n)}</td><td>${esc(it.u)}</td><td class="n">${B(it.q)}</td><td class="n">${B(it.p)}</td><td class="n">${t.rows[i]===null?BL:money(t.rows[i])}</td></tr>`).join('')}
+ <tr><td colspan="5" class="n">直接工程費小計</td><td class="n">${money(t.sub)}</td></tr>${indRows}
  <tr><th colspan="5" style="text-align:right">總價</th><th class="n">${money(t.total)}</th></tr></table>
  <p class="note">數量應與機關提供之標單一致；正式投標以機關標單格式為準。</p>${sign()}</div>`;
- $('docs').innerHTML=plan+qc+sh+bid;
 }
+function build(){$('docs').innerHTML=buildPlan()+buildQC()+buildSH()+buildBid();}
+
 document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{save();firm=b.dataset.firm;load();if(document.body.classList.contains('preview'))build();});
 FIELDS.forEach(id=>$(id).addEventListener('input',save));
-$('taxAuto').addEventListener('change',save);
+$('level').addEventListener('change',save);
+$('restricted').addEventListener('change',save);
+document.querySelectorAll('[data-mod]').forEach(c=>c.addEventListener('change',()=>{state.mods=[...document.querySelectorAll('[data-mod]:checked')].map(x=>x.dataset.mod);showParams();save();}));
 $('addItem').onclick=()=>{state.items.push({n:'',u:'',q:'',p:''});save();renderItems();};
-$('clearAll').onclick=()=>{if(confirm('清空'+FIRMS[firm].name+'的三書資料？')){localStorage.removeItem(key());load();}};
-$('toggle').onclick=()=>{const on=document.body.classList.toggle('preview');if(on)build();$('toggle').textContent=on?'回去填寫':'看文件';scrollTo(0,0);};
+$('resetItems').onclick=()=>{if(confirm('依勾選的工項重排標單？已填的數量和單價會清掉。')){state.items=defItems();save();renderItems();}};
+$('clearAll').onclick=()=>{if(confirm('清空這家廠商的三書資料？')){localStorage.removeItem(key());localStorage.removeItem('sanshu_'+firm);load();}};
+$('toggle').onclick=()=>{const on=document.body.classList.toggle('preview');if(on){save();build();}$('toggle').textContent=on?'回去填寫':'看文件';scrollTo(0,0);};
 $('print').onclick=()=>{save();build();setTimeout(()=>print(),50);};
 load();
 </script>
