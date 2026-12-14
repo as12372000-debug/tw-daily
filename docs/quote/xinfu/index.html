@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-firm="xf">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鑫富估價單</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#17325c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="鑫富估價">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef5f4,#0a1413);--card:light-dark(#fff,#13211f);--ink:light-dark(#0f201e,#e4f0ee);--mut:light-dark(#5b6f6c,#93aaa6);--line:light-dark(#d5e3e1,#284240);--teal:light-dark(#0f766e,#2bb8a8);--deep:#0c4f49;--acc:light-dark(#d9480f,#ff8a4c);--field:light-dark(#f7fbfa,#0e1a19)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang TC","Noto Sans TC",system-ui,sans-serif;overflow-x:clip;padding-bottom:120px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{background:var(--deep);color:#fff;padding:14px 16px 16px}
+.hwrap,main{max-width:760px;margin:0 auto}
+.htop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:28px;line-height:1.1;margin:0;flex:1}
+.hbtn{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:12px;min-height:44px;padding:0 14px;font-weight:500}
+.seg{display:flex;background:rgba(0,0,0,.25);border-radius:14px;padding:4px;margin-top:12px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:10px;background:none;color:#cfe9e5;font-weight:700}
+.seg button[aria-pressed=true]{background:#fff;color:var(--deep)}
+main{padding:0 12px}
+section{background:var(--card);border-radius:18px;padding:16px;margin-top:14px;border:1px solid var(--line)}
+h2{font-size:20px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+h2 small{font-size:14px;color:var(--mut);font-weight:400;margin-left:auto}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:10px}
+label>input,label>select,label>textarea{display:block;width:100%;margin-top:4px}
+input,select,textarea{font-size:16px;background:var(--field);border:1px solid var(--line);border-radius:10px;min-height:46px;padding:8px 10px;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}
+.no{display:flex;gap:8px;align-items:end}.no label{flex:1;margin-bottom:10px}
+.ghost{background:none;border:1px solid var(--line);border-radius:10px;min-height:46px;padding:0 12px;color:var(--teal);font-weight:500;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chips button{border:1px solid var(--teal);background:none;color:var(--teal);border-radius:999px;min-height:40px;padding:0 14px;font-size:15px}
+.item{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--field)}
+.irow{display:flex;gap:8px;align-items:center}
+.irow .idx{font-weight:700;color:var(--teal);width:24px;flex:none}
+.irow input{flex:1}
+.ib{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:none;color:var(--mut);font-size:20px}
+.ib.del{color:var(--acc)}
+.i3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);gap:8px;margin-top:8px}
+.i3 label{margin:0}
+.amt{text-align:right;margin-top:8px;font-size:15px;color:var(--mut)}
+.amt b{font-size:20px;color:var(--ink);margin-left:6px}
+.add{width:100%;min-height:52px;border:2px dashed var(--teal);background:none;color:var(--teal);border-radius:14px;font-size:17px;font-weight:700}
+.sum{display:grid;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.sum div{display:flex;justify-content:space-between}
+.sum .t{font-size:22px;font-weight:700;color:var(--acc)}
+.cn{font-size:14px;color:var(--mut);text-align:right}
+.sw{display:flex;align-items:center;gap:10px;font-size:16px;color:var(--ink);margin:4px 0 0}
+.sw input{width:24px;min-height:24px;height:24px;margin:0}
+.photos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.ph{position:relative}
+.ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block}
+.ph input{width:100%;margin-top:6px;min-height:40px;font-size:16px}
+.ph button{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px}
+.filebtn{display:flex;align-items:center;justify-content:center;min-height:52px;border:2px dashed var(--teal);border-radius:14px;color:var(--teal);font-weight:700;margin:0}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+.hint{font-size:14px;color:var(--mut);margin:8px 0 0}
+.acts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.btn{min-height:52px;border-radius:14px;border:0;background:var(--teal);color:#fff;font-weight:700;font-size:17px;padding:0 12px}
+.btn.sec{background:none;border:1px solid var(--teal);color:var(--teal)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--deep);color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.bar .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.bar .tot{flex:1;line-height:1.2}
+.bar .tot span{font-size:13px;color:#a9d6cf;display:block}
+.bar .tot b{font-size:26px}
+.bar .btn{background:#fff;color:var(--deep)}
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:10;overflow:auto;display:none}
+.sheet.on{display:block}
+.shead{position:sticky;top:0;background:var(--deep);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 12px;z-index:2}
+.shead h2{margin:0;flex:1;font-size:20px}
+.sbody{max-width:760px;margin:0 auto;padding:12px}
+.pv{overflow:hidden;margin:0 auto;border-radius:6px;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+.pv+.pv{margin-top:14px}
+.pv .paper{transform-origin:0 0}
+.pacts{position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pacts .btn{font-size:16px}
+.qrow{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.qrow b{display:block;font-size:17px}
+.qrow .m{font-size:14px;color:var(--mut)}
+.qrow .r{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.qrow .r button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--teal);font-weight:500}
+.qrow .r button.dz{color:var(--acc)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:#13211f;color:#fff;border-radius:12px;padding:10px 14px;display:none;align-items:center;gap:12px;z-index:20;max-width:92vw;box-shadow:0 4px 18px rgba(0,0,0,.3)}
+.toast.on{display:flex}
+.toast button{background:none;border:0;color:#ffb38a;font-weight:700;min-height:40px}
+.imgout{width:100%;display:block;border-radius:6px}
+.empty{color:var(--mut);text-align:center;padding:30px 10px}
+/* paper: always light, fixed A4 width */
+.paper{width:794px;background:#fff;color:#111;padding:44px 48px 48px;font:14px/1.55 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+.paper .pf{text-align:center;color:#0f766e;font-size:20px;font-weight:700;letter-spacing:3px}
+.paper .pt{text-align:center;font-size:32px;font-weight:700;letter-spacing:16px;color:#0c4f49;margin:2px 0 18px;padding-left:16px}
+.paper table{width:100%;border-collapse:collapse;margin-bottom:14px}
+.paper td,.paper th{border:1px solid #9cc7c1;padding:7px 9px;vertical-align:top;color:#111}
+.paper .lb{background:#e5f3f1;color:#0c4f49;font-weight:700;width:96px;white-space:nowrap}
+.paper th{background:#0f766e;color:#fff;font-weight:700;text-align:center}
+.paper .c{text-align:center}.paper .n{text-align:right;white-space:nowrap}
+.paper .tr td{background:#f3faf9}
+.paper .tt td{background:#0f766e;color:#fff;font-weight:700;font-size:16px}
+.paper .cnline{text-align:right;color:#0c4f49;margin:-6px 0 14px;font-weight:700}
+.paper .sh{background:#e5f3f1;color:#0c4f49;font-weight:700;padding:6px 10px;border-left:5px solid #0f766e;margin:4px 0 8px}
+.paper ol{margin:0 0 18px;padding-left:24px}
+.paper .sign{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+.paper .sign div{border:1px solid #9cc7c1;height:150px;padding:8px 10px;color:#0c4f49;font-weight:700}
+.paper .pg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.paper .pg figure{margin:0}
+.paper .pg img{width:100%;height:250px;object-fit:cover;display:block;border:1px solid #9cc7c1}
+.paper .pg figcaption{text-align:center;font-size:13px;margin-top:4px}
+.paper .foot{text-align:right;color:#777;font-size:12px;margin-top:10px}
+#stage{position:fixed;left:-10000px;top:0;width:794px}
+/* 鑫富: navy */
+:root[data-firm=xf]{--deep:#17325c;--teal:light-dark(#1d4e89,#7aaae6);--bg:light-dark(#eef2f8,#0a1020);--card:light-dark(#fff,#121a2b);--line:light-dark(#d3dceb,#27365a);--field:light-dark(#f6f8fc,#0d1424)}
+:root[data-firm=xf] .seg button{color:#cddbf0}:root[data-firm=xf] .bar .tot span{color:#b3c7e6}
+.paper.xf .pf{color:#1d4e89}.paper.xf .pt,.paper.xf .cnline{color:#17325c}
+.paper.xf td,.paper.xf th,.paper.xf .sign div,.paper.xf .pg img{border-color:#a9bcd9}
+.paper.xf .lb,.paper.xf .sh{background:#e6edf7;color:#17325c}.paper.xf .sh{border-left-color:#1d4e89}
+.paper.xf th,.paper.xf .tt td{background:#1d4e89}.paper.xf .tr td{background:#f3f6fb}.paper.xf .sign div{color:#17325c}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+  <div class="htop"><h1>鑫富估價單</h1>
+    <button class="hbtn" id="bSaved">已存</button>
+    <button class="hbtn" id="bSet">設定</button>
+    <button class="hbtn" id="bNew">開新的</button>
+  </div>
+  <div class="seg" id="firmSeg"></div>
+</div></header>
+
+<main>
+<section>
+  <h2>案件資料</h2>
+  <label>工程名稱<input id="fProject" placeholder="例如：長安營區樹木移除工程"></label>
+  <label>業主／接洽單位<input id="fClient" placeholder="例如：接檢洽賠課"></label>
+  <label>案場地址<input id="fSite" placeholder="例如：保仁路195號"></label>
+  <div class="no"><label>報價單號<input id="fNo"></label><button class="ghost" id="bRegen">重產單號</button></div>
+  <div class="g2">
+    <label>報價日期<input id="fDate" type="date"></label>
+    <label>有效天數<input id="fDays" inputmode="numeric"></label>
+  </div>
+  <p class="hint" id="validTxt"></p>
+</section>
+
+<section>
+  <h2>報價項目<small id="cnt"></small></h2>
+  <div class="chips" id="chips"></div>
+  <div id="items"></div>
+  <button class="add" id="bAdd">＋ 新增項目</button>
+  <div class="sum">
+    <label class="sw"><input type="checkbox" id="fTax"> 加營業稅 5%（開發票）</label>
+    <div><span>小計（未稅）</span><span id="sSub"></span></div>
+    <div id="taxRow"><span>營業稅 5%</span><span id="sTax"></span></div>
+    <div class="t"><span id="sTotL">總計（含稅）</span><span id="sTot"></span></div>
+    <div class="cn" id="sCn"></div>
+  </div>
+</section>
+
+<section>
+  <h2>附註</h2>
+  <textarea id="fNotes"></textarea>
+  <p class="hint">一行一條，報價單上會自動編號。</p>
+</section>
+
+<section>
+  <h2>現場照片<small>可不放</small></h2>
+  <label class="filebtn">＋ 加照片<input type="file" id="fPh" accept="image/*" multiple></label>
+  <div class="photos" id="photos"></div>
+  <p class="hint">照片只放進這次產出的報價單，存檔時不會一起存。</p>
+</section>
+
+<section>
+  <div class="acts">
+    <button class="btn sec" id="bSave">儲存這張</button>
+    <button class="btn sec" id="bCopy">複製文字</button>
+  </div>
+  <p class="hint" id="saveNote"></p>
+</section>
+</main>
+
+<div class="bar"><div class="in">
+  <div class="tot"><span id="barL">總計（含稅）</span><b id="barT">0</b></div>
+  <button class="btn" id="bPv">看報價單</button>
+</div></div>
+
+<div class="sheet" id="shPv">
+  <div class="shead"><button class="hbtn" data-close>‹ 返回</button><h2>報價單</h2></div>
+  <div class="sbody">
+    <div id="pvBox"></div>
+    <p class="hint" id="pvMsg"></p><button class="btn" id="bShare" hidden style="width:100%;margin-top:8px"></button>
+    <div class="pacts">
+      <button class="btn" id="bPdf">存 PDF</button>
+      <button class="btn" id="bImg">存圖片</button>
+      <button class="btn sec" id="bCopy2">複製文字</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="shImg">
+  <div class="shead"><button class="hbtn" data-close>‹ 返回</button><h2>報價單圖片</h2></div>
+  <div class="sbody"><p class="hint">長按圖片，選「加入照片」或「分享」就能傳 LINE。</p><button class="btn" id="bShareImg" hidden style="width:100%;margin-bottom:10px">分享或存這張圖</button><img class="imgout" id="imgOut" alt="報價單圖片"></div>
+</div>
+
+<div class="sheet" id="shSaved">
+  <div class="shead"><button class="hbtn" data-close>‹ 返回</button><h2>已存的估價單</h2></div>
+  <div class="sbody"><label>搜尋<input id="fFind" placeholder="工程名稱、單號、地址"></label><div id="savedList"></div></div>
+</div>
+
+<div class="sheet" id="shSet">
+  <div class="shead"><button class="hbtn" data-close>‹ 返回</button><h2>設定</h2></div>
+  <div class="sbody">
+    <section>
+      <h2>公司抬頭</h2>
+      <div class="seg" id="setSeg" style="background:var(--field)"></div>
+      <div id="firmForm" style="margin-top:12px"></div>
+    </section>
+    <section id="ctSec">
+      <h2>共用單號</h2>
+      <p class="hint" style="margin-top:0">幾個人一起開單時，單號從同一個計數器往下排，展耀和鑫富各自累積，不會重複。沒設定的話，單號照舊用亂數。</p>
+      <label>你的名字（開單人）<input id="ctBy" placeholder="例如：阿明"></label>
+      <label>共用網址<input id="ctUrl" placeholder="https://script.google.com/macros/s/…/exec" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+      <label>共用密碼<input id="ctKey" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+      <div class="acts"><button class="btn sec" id="ctTest">測試同時取號</button><button class="btn sec" id="ctLink">複製給同事的連結</button></div>
+      <p class="hint" id="ctMsg"></p>
+      <details style="margin-top:12px"><summary style="min-height:44px;display:flex;align-items:center;color:var(--teal);font-weight:700">第一次設定（只要老闆做一次）</summary>
+      <ol style="padding-left:22px;margin:8px 0">
+        <li>用電腦打開 Google 試算表，開一個新的，名稱取「估價單號」。</li>
+        <li>上方選單「擴充功能」→「Apps Script」。</li>
+        <li>把裡面原本的程式全部刪掉，貼上下面這段（按「複製程式」）。第 3 行的「改成你的密碼」換成你自己的密碼，按存檔。</li>
+        <li>右上「部署」→「新增部署作業」→ 類型選「網頁應用程式」。執行身分選「我」，誰可以存取選「所有人」，按部署。</li>
+        <li>它會要你授權：選你的帳號 →「進階」→「前往（不安全）」→「允許」。這是你自己寫的程式，只會動這份試算表。</li>
+        <li>複製它給的「網頁應用程式網址」，貼到上面的「共用網址」，密碼填一樣的。</li>
+        <li>按「複製給同事的連結」，用 LINE 傳給同事，他們點開就設定好了。</li>
+      </ol>
+      <button class="btn sec" id="ctCopyCode" style="width:100%">複製程式</button>
+      <textarea id="ctCode" readonly style="width:100%;margin-top:8px;font:12px/1.4 ui-monospace,Menlo,monospace;min-height:160px">// 估價單共用單號：貼到 Google 試算表的 Apps Script，部署成網頁應用程式
+// 第一行改成你自己的密碼，同事在估價單「設定」填一樣的密碼
+const KEY = &#x27;改成你的密碼&#x27;;
+
+function doGet(e) {
+  const p = (e &amp;&amp; e.parameter) || {};
+  const out = o =&gt; ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+  if (!KEY || KEY === &#x27;改成你的密碼&#x27; || p.key !== KEY) return out({ ok: false, error: &#x27;key&#x27; });
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(25000)) return out({ ok: false, error: &#x27;busy&#x27; });
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const t = v =&gt; { v = String(v == null ? &#x27;&#x27; : v).slice(0, 200); return /^[=+\-@]/.test(v) ? &quot;&#x27;&quot; + v : v; };
+    let log = ss.getSheetByName(&#x27;單號紀錄&#x27;);
+    if (!log) { log = ss.insertSheet(&#x27;單號紀錄&#x27;); log.appendRow([&#x27;取號時間&#x27;, &#x27;公司&#x27;, &#x27;流水號&#x27;, &#x27;單號&#x27;, &#x27;開單人&#x27;, &#x27;工程名稱&#x27;, &#x27;業主&#x27;, &#x27;總計&#x27;, &#x27;最後更新&#x27;]); }
+    const firm = String(p.firm || &#x27;&#x27;).replace(/[^a-z0-9]/gi, &#x27;&#x27;).slice(0, 10);
+    if (p.action === &#x27;next&#x27;) {
+      if (!firm) return out({ ok: false, error: &#x27;firm&#x27; });
+      let cs = ss.getSheetByName(&#x27;計數器&#x27;);
+      if (!cs) { cs = ss.insertSheet(&#x27;計數器&#x27;); cs.appendRow([&#x27;公司&#x27;, &#x27;目前號碼&#x27;]); }
+      const rows = cs.getDataRange().getValues();
+      let r = -1;
+      for (let i = 1; i &lt; rows.length; i++) if (String(rows[i][0]) === firm) { r = i; break; }
+      let n;
+      if (r &lt; 0) { n = 1; cs.appendRow([firm, n]); }
+      else { n = Number(rows[r][1] || 0) + 1; cs.getRange(r + 1, 2).setValue(n); }
+      const no = String(p.prefix || &#x27;&#x27;).replace(/[^A-Za-z0-9]/g, &#x27;&#x27;).slice(0, 6)
+        + String(p.date || &#x27;&#x27;).replace(/\D/g, &#x27;&#x27;).slice(0, 7) + &#x27;-&#x27; + String(n).padStart(4, &#x27;0&#x27;);
+      log.appendRow([new Date(), firm, n, no, t(p.by), t(p.project), t(p.client), t(p.total), new Date()]);
+      SpreadsheetApp.flush();
+      return out({ ok: true, n: n, no: no });
+    }
+    if (p.action === &#x27;log&#x27;) {
+      const no = String(p.no || &#x27;&#x27;);
+      const last = log.getLastRow();
+      if (no &amp;&amp; last &gt; 1) {
+        const col = log.getRange(2, 4, last - 1, 1).getValues();
+        for (let i = col.length - 1; i &gt;= 0; i--) if (String(col[i][0]) === no) {
+          log.getRange(i + 2, 6, 1, 4).setValues([[t(p.project), t(p.client), t(p.total), new Date()]]);
+          SpreadsheetApp.flush();
+          return out({ ok: true });
+        }
+      }
+      return out({ ok: false, error: &#x27;notfound&#x27; });
+    }
+    return out({ ok: false, error: &#x27;action&#x27; });
+  } finally {
+    lock.releaseLock();
+  }
+}
+</textarea>
+      <p class="hint">試算表裡的「計數器」分頁就是目前號碼，想從某個號碼開始接續，可以直接改那一格。「單號紀錄」分頁會記下每張單是誰開的。</p>
+      </details>
+    </section>
+    <section>
+      <h2>稅金尾數</h2>
+      <label>營業稅小數點<select id="fRound"><option value="round">四捨五入</option><option value="floor">無條件捨去</option><option value="ceil">無條件進位</option></select></label>
+    </section>
+    <p class="hint" id="setHint">設定會自動存在這支手機上。</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="toastT"></span><button id="toastB" hidden>復原</button></div>
+<div id="stage"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v??'').replace(/,/g,''));return isFinite(n)?n:0};
+const fmt=n=>Math.round(n).toLocaleString('zh-TW');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const parseD=s=>{const [y,m,d]=(s||today()).split('-').map(Number);return new Date(y,m-1,d)};
+const roc=d=>(d.getFullYear()-1911)+'/'+(d.getMonth()+1)+'/'+d.getDate();
+const store={get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const LOCK=document.documentElement.dataset.firm||'';const DKEY=LOCK?'qk.draft.'+LOCK:'qk.draft';
+const UNITS=['式','車','趟','噸','立方公尺','平方公尺','公尺','處','坪','棵','株','工','人','天','小時','次','台','組','個','包','袋','公斤'];
+const PICKS=[['拆除廢棄物清運','車'],['工地清潔','式'],['樹木修剪','棵'],['樹木移除','棵'],['土方清運','立方公尺'],['廢土處理','噸'],['雜草清除','平方公尺'],['道路修補','平方公尺'],['機具進場','式'],['怪手','天'],['人工','工'],['廢棄物分類','式']];
+const PICKS_XF=[['道路修補','平方公尺'],['AC路面刨除加封','平方公尺'],['混凝土鋪面','平方公尺'],['側溝清淤','公尺'],['排水溝修繕','公尺'],['人孔調整','處'],['土方清運','立方公尺'],['拆除工程','式'],['交通維持','式'],['機具進場','式'],['怪手','天'],['人工','工']];
+const picks=()=>Q&&Q.firm==='xf'?PICKS_XF:PICKS;
+const NOTES='本報價單有效期限如上，逾期請重新報價。\n以上金額均為新臺幣。\n實際數量依現場完工丈量計算。\n付款方式：完工驗收後請款。';
+const DEF={firms:{
+  zy:{key:'zy',name:'展耀環境工程行',tax:'00434826',boss:'陳加平',tel:'0955-658-271',addr:'臺南市東區龍山里東門路1段358號11樓',prefix:'ZY',days:30,notes:NOTES},
+  xf:{key:'xf',name:'鑫富土木包工業',tax:'82729561',boss:'',tel:'',addr:'',prefix:'XF',days:30,notes:NOTES}},
+  active:'zy',round:'round',memo:[],updatedAt:0};
+
+let S=store.get('qk.settings',null)||JSON.parse(JSON.stringify(DEF));
+for(const k of ['zy','xf'])S.firms[k]=Object.assign({},DEF.firms[k],S.firms[k]||{});
+let saved=store.get('qk.saved',[]);
+let Q=store.get(DKEY,null);if(LOCK&&Q&&Q.firm!==LOCK)Q=null;
+let photos=[];let dirty=false;
+let db=null,me=null;
+/* ---------- shared counter ---------- */
+let CT=store.get('qk.counter',{url:'',key:'',by:''});
+try{const qp=new URLSearchParams(location.search);if(qp.get('counter')&&qp.get('key')){CT.url=qp.get('counter');CT.key=qp.get('key');store.set('qk.counter',CT);history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>toast('已連上共用單號，記得到設定填你的名字'),600)}}catch(e){}
+const ctOn=()=>!!(CT.url&&CT.key&&/^https:\/\//.test(CT.url));
+async function ctCall(params){const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),25000);let res;
+ try{res=await fetch(CT.url+(CT.url.includes('?')?'&':'?')+new URLSearchParams({...params,key:CT.key}).toString(),{signal:ctl.signal,cache:'no-store'})}catch(e){throw new Error('連不到共用單號（網路沒通？）')}finally{clearTimeout(tm)}
+ let j;try{j=await res.json()}catch(e){throw new Error('共用網址好像不對')}
+ if(!j.ok)throw new Error(j.error==='key'?'共用密碼不對':j.error==='busy'?'取號的人太多，請再按一次':'取號失敗（'+j.error+'）');return j}
+const rocYmd=d=>(d.getFullYear()-1911)+pad(d.getMonth()+1)+pad(d.getDate());
+let taking=null;
+function ensureNo(){if(Q.no)return Promise.resolve(true);if(!ctOn()){Q.no=newNo(firm());$('fNo').value=Q.no;touch();return Promise.resolve(true)}
+ if(taking)return taking;const f=firm(),qid=Q.id;
+ taking=ctCall({action:'next',firm:f.key,prefix:f.prefix||'',date:rocYmd(parseD(Q.date)),by:CT.by||'',project:Q.project||'',client:Q.client||'',total:String(calc(Q).tot)})
+  .then(j=>{if(Q.id!==qid||Q.firm!==f.key){toast('單號 '+j.no+' 沒用到，已跳過');return false}Q.no=j.no;Q.noFirm=f.key;Q.shared=true;$('fNo').value=j.no;touch();store.set(DKEY,Q);toast('已取單號 '+j.no);return true})
+  .catch(e=>{toast(e.message+'。也可以在單號欄自己打一個。');return false}).finally(()=>{taking=null});return taking}
+function ctLog(q){if(!ctOn()||!q.shared||!q.no)return;ctCall({action:'log',no:q.no,project:q.project||'',client:q.client||'',total:String(calc(q).tot)}).catch(()=>{})}
+function ctUi(){$('fNo').placeholder=ctOn()?'儲存或出單時自動取號':'';$('bRegen').textContent=ctOn()?'取新單號':'重產單號'}
+
+
+const firm=()=>S.firms[Q.firm]||S.firms.zy;
+function newNo(f){const d=parseD(Q&&Q.date);return (f.prefix||'')+(d.getFullYear()-1911)+pad(d.getMonth()+1)+pad(d.getDate())+'-'+String(Math.floor(Math.random()*10000)).padStart(4,'0')}
+function blank(){const f=S.firms[LOCK||S.active]||S.firms.zy;const q={id:uid(),firm:f.key,date:today(),days:f.days||30,project:'',client:'',site:'',items:[{id:uid(),name:'',qty:'',unit:'式',price:''}],notes:f.notes||NOTES,tax:true,updatedAt:Date.now()};Q=q;q.no=ctOn()?'':newNo(f);return q}
+if(!Q||!Q.items)blank();
+
+function calc(q){const sub=q.items.reduce((a,i)=>a+Math.round(num(i.qty)*num(i.price)),0);const r=Math[S.round]||Math.round;const tax=q.tax?r(sub*0.05):0;return{sub,tax,tot:sub+tax}}
+function cn(n){n=Math.round(n);const neg=n<0;n=Math.abs(n);if(!n)return'零元整';const D='零壹貳參肆伍陸柒捌玖',U=['','拾','佰','仟'],B=['','萬','億','兆'];const s=String(n),L=s.length;let o='',z=false,g=false;for(let i=0;i<L;i++){const d=+s[i],p=L-1-i;if(p%4===3)g=false;if(d){if(z&&o)o+='零';o+=D[d]+U[p%4];z=false;g=true}else z=true;if(p%4===0&&p>0&&g)o+=B[p/4]}return(neg?'負':'')+o+'元整'}
+function validDate(q){const d=parseD(q.date);d.setDate(d.getDate()+(parseInt(q.days)||0));return d}
+
+/* ---------- render ---------- */
+function renderSeg(el,cur,cb){el.innerHTML=['zy','xf'].map(k=>`<button data-k="${k}" aria-pressed="${k===cur}">${esc(S.firms[k].name||k)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b)cb(b.dataset.k)}}
+function renderHead(){if(LOCK){$('firmSeg').hidden=true;return}renderSeg($('firmSeg'),Q.firm,k=>{if(k===Q.firm)return;const of=firm(),nf=S.firms[k];if(Q.shared){if(Q.no)toast('換公司了，單號 '+Q.no+' 不用，出單時會重新取號');Q.no='';Q.shared=false}else if(Q.no.startsWith(of.prefix||'\u0000'))Q.no=(nf.prefix||'')+Q.no.slice((of.prefix||'').length);if(!Q.notes||Q.notes===of.notes)Q.notes=nf.notes;Q.firm=k;S.active=k;saveSettings(false);fill();touch()})}
+function fill(){renderHead();chipsR();$('fProject').value=Q.project;$('fClient').value=Q.client;$('fSite').value=Q.site;$('fNo').value=Q.no;$('fDate').value=Q.date;$('fDays').value=Q.days;$('fNotes').value=Q.notes;$('fTax').checked=!!Q.tax;renderItems();renderPhotos();totals()}
+function chipsR(){$('chips').innerHTML=picks().map((p,i)=>`<button data-i="${i}">${esc(p[0])}</button>`).join('')}
+function unitOpts(u){const list=UNITS.includes(u)||!u?UNITS:[u,...UNITS];return list.map(x=>`<option${x===u?' selected':''}>${esc(x)}</option>`).join('')}
+function renderItems(){$('items').innerHTML=Q.items.map((it,i)=>`<div class="item" data-i="${i}">
+ <div class="irow"><span class="idx">${i+1}</span><input data-f="name" value="${esc(it.name)}" placeholder="項目名稱" list="dl" aria-label="第${i+1}項 項目">
+ <button class="ib" data-a="up" aria-label="上移">↑</button><button class="ib del" data-a="del" aria-label="刪除">✕</button></div>
+ <div class="i3"><label>數量<input data-f="qty" value="${esc(it.qty)}" inputmode="decimal"></label>
+ <label>單位<select data-f="unit">${unitOpts(it.unit)}</select></label>
+ <label>單價（未稅）<input data-f="price" value="${esc(it.price)}" inputmode="decimal"></label></div>
+ <div class="amt">金額<b data-amt>${fmt(num(it.qty)*num(it.price))}</b></div></div>`).join('');
+ $('cnt').textContent=Q.items.length+' 項'}
+function totals(){const t=calc(Q);$('sSub').textContent=fmt(t.sub);$('sTax').textContent=fmt(t.tax);$('sTot').textContent=fmt(t.tot);$('taxRow').hidden=!Q.tax;const L=Q.tax?'總計（含稅）':'總計（未稅）';$('sTotL').textContent=L;$('barL').textContent=L;$('barT').textContent=fmt(t.tot);$('sCn').textContent='新臺幣 '+cn(t.tot);$('validTxt').textContent='有效期限至 民國 '+roc(validDate(Q))}
+function renderPhotos(){$('photos').innerHTML=photos.map((p,i)=>`<div class="ph" data-i="${i}"><img src="${p.src}" alt="照片${i+1}"><button data-a="rm" aria-label="移除照片">✕</button><input data-f="cap" value="${esc(p.cap)}" placeholder="照片說明"></div>`).join('')}
+
+let dt;function touch(){dirty=true;Q.updatedAt=Date.now();clearTimeout(dt);dt=setTimeout(()=>store.set(DKEY,Q),400);totals()}
+
+/* ---------- events ---------- */
+const bind=(id,k,fn)=>$(id).addEventListener('input',e=>{Q[k]=fn?fn(e.target):e.target.value;touch()});
+bind('fProject','project');bind('fClient','client');bind('fSite','site');bind('fNo','no',t=>{Q.shared=false;return t.value});bind('fNotes','notes');
+bind('fDate','date');bind('fDays','days',t=>t.value.replace(/\D/g,''));
+$('fTax').addEventListener('change',e=>{Q.tax=e.target.checked;touch()});
+$('bRegen').onclick=()=>{if(ctOn()){Q.no='';Q.shared=false;$('fNo').value='';ensureNo();return}Q.no=newNo(firm());$('fNo').value=Q.no;touch()};
+$('items').addEventListener('input',e=>{const box=e.target.closest('.item'),f=e.target.dataset.f;if(!box||!f)return;const it=Q.items[+box.dataset.i];it[f]=e.target.value;
+  if(f==='name'){const m=S.memo.find(x=>x.n===it.name.trim());const p=picks().find(x=>x[0]===it.name.trim());if(m&&!it.price){it.price=String(m.p);box.querySelector('[data-f=price]').value=it.price}if(m&&m.u&&!box.dataset.u){it.unit=m.u}else if(p&&it.unit==='式'){it.unit=p[1]}box.querySelector('[data-f=unit]').innerHTML=unitOpts(it.unit)}
+  box.querySelector('[data-amt]').textContent=fmt(num(it.qty)*num(it.price));touch()});
+$('items').addEventListener('change',e=>{if(e.target.dataset.f==='unit'){const box=e.target.closest('.item');box.dataset.u='1'}});
+$('items').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const i=+b.closest('.item').dataset.i;
+  if(b.dataset.a==='del'){const [gone]=Q.items.splice(i,1);if(!Q.items.length)Q.items.push({id:uid(),name:'',qty:'',unit:'式',price:''});renderItems();touch();toast('已刪除「'+(gone.name||'空白項目')+'」',()=>{Q.items.splice(i,0,gone);if(Q.items.length===2&&!Q.items[Q.items.length-1].name&&!Q.items[Q.items.length-1].price&&i===0)Q.items.pop();renderItems();touch()})}
+  if(b.dataset.a==='up'&&i>0){[Q.items[i-1],Q.items[i]]=[Q.items[i],Q.items[i-1]];renderItems();touch()}});
+function addItem(name,unit){const last=Q.items[Q.items.length-1];let it;if(last&&!last.name&&!last.qty&&!last.price){it=last}else{it={id:uid(),name:'',qty:'',unit:'式',price:''};Q.items.push(it)}
+  if(name){it.name=name;const m=S.memo.find(x=>x.n===name);it.unit=(m&&m.u)||unit||'式';if(m)it.price=String(m.p)}
+  renderItems();touch();const box=$('items').lastElementChild;box.querySelector(name?'[data-f=qty]':'[data-f=name]').focus();box.scrollIntoView({block:'center',behavior:'smooth'})}
+$('bAdd').onclick=()=>addItem();
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){const p=picks()[+b.dataset.i];addItem(p[0],p[1])}};
+
+$('fPh').addEventListener('change',async e=>{for(const f of e.target.files){try{photos.push({src:await shrink(f),cap:''})}catch(err){toast('有一張照片讀不進來')}}e.target.value='';renderPhotos()});
+$('photos').addEventListener('click',e=>{const b=e.target.closest('button[data-a=rm]');if(b){photos.splice(+b.closest('.ph').dataset.i,1);renderPhotos()}});
+$('photos').addEventListener('input',e=>{if(e.target.dataset.f==='cap')photos[+e.target.closest('.ph').dataset.i].cap=e.target.value});
+function shrink(file){return new Promise((ok,no)=>{const url=URL.createObjectURL(file);const im=new Image();im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',.85))};im.onerror=no;im.src=url})}
+
+/* ---------- toast ---------- */
+let tt;function toast(msg,undo){$('toastT').textContent=msg;const b=$('toastB');b.hidden=!undo;b.onclick=()=>{undo();$('toast').classList.remove('on')};$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),undo?6000:2500)}
+
+/* ---------- sheets ---------- */
+function open(id){$(id).classList.add('on');document.body.style.overflow='hidden'}
+function close(el){el.classList.remove('on');if(!document.querySelector('.sheet.on'))document.body.style.overflow=''}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>close(b.closest('.sheet')));
+
+/* ---------- paper ---------- */
+function paperMain(q){const f=S.firms[q.firm]||S.firms.zy,t=calc(q);const its=q.items.filter(i=>i.name||num(i.qty)||num(i.price));
+ const notes=String(q.notes||'').split('\n').map(s=>s.trim()).filter(Boolean);
+ return `<div class="paper${q.firm==='xf'?' xf':''}"><div class="pf">${esc(f.name)}</div><div class="pt">報價單</div>
+ <table><tr><td class="lb">報價廠商</td><td>${esc(f.name)}</td><td class="lb">統一編號</td><td>${esc(f.tax)}</td></tr>
+ <tr><td class="lb">負責人</td><td>${esc(f.boss)}</td><td class="lb">聯絡電話</td><td>${esc(f.tel)}</td></tr>
+ <tr><td class="lb">廠商地址</td><td colspan="3">${esc(f.addr)}</td></tr>
+ <tr><td class="lb">業主／接洽</td><td>${esc(q.client)}</td><td class="lb">報價單號</td><td>${esc(q.no||'（出單時取號）')}</td></tr>
+ <tr><td class="lb">工程名稱</td><td colspan="3">${esc(q.project)}</td></tr>
+ <tr><td class="lb">案場地址</td><td colspan="3">${esc(q.site)}</td></tr>
+ <tr><td class="lb">報價日期</td><td>${roc(parseD(q.date))}</td><td class="lb">報價有效期</td><td>至 ${roc(validDate(q))}</td></tr></table>
+ <table><thead><tr><th style="width:52px">項次</th><th>項目</th><th style="width:110px">數量／單位</th><th style="width:100px">單價</th><th style="width:120px">金額(NT$)</th></tr></thead><tbody>
+ ${its.map((i,k)=>`<tr><td class="c">${k+1}</td><td>${esc(i.name)}</td><td class="c">${esc(String(num(i.qty)))} ${esc(i.unit)}</td><td class="n">${fmt(num(i.price))}</td><td class="n">${fmt(num(i.qty)*num(i.price))}</td></tr>`).join('')}
+ <tr class="tr"><td colspan="4" class="n">小計（未稅）</td><td class="n">${fmt(t.sub)}</td></tr>
+ ${q.tax?`<tr class="tr"><td colspan="4" class="n">營業稅 5%</td><td class="n">${fmt(t.tax)}</td></tr>`:''}
+ <tr class="tt"><td colspan="4" class="n">${q.tax?'總計（含稅）':'總計（未稅）'}</td><td class="n">${fmt(t.tot)}</td></tr></tbody></table>
+ <div class="cnline">新臺幣 ${cn(t.tot)}</div>
+ ${notes.length?`<div class="sh">附註說明</div><ol>${notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ol>`:''}
+ <div class="sign"><div>報價廠商（簽章）</div><div>業主（核章）</div></div>
+ <div class="foot">${esc(q.no)}</div></div>`}
+function paperPhotos(q){const out=[];for(let i=0;i<photos.length;i+=6){const grp=photos.slice(i,i+6);out.push(`<div class="paper${q.firm==='xf'?' xf':''}"><div class="sh">附錄：現場照片${photos.length>6?'（'+(i/6+1)+'）':''}</div><div class="pg">${grp.map((p,k)=>`<figure><img src="${p.src}" alt=""><figcaption>${esc(p.cap||'照片 '+(i+k+1))}</figcaption></figure>`).join('')}</div><div class="foot">${esc(q.no)}</div></div>`)}return out}
+const papers=q=>[paperMain(q),...paperPhotos(q)];
+
+function fitPv(){const box=$('pvBox');const w=box.clientWidth;box.querySelectorAll('.pv').forEach(pv=>{const p=pv.firstElementChild;const k=w/794;p.style.transform=`scale(${k})`;pv.style.width=w+'px';pv.style.height=Math.ceil(p.offsetHeight*k)+'px'})}
+const pvObs=new ResizeObserver(fitPv);pvObs.observe($('pvBox'));
+function refreshPv(){if($('shPv').classList.contains('on')){$('pvBox').innerHTML=papers(Q).map(h=>`<div class="pv">${h}</div>`).join('');requestAnimationFrame(fitPv)}}
+$('bPv').onclick=()=>{$('pvBox').innerHTML=papers(Q).map(h=>`<div class="pv">${h}</div>`).join('');$('pvMsg').textContent='';open('shPv');requestAnimationFrame(fitPv);setTimeout(fitPv,300)};
+
+/* ---------- export ---------- */
+function load(src,test){return test()?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s)})}
+async function shots(){await load('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>window.html2canvas);
+ try{await document.fonts.ready}catch(e){}
+ const st=$('stage');st.innerHTML=papers(Q).join('');const out=[];const y0=window.scrollY;window.scrollTo(0,0);
+ try{await new Promise(r=>requestAnimationFrame(()=>r()));for(const el of st.children){out.push(await html2canvas(el,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false,scrollX:0,scrollY:0,windowWidth:1200}))}}finally{st.innerHTML='';window.scrollTo(0,y0)}return out}
+let dl=null,pend=null;
+function shareFile(){if(!pend)return;const file=new File([pend.blob],pend.name,{type:pend.blob.type});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(()=>{});return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(pend.blob);a.download=pend.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+$('bShare').onclick=shareFile;$('bShareImg').onclick=shareFile;
+async function busy(btn,fn){const t=btn.textContent;btn.disabled=true;btn.textContent='處理中…';$('pvMsg').textContent='';$('bShare').hidden=true;try{await fn()}catch(e){$('pvMsg').textContent=e&&e.code==='declined'?'已取消存檔。':'沒有存成功：'+(e&&e.message?e.message:'請再試一次')}finally{btn.disabled=false;btn.textContent=t}}
+const fname=ext=>(Q.no||'報價單')+(Q.project?'_'+Q.project:'')+'.'+ext;
+$('bPdf').onclick=()=>busy($('bPdf'),async()=>{if(!await ensureNo())return;refreshPv();
+ const cs=await shots();await load('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf);
+ const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'});let first=true;
+ for(const c of cs){const pageH=Math.floor(c.width*297/210);for(let y=0;y<c.height;y+=pageH){const h=Math.min(pageH,c.height-y);const s=document.createElement('canvas');s.width=c.width;s.height=h;const g=s.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,s.width,h);g.drawImage(c,0,y,c.width,h,0,0,c.width,h);if(!first)pdf.addPage();first=false;pdf.addImage(s.toDataURL('image/jpeg',.9),'JPEG',0,0,210,h*210/c.width)}}
+ const pb=pdf.output('blob');
+ if(dl){const r=await dl.save({filename:fname('pdf'),data:pb});if(r&&r.status==='saved')$('pvMsg').textContent='PDF 已存好。';return}
+ pend={blob:pb,name:fname('pdf')};$('bShare').textContent='PDF 好了，按這裡存檔或傳 LINE';$('bShare').hidden=false});
+$('bImg').onclick=()=>busy($('bImg'),async()=>{if(!await ensureNo())return;refreshPv();const cs=await shots();const W=cs[0].width,gap=24;const H=cs.reduce((a,c)=>a+c.height,0)+gap*(cs.length-1);const m=document.createElement('canvas');m.width=W;m.height=H;const g=m.getContext('2d');g.fillStyle='#dfe9e7';g.fillRect(0,0,W,H);let y=0;for(const c of cs){g.drawImage(c,0,y);y+=c.height+gap}
+ const blob=await new Promise(ok=>m.toBlob(ok,'image/jpeg',.9));
+ if(dl){try{const r=await dl.save({filename:fname('jpg'),data:blob});if(r&&r.status==='saved')$('pvMsg').textContent='圖片已存好。';return}catch(e){if(e&&e.code==='declined')throw e}}
+ pend={blob,name:fname('jpg')};$('bShareImg').hidden=!(navigator.canShare||'download' in HTMLAnchorElement.prototype);$('imgOut').src=URL.createObjectURL(blob);open('shImg')});
+
+/* ---------- text ---------- */
+function asText(q){const f=S.firms[q.firm]||S.firms.zy,t=calc(q);const its=q.items.filter(i=>i.name||num(i.price));
+ return [`${f.name} 報價單 ${q.no}`,q.project?`工程名稱：${q.project}`:null,q.site?`案場地址：${q.site}`:null,'',...its.map((i,k)=>`${k+1}. ${i.name}　${num(i.qty)}${i.unit} × ${fmt(num(i.price))} = ${fmt(num(i.qty)*num(i.price))}`),'',`小計（未稅）：${fmt(t.sub)}`,q.tax?`營業稅 5%：${fmt(t.tax)}`:null,`${q.tax?'總計（含稅）':'總計（未稅）'}：${fmt(t.tot)} 元`,`有效期限至 ${roc(validDate(q))}`].filter(x=>x!=null).join('\n')}
+async function copy(btn){if(!Q.no&&ctOn()){if(await ensureNo())toast('單號取好了，再按一次複製');return}if(!Q.no)ensureNo();try{await navigator.clipboard.writeText(asText(Q));toast('已複製，可以貼到 LINE')}catch(e){toast('這裡不能複製，請長按選取')}}
+$('bCopy').onclick=()=>copy();$('bCopy2').onclick=()=>copy();
+
+/* ---------- save / list ---------- */
+function remember(){for(const i of Q.items){const n=(i.name||'').trim();if(!n||!num(i.price))continue;S.memo=S.memo.filter(x=>x.n!==n);S.memo.unshift({n,p:num(i.price),u:i.unit})}S.memo=S.memo.slice(0,200);saveSettings(true)}
+$('bSave').onclick=async()=>{if(!await ensureNo())return;Q.updatedAt=Date.now();const copyQ=JSON.parse(JSON.stringify(Q));const k=saved.findIndex(s=>s.id===Q.id);if(k>=0)saved[k]=copyQ;else saved.unshift(copyQ);saved.sort((a,b)=>b.updatedAt-a.updatedAt);store.set('qk.saved',saved);store.set(DKEY,Q);remember();dirty=false;dbPut(copyQ);ctLog(copyQ);toast('已儲存');$('saveNote').textContent='上次儲存：'+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})};
+function renderSaved(){const f=$('fFind').value.trim();const list=saved.filter(q=>(!LOCK||q.firm===LOCK)).filter(q=>!f||[q.project,q.no,q.site,q.client].join(' ').includes(f));
+ $('savedList').innerHTML=list.length?list.map(q=>`<div class="qrow" data-id="${esc(q.id)}"><b>${esc(q.project||'（未填工程名稱）')}</b><div class="m">${esc(q.no)}　${esc((S.firms[q.firm]||{}).name||'')}</div><div class="m">${roc(parseD(q.date))}　總計 ${fmt(calc(q).tot)} 元</div>
+ <div class="r"><button data-a="open">打開</button><button data-a="dup">複製一份</button><button class="dz" data-a="del">刪除</button></div></div>`).join(''):`<p class="empty">${saved.some(q=>!LOCK||q.firm===LOCK)?'找不到符合的估價單':'還沒有存過估價單。填好後按「儲存這張」就會出現在這裡。'}</p>`}
+$('fFind').addEventListener('input',renderSaved);
+$('bSaved').onclick=()=>{renderSaved();open('shSaved')};
+$('savedList').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('.qrow').dataset.id;const q=saved.find(s=>s.id===id);if(!q)return;
+ if(b.dataset.a==='del'){if(b.dataset.ok){saved=saved.filter(s=>s.id!==id);store.set('qk.saved',saved);dbDel(id);renderSaved();toast('已刪除')}else{b.dataset.ok='1';b.textContent='確定刪除？'}return}
+ if(dirty&&Q.items.some(i=>i.name||i.price)&&!saved.some(s=>s.id===Q.id&&s.updatedAt>=Q.updatedAt)){if(!b.dataset.ok){b.dataset.ok='1';b.textContent='目前這張沒存，仍要'+(b.dataset.a==='open'?'打開':'複製')+'？';return}}
+ Q=JSON.parse(JSON.stringify(q));if(b.dataset.a==='dup'){Q.id=uid();Q.date=today();Q.shared=false;Q.no=ctOn()?'':newNo(firm());Q.updatedAt=Date.now()}photos=[];dirty=b.dataset.a==='dup';store.set(DKEY,Q);fill();close($('shSaved'));window.scrollTo(0,0);toast(b.dataset.a==='dup'?'已複製成新的一張，單號已換':'已打開')});
+let newArm=0;$('bNew').onclick=()=>{if(dirty&&Q.items.some(i=>i.name||i.price)&&Date.now()-newArm>4000){newArm=Date.now();toast('這張還沒存，再按一次「開新的」就清空');return}blank();photos=[];dirty=false;store.set(DKEY,Q);fill();window.scrollTo(0,0)};
+
+/* ---------- settings ---------- */
+let setKey=LOCK||S.active;
+const FF=[['name','公司名稱'],['tax','統一編號'],['boss','負責人'],['tel','聯絡電話'],['addr','公司地址'],['prefix','單號開頭字母'],['days','預設有效天數']];
+function renderSet(){if(LOCK)setKey=LOCK;$('setSeg').hidden=!!LOCK;renderSeg($('setSeg'),setKey,k=>{setKey=k;renderSet()});const f=S.firms[setKey];
+ $('firmForm').innerHTML=FF.map(([k,l])=>`<label>${l}<input data-k="${k}" value="${esc(f[k])}"${k==='days'?' inputmode="numeric"':''}></label>`).join('')+`<label>預設附註（一行一條）<textarea data-k="notes">${esc(f.notes)}</textarea></label>`;
+ $('setSeg').querySelectorAll('button[aria-pressed=false]').forEach(b=>b.style.color='var(--mut)');$('setSeg').querySelectorAll('button[aria-pressed=true]').forEach(b=>{b.style.background='var(--teal)';b.style.color='#fff'});$('fRound').value=S.round}
+$('firmForm').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;S.firms[setKey][k]=k==='days'?(parseInt(e.target.value)||30):e.target.value;saveSettings(true);renderHead();totals()});
+$('fRound').addEventListener('change',e=>{S.round=e.target.value;saveSettings(true);totals()});
+$('bSet').onclick=()=>{setKey=LOCK||Q.firm;renderSet();open('shSet')};
+let st2;function saveSettings(sync){S.updatedAt=Date.now();store.set('qk.settings',S);if(sync){clearTimeout(st2);st2=setTimeout(()=>dbSet(),1500)}}
+
+/* ---------- cloud (db) ---------- */
+let chain=Promise.resolve();const q1=fn=>{chain=chain.then(fn).catch(()=>{});return chain};
+const clean=o=>JSON.parse(JSON.stringify(o));
+function dbSet(){if(!db||!me)return;q1(()=>db.doc(`data/users/${me}/settings`).set(clean(S)))}
+function dbPut(q){if(!db||!me)return;q1(()=>db.doc(`data/users/${me}/lists/quotes/${q.id}`).set(clean(q)))}
+function dbDel(id){if(!db||!me)return;q1(()=>db.doc(`data/users/${me}/lists/quotes/${id}`).delete())}
+async function cloud(){if(!window.claude||!claude.use)return;
+ try{const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;me=await u.id();if(!me)return;db=d;$('setHint').textContent='設定會自動存起來，換手機用同一個 Claude 帳號打開也會在。'}catch(e){return}
+ const timeout=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('t')),10000))]);
+ try{const s=await timeout(db.doc(`data/users/${me}/settings`).get());if(s&&s.exists){const r=s.data();if(r&&r.firms&&(r.updatedAt||0)>(S.updatedAt||0)){S=JSON.parse(JSON.stringify(r));for(const k of ['zy','xf'])S.firms[k]=Object.assign({},DEF.firms[k],S.firms[k]||{});if(!Array.isArray(S.memo))S.memo=[];store.set('qk.settings',S);renderHead()}}}catch(e){}
+ try{const c=await timeout(db.collection(`data/users/${me}/lists/quotes`).get());const map=new Map(saved.map(x=>[x.id,x]));for(const d2 of (c.docs||[])){const r=d2.data();if(!r||!r.id)continue;const l=map.get(r.id);if(!l||(r.updatedAt||0)>(l.updatedAt||0))map.set(r.id,JSON.parse(JSON.stringify(r)))}
+  const remoteIds=new Set((c.docs||[]).map(d2=>(d2.data()||{}).id));for(const l of saved){if(!remoteIds.has(l.id))dbPut(l)}
+  saved=[...map.values()].sort((a,b)=>b.updatedAt-a.updatedAt);store.set('qk.saved',saved);if($('shSaved').classList.contains('on'))renderSaved()}catch(e){}}
+async function dlInit(){if(!window.claude||!claude.use)return;try{dl=await claude.use('downloads')}catch(e){dl=null}}
+
+function ctFill(){$('ctBy').value=CT.by||'';$('ctUrl').value=CT.url||'';$('ctKey').value=CT.key||'';$('ctMsg').textContent=ctOn()?'已設定共用單號。':'還沒設定，單號用亂數。'}
+for(const [id,k] of [['ctBy','by'],['ctUrl','url'],['ctKey','key']])$(id).addEventListener('input',e=>{CT[k]=e.target.value.trim();store.set('qk.counter',CT);ctUi();$('ctMsg').textContent=ctOn()?'已設定共用單號。':'還沒設定，單號用亂數。'});
+$('ctTest').onclick=async()=>{if(!ctOn()){$('ctMsg').textContent='先填共用網址和密碼。';return}$('ctMsg').textContent='同時取 5 個測試號碼中…（用 TEST 計數器，不會動到展耀、鑫富的號碼）';
+ const rs=await Promise.allSettled([1,2,3,4,5].map(()=>ctCall({action:'next',firm:'test',prefix:'TEST',date:rocYmd(new Date()),by:(CT.by||'')+'（測試）'})));
+ const ok=rs.filter(r=>r.status==='fulfilled').map(r=>r.value.n).sort((a,b)=>a-b);const bad=rs.filter(r=>r.status==='rejected');
+ const uniq=new Set(ok).size===ok.length;
+ $('ctMsg').textContent=bad.length===5?'測試失敗：'+bad[0].reason.message:(uniq?`成功：同時取的 ${ok.length} 個號碼都不一樣（${ok.join('、')}）。`:`有重複號碼：${ok.join('、')}，請跟 Claude 說。`)+(bad.length&&bad.length<5?` 另有 ${bad.length} 個沒取到：${bad[0].reason.message}`:'')};
+$('ctLink').onclick=async()=>{if(!ctOn()){$('ctMsg').textContent='先填共用網址和密碼。';return}const link=location.origin+location.pathname+'?'+new URLSearchParams({counter:CT.url,key:CT.key}).toString();
+ try{await navigator.clipboard.writeText(link);$('ctMsg').textContent='連結已複製。這個連結含密碼，只傳給一起開單的人。'}catch(e){$('ctMsg').textContent=link}};
+$('ctCopyCode').onclick=async()=>{try{await navigator.clipboard.writeText($('ctCode').value);toast('程式已複製')}catch(e){$('ctCode').select();toast('請長按選取全部再複製')}};
+if(!/github\.io$|^localhost$|^127\./.test(location.hostname))$('ctSec').hidden=true;
+const _bSet=$('bSet').onclick;$('bSet').onclick=()=>{_bSet();ctFill()};
+ctUi();
+chipsR();
+const dlist=document.createElement('datalist');dlist.id='dl';document.body.appendChild(dlist);
+function memoList(){dlist.innerHTML=[...new Set([...S.memo.map(m=>m.n),...PICKS.map(p=>p[0]),...PICKS_XF.map(p=>p[0])])].map(n=>`<option value="${esc(n)}">`).join('')}
+memoList();$('bSave').addEventListener('click',memoList);
+fill();cloud();dlInit();
+}
+</script>
+</body>
+</html>

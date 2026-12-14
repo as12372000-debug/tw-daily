@@ -121,6 +121,13 @@ textarea{min-height:110px;resize:vertical}
 .paper .pg figcaption{text-align:center;font-size:13px;margin-top:4px}
 .paper .foot{text-align:right;color:#777;font-size:12px;margin-top:10px}
 #stage{position:fixed;left:-10000px;top:0;width:794px}
+/* 鑫富: navy */
+:root[data-firm=xf]{--deep:#17325c;--teal:light-dark(#1d4e89,#7aaae6);--bg:light-dark(#eef2f8,#0a1020);--card:light-dark(#fff,#121a2b);--line:light-dark(#d3dceb,#27365a);--field:light-dark(#f6f8fc,#0d1424)}
+:root[data-firm=xf] .seg button{color:#cddbf0}:root[data-firm=xf] .bar .tot span{color:#b3c7e6}
+.paper.xf .pf{color:#1d4e89}.paper.xf .pt,.paper.xf .cnline{color:#17325c}
+.paper.xf td,.paper.xf th,.paper.xf .sign div,.paper.xf .pg img{border-color:#a9bcd9}
+.paper.xf .lb,.paper.xf .sh{background:#e6edf7;color:#17325c}.paper.xf .sh{border-left-color:#1d4e89}
+.paper.xf th,.paper.xf .tt td{background:#1d4e89}.paper.xf .tr td{background:#f3f6fb}.paper.xf .sign div{color:#17325c}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -317,8 +324,11 @@ const parseD=s=>{const [y,m,d]=(s||today()).split('-').map(Number);return new Da
 const roc=d=>(d.getFullYear()-1911)+'/'+(d.getMonth()+1)+'/'+d.getDate();
 const store={get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-const UNITS=['式','車','趟','噸','立方公尺','平方公尺','公尺','坪','棵','株','工','人','天','小時','次','台','組','個','包','袋','公斤'];
+const LOCK=document.documentElement.dataset.firm||'';const DKEY=LOCK?'qk.draft.'+LOCK:'qk.draft';
+const UNITS=['式','車','趟','噸','立方公尺','平方公尺','公尺','處','坪','棵','株','工','人','天','小時','次','台','組','個','包','袋','公斤'];
 const PICKS=[['拆除廢棄物清運','車'],['工地清潔','式'],['樹木修剪','棵'],['樹木移除','棵'],['土方清運','立方公尺'],['廢土處理','噸'],['雜草清除','平方公尺'],['道路修補','平方公尺'],['機具進場','式'],['怪手','天'],['人工','工'],['廢棄物分類','式']];
+const PICKS_XF=[['道路修補','平方公尺'],['AC路面刨除加封','平方公尺'],['混凝土鋪面','平方公尺'],['側溝清淤','公尺'],['排水溝修繕','公尺'],['人孔調整','處'],['土方清運','立方公尺'],['拆除工程','式'],['交通維持','式'],['機具進場','式'],['怪手','天'],['人工','工']];
+const picks=()=>Q&&Q.firm==='xf'?PICKS_XF:PICKS;
 const NOTES='本報價單有效期限如上，逾期請重新報價。\n以上金額均為新臺幣。\n實際數量依現場完工丈量計算。\n付款方式：完工驗收後請款。';
 const DEF={firms:{
   zy:{key:'zy',name:'展耀環境工程行',tax:'00434826',boss:'陳加平',tel:'0955-658-271',addr:'臺南市東區龍山里東門路1段358號11樓',prefix:'ZY',days:30,notes:NOTES},
@@ -328,7 +338,7 @@ const DEF={firms:{
 let S=store.get('qk.settings',null)||JSON.parse(JSON.stringify(DEF));
 for(const k of ['zy','xf'])S.firms[k]=Object.assign({},DEF.firms[k],S.firms[k]||{});
 let saved=store.get('qk.saved',[]);
-let Q=store.get('qk.draft',null);
+let Q=store.get(DKEY,null);if(LOCK&&Q&&Q.firm!==LOCK)Q=null;
 let photos=[];let dirty=false;
 let db=null,me=null;
 /* ---------- shared counter ---------- */
@@ -344,7 +354,7 @@ let taking=null;
 function ensureNo(){if(Q.no)return Promise.resolve(true);if(!ctOn()){Q.no=newNo(firm());$('fNo').value=Q.no;touch();return Promise.resolve(true)}
  if(taking)return taking;const f=firm(),qid=Q.id;
  taking=ctCall({action:'next',firm:f.key,prefix:f.prefix||'',date:rocYmd(parseD(Q.date)),by:CT.by||'',project:Q.project||'',client:Q.client||'',total:String(calc(Q).tot)})
-  .then(j=>{if(Q.id!==qid||Q.firm!==f.key){toast('單號 '+j.no+' 沒用到，已跳過');return false}Q.no=j.no;Q.noFirm=f.key;Q.shared=true;$('fNo').value=j.no;touch();store.set('qk.draft',Q);toast('已取單號 '+j.no);return true})
+  .then(j=>{if(Q.id!==qid||Q.firm!==f.key){toast('單號 '+j.no+' 沒用到，已跳過');return false}Q.no=j.no;Q.noFirm=f.key;Q.shared=true;$('fNo').value=j.no;touch();store.set(DKEY,Q);toast('已取單號 '+j.no);return true})
   .catch(e=>{toast(e.message+'。也可以在單號欄自己打一個。');return false}).finally(()=>{taking=null});return taking}
 function ctLog(q){if(!ctOn()||!q.shared||!q.no)return;ctCall({action:'log',no:q.no,project:q.project||'',client:q.client||'',total:String(calc(q).tot)}).catch(()=>{})}
 function ctUi(){$('fNo').placeholder=ctOn()?'儲存或出單時自動取號':'';$('bRegen').textContent=ctOn()?'取新單號':'重產單號'}
@@ -352,7 +362,7 @@ function ctUi(){$('fNo').placeholder=ctOn()?'儲存或出單時自動取號':'';
 
 const firm=()=>S.firms[Q.firm]||S.firms.zy;
 function newNo(f){const d=parseD(Q&&Q.date);return (f.prefix||'')+(d.getFullYear()-1911)+pad(d.getMonth()+1)+pad(d.getDate())+'-'+String(Math.floor(Math.random()*10000)).padStart(4,'0')}
-function blank(){const f=S.firms[S.active]||S.firms.zy;const q={id:uid(),firm:f.key,date:today(),days:f.days||30,project:'',client:'',site:'',items:[{id:uid(),name:'',qty:'',unit:'式',price:''}],notes:f.notes||NOTES,tax:true,updatedAt:Date.now()};Q=q;q.no=ctOn()?'':newNo(f);return q}
+function blank(){const f=S.firms[LOCK||S.active]||S.firms.zy;const q={id:uid(),firm:f.key,date:today(),days:f.days||30,project:'',client:'',site:'',items:[{id:uid(),name:'',qty:'',unit:'式',price:''}],notes:f.notes||NOTES,tax:true,updatedAt:Date.now()};Q=q;q.no=ctOn()?'':newNo(f);return q}
 if(!Q||!Q.items)blank();
 
 function calc(q){const sub=q.items.reduce((a,i)=>a+Math.round(num(i.qty)*num(i.price)),0);const r=Math[S.round]||Math.round;const tax=q.tax?r(sub*0.05):0;return{sub,tax,tot:sub+tax}}
@@ -361,9 +371,9 @@ function validDate(q){const d=parseD(q.date);d.setDate(d.getDate()+(parseInt(q.d
 
 /* ---------- render ---------- */
 function renderSeg(el,cur,cb){el.innerHTML=['zy','xf'].map(k=>`<button data-k="${k}" aria-pressed="${k===cur}">${esc(S.firms[k].name||k)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b)cb(b.dataset.k)}}
-function renderHead(){renderSeg($('firmSeg'),Q.firm,k=>{if(k===Q.firm)return;const of=firm(),nf=S.firms[k];if(Q.shared){if(Q.no)toast('換公司了，單號 '+Q.no+' 不用，出單時會重新取號');Q.no='';Q.shared=false}else if(Q.no.startsWith(of.prefix||'\u0000'))Q.no=(nf.prefix||'')+Q.no.slice((of.prefix||'').length);if(!Q.notes||Q.notes===of.notes)Q.notes=nf.notes;Q.firm=k;S.active=k;saveSettings(false);fill();touch()})}
-function fill(){renderHead();$('fProject').value=Q.project;$('fClient').value=Q.client;$('fSite').value=Q.site;$('fNo').value=Q.no;$('fDate').value=Q.date;$('fDays').value=Q.days;$('fNotes').value=Q.notes;$('fTax').checked=!!Q.tax;renderItems();renderPhotos();totals()}
-function chipsR(){$('chips').innerHTML=PICKS.map((p,i)=>`<button data-i="${i}">${esc(p[0])}</button>`).join('')}
+function renderHead(){if(LOCK){$('firmSeg').hidden=true;return}renderSeg($('firmSeg'),Q.firm,k=>{if(k===Q.firm)return;const of=firm(),nf=S.firms[k];if(Q.shared){if(Q.no)toast('換公司了，單號 '+Q.no+' 不用，出單時會重新取號');Q.no='';Q.shared=false}else if(Q.no.startsWith(of.prefix||'\u0000'))Q.no=(nf.prefix||'')+Q.no.slice((of.prefix||'').length);if(!Q.notes||Q.notes===of.notes)Q.notes=nf.notes;Q.firm=k;S.active=k;saveSettings(false);fill();touch()})}
+function fill(){renderHead();chipsR();$('fProject').value=Q.project;$('fClient').value=Q.client;$('fSite').value=Q.site;$('fNo').value=Q.no;$('fDate').value=Q.date;$('fDays').value=Q.days;$('fNotes').value=Q.notes;$('fTax').checked=!!Q.tax;renderItems();renderPhotos();totals()}
+function chipsR(){$('chips').innerHTML=picks().map((p,i)=>`<button data-i="${i}">${esc(p[0])}</button>`).join('')}
 function unitOpts(u){const list=UNITS.includes(u)||!u?UNITS:[u,...UNITS];return list.map(x=>`<option${x===u?' selected':''}>${esc(x)}</option>`).join('')}
 function renderItems(){$('items').innerHTML=Q.items.map((it,i)=>`<div class="item" data-i="${i}">
  <div class="irow"><span class="idx">${i+1}</span><input data-f="name" value="${esc(it.name)}" placeholder="項目名稱" list="dl" aria-label="第${i+1}項 項目">
@@ -376,7 +386,7 @@ function renderItems(){$('items').innerHTML=Q.items.map((it,i)=>`<div class="ite
 function totals(){const t=calc(Q);$('sSub').textContent=fmt(t.sub);$('sTax').textContent=fmt(t.tax);$('sTot').textContent=fmt(t.tot);$('taxRow').hidden=!Q.tax;const L=Q.tax?'總計（含稅）':'總計（未稅）';$('sTotL').textContent=L;$('barL').textContent=L;$('barT').textContent=fmt(t.tot);$('sCn').textContent='新臺幣 '+cn(t.tot);$('validTxt').textContent='有效期限至 民國 '+roc(validDate(Q))}
 function renderPhotos(){$('photos').innerHTML=photos.map((p,i)=>`<div class="ph" data-i="${i}"><img src="${p.src}" alt="照片${i+1}"><button data-a="rm" aria-label="移除照片">✕</button><input data-f="cap" value="${esc(p.cap)}" placeholder="照片說明"></div>`).join('')}
 
-let dt;function touch(){dirty=true;Q.updatedAt=Date.now();clearTimeout(dt);dt=setTimeout(()=>store.set('qk.draft',Q),400);totals()}
+let dt;function touch(){dirty=true;Q.updatedAt=Date.now();clearTimeout(dt);dt=setTimeout(()=>store.set(DKEY,Q),400);totals()}
 
 /* ---------- events ---------- */
 const bind=(id,k,fn)=>$(id).addEventListener('input',e=>{Q[k]=fn?fn(e.target):e.target.value;touch()});
@@ -385,7 +395,7 @@ bind('fDate','date');bind('fDays','days',t=>t.value.replace(/\D/g,''));
 $('fTax').addEventListener('change',e=>{Q.tax=e.target.checked;touch()});
 $('bRegen').onclick=()=>{if(ctOn()){Q.no='';Q.shared=false;$('fNo').value='';ensureNo();return}Q.no=newNo(firm());$('fNo').value=Q.no;touch()};
 $('items').addEventListener('input',e=>{const box=e.target.closest('.item'),f=e.target.dataset.f;if(!box||!f)return;const it=Q.items[+box.dataset.i];it[f]=e.target.value;
-  if(f==='name'){const m=S.memo.find(x=>x.n===it.name.trim());const p=PICKS.find(x=>x[0]===it.name.trim());if(m&&!it.price){it.price=String(m.p);box.querySelector('[data-f=price]').value=it.price}if(m&&m.u&&!box.dataset.u){it.unit=m.u}else if(p&&it.unit==='式'){it.unit=p[1]}box.querySelector('[data-f=unit]').innerHTML=unitOpts(it.unit)}
+  if(f==='name'){const m=S.memo.find(x=>x.n===it.name.trim());const p=picks().find(x=>x[0]===it.name.trim());if(m&&!it.price){it.price=String(m.p);box.querySelector('[data-f=price]').value=it.price}if(m&&m.u&&!box.dataset.u){it.unit=m.u}else if(p&&it.unit==='式'){it.unit=p[1]}box.querySelector('[data-f=unit]').innerHTML=unitOpts(it.unit)}
   box.querySelector('[data-amt]').textContent=fmt(num(it.qty)*num(it.price));touch()});
 $('items').addEventListener('change',e=>{if(e.target.dataset.f==='unit'){const box=e.target.closest('.item');box.dataset.u='1'}});
 $('items').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const i=+b.closest('.item').dataset.i;
@@ -395,7 +405,7 @@ function addItem(name,unit){const last=Q.items[Q.items.length-1];let it;if(last&
   if(name){it.name=name;const m=S.memo.find(x=>x.n===name);it.unit=(m&&m.u)||unit||'式';if(m)it.price=String(m.p)}
   renderItems();touch();const box=$('items').lastElementChild;box.querySelector(name?'[data-f=qty]':'[data-f=name]').focus();box.scrollIntoView({block:'center',behavior:'smooth'})}
 $('bAdd').onclick=()=>addItem();
-$('chips').onclick=e=>{const b=e.target.closest('button');if(b){const p=PICKS[+b.dataset.i];addItem(p[0],p[1])}};
+$('chips').onclick=e=>{const b=e.target.closest('button');if(b){const p=picks()[+b.dataset.i];addItem(p[0],p[1])}};
 
 $('fPh').addEventListener('change',async e=>{for(const f of e.target.files){try{photos.push({src:await shrink(f),cap:''})}catch(err){toast('有一張照片讀不進來')}}e.target.value='';renderPhotos()});
 $('photos').addEventListener('click',e=>{const b=e.target.closest('button[data-a=rm]');if(b){photos.splice(+b.closest('.ph').dataset.i,1);renderPhotos()}});
@@ -413,7 +423,7 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>close(b.close
 /* ---------- paper ---------- */
 function paperMain(q){const f=S.firms[q.firm]||S.firms.zy,t=calc(q);const its=q.items.filter(i=>i.name||num(i.qty)||num(i.price));
  const notes=String(q.notes||'').split('\n').map(s=>s.trim()).filter(Boolean);
- return `<div class="paper"><div class="pf">${esc(f.name)}</div><div class="pt">報價單</div>
+ return `<div class="paper${q.firm==='xf'?' xf':''}"><div class="pf">${esc(f.name)}</div><div class="pt">報價單</div>
  <table><tr><td class="lb">報價廠商</td><td>${esc(f.name)}</td><td class="lb">統一編號</td><td>${esc(f.tax)}</td></tr>
  <tr><td class="lb">負責人</td><td>${esc(f.boss)}</td><td class="lb">聯絡電話</td><td>${esc(f.tel)}</td></tr>
  <tr><td class="lb">廠商地址</td><td colspan="3">${esc(f.addr)}</td></tr>
@@ -430,7 +440,7 @@ function paperMain(q){const f=S.firms[q.firm]||S.firms.zy,t=calc(q);const its=q.
  ${notes.length?`<div class="sh">附註說明</div><ol>${notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ol>`:''}
  <div class="sign"><div>報價廠商（簽章）</div><div>業主（核章）</div></div>
  <div class="foot">${esc(q.no)}</div></div>`}
-function paperPhotos(q){const out=[];for(let i=0;i<photos.length;i+=6){const grp=photos.slice(i,i+6);out.push(`<div class="paper"><div class="sh">附錄：現場照片${photos.length>6?'（'+(i/6+1)+'）':''}</div><div class="pg">${grp.map((p,k)=>`<figure><img src="${p.src}" alt=""><figcaption>${esc(p.cap||'照片 '+(i+k+1))}</figcaption></figure>`).join('')}</div><div class="foot">${esc(q.no)}</div></div>`)}return out}
+function paperPhotos(q){const out=[];for(let i=0;i<photos.length;i+=6){const grp=photos.slice(i,i+6);out.push(`<div class="paper${q.firm==='xf'?' xf':''}"><div class="sh">附錄：現場照片${photos.length>6?'（'+(i/6+1)+'）':''}</div><div class="pg">${grp.map((p,k)=>`<figure><img src="${p.src}" alt=""><figcaption>${esc(p.cap||'照片 '+(i+k+1))}</figcaption></figure>`).join('')}</div><div class="foot">${esc(q.no)}</div></div>`)}return out}
 const papers=q=>[paperMain(q),...paperPhotos(q)];
 
 function fitPv(){const box=$('pvBox');const w=box.clientWidth;box.querySelectorAll('.pv').forEach(pv=>{const p=pv.firstElementChild;const k=w/794;p.style.transform=`scale(${k})`;pv.style.width=w+'px';pv.style.height=Math.ceil(p.offsetHeight*k)+'px'})}
@@ -471,27 +481,27 @@ $('bCopy').onclick=()=>copy();$('bCopy2').onclick=()=>copy();
 
 /* ---------- save / list ---------- */
 function remember(){for(const i of Q.items){const n=(i.name||'').trim();if(!n||!num(i.price))continue;S.memo=S.memo.filter(x=>x.n!==n);S.memo.unshift({n,p:num(i.price),u:i.unit})}S.memo=S.memo.slice(0,200);saveSettings(true)}
-$('bSave').onclick=async()=>{if(!await ensureNo())return;Q.updatedAt=Date.now();const copyQ=JSON.parse(JSON.stringify(Q));const k=saved.findIndex(s=>s.id===Q.id);if(k>=0)saved[k]=copyQ;else saved.unshift(copyQ);saved.sort((a,b)=>b.updatedAt-a.updatedAt);store.set('qk.saved',saved);store.set('qk.draft',Q);remember();dirty=false;dbPut(copyQ);ctLog(copyQ);toast('已儲存');$('saveNote').textContent='上次儲存：'+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})};
-function renderSaved(){const f=$('fFind').value.trim();const list=saved.filter(q=>!f||[q.project,q.no,q.site,q.client].join(' ').includes(f));
+$('bSave').onclick=async()=>{if(!await ensureNo())return;Q.updatedAt=Date.now();const copyQ=JSON.parse(JSON.stringify(Q));const k=saved.findIndex(s=>s.id===Q.id);if(k>=0)saved[k]=copyQ;else saved.unshift(copyQ);saved.sort((a,b)=>b.updatedAt-a.updatedAt);store.set('qk.saved',saved);store.set(DKEY,Q);remember();dirty=false;dbPut(copyQ);ctLog(copyQ);toast('已儲存');$('saveNote').textContent='上次儲存：'+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})};
+function renderSaved(){const f=$('fFind').value.trim();const list=saved.filter(q=>(!LOCK||q.firm===LOCK)).filter(q=>!f||[q.project,q.no,q.site,q.client].join(' ').includes(f));
  $('savedList').innerHTML=list.length?list.map(q=>`<div class="qrow" data-id="${esc(q.id)}"><b>${esc(q.project||'（未填工程名稱）')}</b><div class="m">${esc(q.no)}　${esc((S.firms[q.firm]||{}).name||'')}</div><div class="m">${roc(parseD(q.date))}　總計 ${fmt(calc(q).tot)} 元</div>
- <div class="r"><button data-a="open">打開</button><button data-a="dup">複製一份</button><button class="dz" data-a="del">刪除</button></div></div>`).join(''):`<p class="empty">${saved.length?'找不到符合的估價單':'還沒有存過估價單。填好後按「儲存這張」就會出現在這裡。'}</p>`}
+ <div class="r"><button data-a="open">打開</button><button data-a="dup">複製一份</button><button class="dz" data-a="del">刪除</button></div></div>`).join(''):`<p class="empty">${saved.some(q=>!LOCK||q.firm===LOCK)?'找不到符合的估價單':'還沒有存過估價單。填好後按「儲存這張」就會出現在這裡。'}</p>`}
 $('fFind').addEventListener('input',renderSaved);
 $('bSaved').onclick=()=>{renderSaved();open('shSaved')};
 $('savedList').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('.qrow').dataset.id;const q=saved.find(s=>s.id===id);if(!q)return;
  if(b.dataset.a==='del'){if(b.dataset.ok){saved=saved.filter(s=>s.id!==id);store.set('qk.saved',saved);dbDel(id);renderSaved();toast('已刪除')}else{b.dataset.ok='1';b.textContent='確定刪除？'}return}
  if(dirty&&Q.items.some(i=>i.name||i.price)&&!saved.some(s=>s.id===Q.id&&s.updatedAt>=Q.updatedAt)){if(!b.dataset.ok){b.dataset.ok='1';b.textContent='目前這張沒存，仍要'+(b.dataset.a==='open'?'打開':'複製')+'？';return}}
- Q=JSON.parse(JSON.stringify(q));if(b.dataset.a==='dup'){Q.id=uid();Q.date=today();Q.shared=false;Q.no=ctOn()?'':newNo(firm());Q.updatedAt=Date.now()}photos=[];dirty=b.dataset.a==='dup';store.set('qk.draft',Q);fill();close($('shSaved'));window.scrollTo(0,0);toast(b.dataset.a==='dup'?'已複製成新的一張，單號已換':'已打開')});
-let newArm=0;$('bNew').onclick=()=>{if(dirty&&Q.items.some(i=>i.name||i.price)&&Date.now()-newArm>4000){newArm=Date.now();toast('這張還沒存，再按一次「開新的」就清空');return}blank();photos=[];dirty=false;store.set('qk.draft',Q);fill();window.scrollTo(0,0)};
+ Q=JSON.parse(JSON.stringify(q));if(b.dataset.a==='dup'){Q.id=uid();Q.date=today();Q.shared=false;Q.no=ctOn()?'':newNo(firm());Q.updatedAt=Date.now()}photos=[];dirty=b.dataset.a==='dup';store.set(DKEY,Q);fill();close($('shSaved'));window.scrollTo(0,0);toast(b.dataset.a==='dup'?'已複製成新的一張，單號已換':'已打開')});
+let newArm=0;$('bNew').onclick=()=>{if(dirty&&Q.items.some(i=>i.name||i.price)&&Date.now()-newArm>4000){newArm=Date.now();toast('這張還沒存，再按一次「開新的」就清空');return}blank();photos=[];dirty=false;store.set(DKEY,Q);fill();window.scrollTo(0,0)};
 
 /* ---------- settings ---------- */
-let setKey=S.active;
+let setKey=LOCK||S.active;
 const FF=[['name','公司名稱'],['tax','統一編號'],['boss','負責人'],['tel','聯絡電話'],['addr','公司地址'],['prefix','單號開頭字母'],['days','預設有效天數']];
-function renderSet(){renderSeg($('setSeg'),setKey,k=>{setKey=k;renderSet()});const f=S.firms[setKey];
+function renderSet(){if(LOCK)setKey=LOCK;$('setSeg').hidden=!!LOCK;renderSeg($('setSeg'),setKey,k=>{setKey=k;renderSet()});const f=S.firms[setKey];
  $('firmForm').innerHTML=FF.map(([k,l])=>`<label>${l}<input data-k="${k}" value="${esc(f[k])}"${k==='days'?' inputmode="numeric"':''}></label>`).join('')+`<label>預設附註（一行一條）<textarea data-k="notes">${esc(f.notes)}</textarea></label>`;
  $('setSeg').querySelectorAll('button[aria-pressed=false]').forEach(b=>b.style.color='var(--mut)');$('setSeg').querySelectorAll('button[aria-pressed=true]').forEach(b=>{b.style.background='var(--teal)';b.style.color='#fff'});$('fRound').value=S.round}
 $('firmForm').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;S.firms[setKey][k]=k==='days'?(parseInt(e.target.value)||30):e.target.value;saveSettings(true);renderHead();totals()});
 $('fRound').addEventListener('change',e=>{S.round=e.target.value;saveSettings(true);totals()});
-$('bSet').onclick=()=>{setKey=Q.firm;renderSet();open('shSet')};
+$('bSet').onclick=()=>{setKey=LOCK||Q.firm;renderSet();open('shSet')};
 let st2;function saveSettings(sync){S.updatedAt=Date.now();store.set('qk.settings',S);if(sync){clearTimeout(st2);st2=setTimeout(()=>dbSet(),1500)}}
 
 /* ---------- cloud (db) ---------- */
@@ -524,7 +534,7 @@ const _bSet=$('bSet').onclick;$('bSet').onclick=()=>{_bSet();ctFill()};
 ctUi();
 chipsR();
 const dlist=document.createElement('datalist');dlist.id='dl';document.body.appendChild(dlist);
-function memoList(){dlist.innerHTML=[...new Set([...S.memo.map(m=>m.n),...PICKS.map(p=>p[0])])].map(n=>`<option value="${esc(n)}">`).join('')}
+function memoList(){dlist.innerHTML=[...new Set([...S.memo.map(m=>m.n),...PICKS.map(p=>p[0]),...PICKS_XF.map(p=>p[0])])].map(n=>`<option value="${esc(n)}">`).join('')}
 memoList();$('bSave').addEventListener('click',memoList);
 fill();cloud();dlInit();
 }
