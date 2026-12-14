@@ -440,7 +440,7 @@ def notify(state, data, test=False):
     seen = set(seen)
     sent = False
     for k, f in CFG["firms"].items():
-        topic = f.get("ntfy")
+        topic = (os.environ.get(f.get("ntfy_env") or "") or "").strip()  # 主題名稱放在 GitHub Secrets，不寫在程式庫
         app = CFG.get("apps", {}).get(k)
         if not topic or not app:
             continue

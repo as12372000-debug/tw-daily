@@ -31,6 +31,9 @@ jobs:
           python-version: "3.12"
       - run: pip install requests
       - run: python tenders.py ${{ inputs.mode == 'notify-test' && 'build-only notify-test' || '' }}
+        env:
+          NTFY_TOPIC_ZHANYAO: ${{ secrets.NTFY_TOPIC_ZHANYAO }}
+          NTFY_TOPIC_XINFU: ${{ secrets.NTFY_TOPIC_XINFU }}
       - name: save
         run: |
           git config user.name "github-actions"
