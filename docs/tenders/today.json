@@ -1,74 +1,9 @@
 {
- "updated": "2026-12-16 09:24",
- "count": 71,
+ "updated": "2026-12-16 17:51",
+ "count": 67,
  "new_today": 8,
- "closing_3days": 13,
+ "closing_3days": 9,
  "items": [
-  {
-   "title": "116年左鎮區公園(左鎮休閒公園及蔗埕公園)(含公廁) 環境清潔整理(開口契約)",
-   "unit": "臺南市左鎮區公所",
-   "job": "H116001",
-   "budget": 500000,
-   "budget_text": "50.0萬",
-   "deadline": "115/12/16 09:30",
-   "deadline_iso": "2026-12-16T09:30:00+08:00",
-   "firms": [
-    "展耀",
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": false,
-   "closing_3days": true,
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTk3ODg"
-  },
-  {
-   "title": "仁德區文宏路195巷路面暨排水改善工程",
-   "unit": "臺南市仁德區公所",
-   "job": "115-064-A",
-   "budget": 834000,
-   "budget_text": "83.4萬",
-   "deadline": "115/12/16 17:00",
-   "deadline_iso": "2026-12-16T17:00:00+08:00",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": false,
-   "closing_3days": true,
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTM2ODQ"
-  },
-  {
-   "title": "116年度全區零星排水設施修繕及中小排清疏開口合約工程",
-   "unit": "高雄市大社區公所",
-   "job": "116003",
-   "budget": 1119273,
-   "budget_text": "111.9萬",
-   "deadline": "115/12/16 17:00",
-   "deadline_iso": "2026-12-16T17:00:00+08:00",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": false,
-   "closing_3days": true,
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTc4MzM"
-  },
-  {
-   "title": "116年度高雄市苓雅區行政中心辦公大樓公共區域清潔維護外包工作",
-   "unit": "高雄市苓雅區公所",
-   "job": "C1151201",
-   "budget": 1266591,
-   "budget_text": "126.7萬",
-   "deadline": "115/12/16 17:30",
-   "deadline_iso": "2026-12-16T17:30:00+08:00",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": false,
-   "closing_3days": true,
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTc0NDI"
-  },
   {
    "title": "116年新營美術園區暨周邊環境清潔維護及植栽養護開口契約",
    "unit": "臺南市新營區公所",
