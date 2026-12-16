@@ -30,6 +30,7 @@ for g, url in PAGES.items():
     except Exception as e:
         print(g, 'fetch failed:', e); continue
     rows = parse(text)[:15]
+    if rows: ok += 1  # 抓到也解析得出來就算成功，沒有新期數不算失敗
     # 已存的期數若號碼相同（只是順序不同，舊資料存落球順序）就略過，只送新的或真的不一樣的
     try:
         have = {r[0]: sorted(r[2]) for r in json.load(open(os.path.join(D, 'data.json'), encoding='utf8')).get(g, [])}
@@ -44,7 +45,6 @@ for g, url in PAGES.items():
         f.write('\n'.join(rows) + '\n')
     r = subprocess.run([sys.executable, '-I', os.path.join(D, 'update.py'), g, f.name], capture_output=True, text=True)
     print(r.stdout.strip(), r.stderr.strip())
-    if r.returncode == 0: ok += 1
 built = os.path.join(D, 'index.html')
 if os.path.exists(built):
     os.makedirs(os.path.join(D, '..', 'docs', 'lotto'), exist_ok=True)
