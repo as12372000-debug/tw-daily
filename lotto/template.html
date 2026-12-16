@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="開獎分析">
+<title>天天樂・539 開獎分析</title>
+<meta name="claude:search" content="加州天天樂與今彩539 的歷史開獎統計工具，像彩券號碼統計表或冷熱號分析。可切換兩種彩券，看綜合對照（近 10 期、牽引、星期幾三種排行並排）、遺漏號碼、週幾統計、週幾對照表、隔期跟隨、牽引對照（開完某號下一期常跟出什麼）、尾數、單雙區間、頻率、牌路表與歷史紀錄。可以手動貼上當期開獎號碼，存在自己的瀏覽器裡。放在 GitHub 網站的那份，標題下會顯示今天、累計的到訪次數和到訪人數。手機直式版面，淺藍底深色字與粉紅強調色。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e6f4f9);--mut:light-dark(#3d6372,#8fb3c2);--card:light-dark(#ffffff,#0c3242);--line:light-dark(#b9dbe7,#1d4a5c);--hot:#ff2e7e;--hotbg:light-dark(#ffe0ec,#4a1430);--ball:light-dark(#06222e,#e6f4f9);--balltx:light-dark(#ffffff,#06222e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Heiti TC",system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+.num,.big{font-family:"Space Grotesk","Noto Sans TC",system-ui,sans-serif}
+header{background:var(--ink);color:var(--bg);padding:16px 16px 20px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+h1{font:700 30px/1.1 "Space Grotesk","Noto Sans TC",sans-serif;margin:4px 0 12px}
+.seg{display:flex;gap:6px;background:color-mix(in srgb,var(--bg) 14%,transparent);border-radius:14px;padding:4px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:10px;font:700 16px "Noto Sans TC",sans-serif;background:transparent;color:inherit;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--hot);color:#fff}
+.latest{margin-top:16px}
+.latest small{display:block;opacity:.8;font-size:14px}
+.balls{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.b{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:700 22px "Space Grotesk",sans-serif;background:var(--bg);color:var(--ink)}
+header .b{background:#dff1f7;color:#06222e}
+header .b.h{background:var(--hot);color:#fff}
+.s{width:34px;height:34px;font-size:15px;background:var(--ball);color:var(--balltx)}
+.s.h{background:var(--hot);color:#fff}
+.s.m{background:transparent;color:var(--ink);border:2px dashed var(--mut)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:6px;padding:10px 16px;max-width:760px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px "Noto Sans TC",sans-serif;cursor:pointer}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{padding-top:14px}
+h2{font:700 22px/1.25 "Noto Sans TC",sans-serif;margin:8px 0 4px}
+p.lead{margin:0 0 12px;color:var(--mut);font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
+.card h3{margin:0 0 8px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chips button{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 14px "Noto Sans TC",sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#fff}
+.row{display:grid;grid-template-columns:42px minmax(0,1fr) 56px;gap:8px;align-items:center;padding:4px 0}
+.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ink)}
+.bar i.h{background:var(--hot)}
+.r{text-align:right;font-size:14px;color:var(--mut)}
+.grid{display:flex;flex-wrap:wrap;gap:8px}
+.cell{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut);width:44px}
+.draw{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.draw:first-child{border-top:0}
+.draw .d{width:92px;flex:none;font-size:13px;color:var(--mut);line-height:1.3}
+.draw .balls{margin:0;gap:5px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--hotbg);color:var(--hot);margin-left:4px}
+.note{font-size:13px;color:var(--mut);margin:6px 0 0}
+.fig{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+.fig div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.fig b{display:block;font:700 28px/1.1 "Space Grotesk",sans-serif}
+.fig span{font-size:13px;color:var(--mut)}
+.road{overflow-x:auto}
+.road table{border-collapse:collapse;font:500 11px "Space Grotesk",sans-serif}
+.road td,.road th{width:20px;min-width:20px;height:20px;text-align:center;border:1px solid var(--line);padding:0}
+.road th{color:var(--mut);font-weight:500;background:var(--card)}
+.road td.x{background:var(--ink);color:var(--bg)}
+.road td.x.h{background:var(--hot);color:#fff}
+.road td.dl{min-width:50px;color:var(--mut);position:sticky;left:0;background:var(--bg)}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+input,textarea,select{width:100%;font:16px "Space Grotesk","Noto Sans TC",sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+textarea{min-height:110px}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--hot);color:#fff;font:700 16px "Noto Sans TC",sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.msg{margin-top:10px;font-size:15px;min-height:1.5em}
+.msg.err{color:var(--hot)}
+.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.five input{text-align:center;font-size:20px;padding:10px 4px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+footer{color:var(--mut);font-size:13px;padding:20px 16px 40px;max-width:760px;margin:0 auto}
+.wt td,.wt th{width:34px;min-width:34px;height:26px;font-size:12px}
+.wt td.y{font-weight:700;text-decoration:underline}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
+.pick button{min-height:40px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 15px "Space Grotesk",sans-serif;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#fff}
+.pick button.lt{border:2px solid var(--ink)}
+.arrow{color:var(--mut);font-size:13px;padding:0 2px}
+details summary{cursor:pointer;font-weight:700;min-height:36px}
+.s.two{background:var(--hotbg);color:var(--hot)}
+.cmp{width:100%;border-collapse:collapse}
+.cmp th{font-size:13px;color:var(--mut);font-weight:500;text-align:left;padding:4px 2px}
+.cmp td{padding:4px 2px;border-top:1px solid var(--line);font-size:13px;color:var(--mut);white-space:nowrap}
+.cmp td .b{display:inline-grid;vertical-align:middle;margin-right:4px}
+.cmp td.k{width:28px;text-align:center}
+.del{border:0;background:transparent;color:var(--hot);font-size:14px;min-height:36px;cursor:pointer;margin-left:auto}
+.visits{font-size:14px;opacity:.85;margin:-6px 0 12px}
+.visits b{font-family:"Space Grotesk","Noto Sans TC",sans-serif;font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>開獎分析</h1>
+  <div class="visits" id="visits" hidden></div>
+  <div class="seg" id="game">
+    <button data-g="ttl">加州天天樂</button>
+    <button data-g="f539">今彩539</button>
+  </div>
+  <div class="latest" id="latest"></div>
+</div></header>
+<nav><div class="scroll" id="tabs"></div></nav>
+<main class="wrap" id="main"></main>
+<footer>這裡統計的是過去的開獎號碼。每一期開獎都是獨立抽出的，過去出現多或少，不會改變下一期每個號碼的機率。內建資料：天天樂與 539 的近期號碼抄自網路開獎結果網站，若和台灣彩券官方公告不同，以官方為準。你自己輸入的號碼只存在這支手機的瀏覽器裡。</footer>
+<script>
+{
+const BUILT=/*DATA*/null;
+const GAMES={ttl:{name:'加州天天樂',daily:true},f539:{name:'今彩539',daily:false}};
+const WD='日一二三四五六';
+const KEY='lotto.user.v1',KS='lotto.ui.v1';
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+let user=load(KEY,{ttl:[],f539:[]});
+let ui=Object.assign({cw:10,g:'ttl',t:'missing',win:10,fw:50,wd:null,tw:20,rr:30,q:'',wr:'all',fr:'all',fm:'num',fs:[],ft:7,fk:3,fd:'all'},load(KS,{}));ui.wd=null;
+const p2=n=>String(n).padStart(2,'0');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wdOf=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).getDay()};
+const today=()=>{const t=new Date();return t.getFullYear()+'-'+p2(t.getMonth()+1)+'-'+p2(t.getDate())};
+function rows(g){
+  const m=new Map();
+  for(const [p,d,n] of BUILT[g]) m.set(p,{period:p,date:d,nums:[...n].sort((a,b)=>a-b),wd:wdOf(d)});
+  for(const r of user[g]||[]) m.set(r.period,{period:r.period,date:r.date,nums:r.nums,wd:wdOf(r.date),mine:true});
+  return [...m.values()].sort((a,b)=>b.period-a.period);
+}
+const ballS=(n,cls='')=>`<span class="b s ${cls}">${p2(n)}</span>`;
+const days=(a,b)=>{const f=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};return Math.round((f(a)-f(b))/864e5)};
+function lastSeen(R){const ls={};R.forEach((d,i)=>d.nums.forEach(n=>{if(!(n in ls))ls[n]=i}));return ls}
+function freq(R){const f=Array(40).fill(0);R.forEach(d=>d.nums.forEach(n=>f[n]++));return f}
+function nextOf(R,i){const n=R[i-1];return n&&days(n.date,R[i].date)<=3?n:null}
+function twToday(){const t=new Date(Date.now()+8*36e5);return t.getUTCFullYear()+'-'+p2(t.getUTCMonth()+1)+'-'+p2(t.getUTCDate())}
+function nextWd(R,g){const t=new Date(Date.now()+8*36e5),mins=t.getUTCHours()*60+t.getUTCMinutes();const cut=GAMES[g].daily?10*60+30:20*60+30;const last=R&&R[0]?R[0].date:'';let d=twToday(),done=mins>=cut;for(let i=0;i<8;i++){const w=wdOf(d);if((GAMES[g].daily||w!==0)&&!done&&!(last&&last>=d))return w;const [y,m,dd]=d.split('-').map(Number);const x=new Date(Date.UTC(y,m-1,dd+1));d=x.getUTCFullYear()+'-'+p2(x.getUTCMonth()+1)+'-'+p2(x.getUTCDate());done=false}return GAMES[g].daily?(wdOf(twToday())+1)%7:1}
+function bars(list,max,hot){return list.map(([n,c,extra])=>`<div class="row"><span class="b s ${hot&&hot.has(n)?'h':''}">${p2(n)}</span><div class="bar"><i class="${hot&&hot.has(n)?'h':''}" style="width:${max?Math.round(c/max*100):0}%"></i></div><span class="r">${extra??c+' 次'}</span></div>`).join('')}
+function chips(name,vals,cur,fmt){return `<div class="chips" data-k="${name}">${vals.map(v=>`<button data-v="${v}" aria-pressed="${v==cur}">${fmt?fmt(v):v}</button>`).join('')}</div>`}
+
+const TABS=[
+ ['combo','綜合對照'],['missing','遺漏號碼'],['weekday','週幾統計'],['wdtable','週幾對照表'],['traction','隔期跟隨'],['follow','牽引對照'],['tail','尾數'],['aura','單雙區間369'],['freq','頻率'],['road','牌路表'],['history','歷史'],['input','輸入號碼']
+];
+const V={};
+V.combo=(R,g)=>{
+  const w=+ui.cw||10,l=R[0],nw=nextWd(R,g),K=10;
+  const fA=freq(R.slice(0,w));
+  const fB=Array(40).fill(0);let nB=0;
+  for(const x of l.nums)R.forEach((d,i)=>{if(i>0&&d.nums.includes(x)){const nx=nextOf(R,i);if(nx){nB++;nx.nums.forEach(n=>fB[n]++)}}});
+  const DC=R.filter(d=>d.wd===nw),fC=freq(DC);
+  const rank=f=>{const a=[];for(let n=1;n<=39;n++)a.push([n,f[n]]);return a.sort((x,y)=>y[1]-x[1]||x[0]-y[0])};
+  const A=rank(fA),B=rank(fB),C=rank(fC);
+  const pos=L=>{const m={};L.forEach(([n],i)=>m[n]=i+1);return m};
+  const pA=pos(A),pB=pos(B),pC=pos(C);
+  const sc=n=>(pA[n]<=K)+(pB[n]<=K)+(pC[n]<=K);
+  const nums=[...Array(39).keys()].map(i=>i+1);
+  const all3=nums.filter(n=>sc(n)===3).sort((a,b)=>pA[a]+pB[a]+pC[a]-pA[b]-pB[b]-pC[b]);
+  const two=nums.filter(n=>sc(n)===2).sort((a,b)=>pA[a]+pB[a]+pC[a]-pA[b]-pB[b]-pC[b]);
+  const cls=n=>sc(n)===3?'h':sc(n)===2?'two':'';
+  const where=n=>[pA[n]<=K?'近'+w+'期':'',pB[n]<=K?'牽引':'',pC[n]<=K?'星期'+WD[nw]:''].filter(Boolean).join('＋');
+  const cell=(L,i)=>{const [n,c]=L[i];return `<td>${ballS(n,cls(n))}${c}</td>`};
+  const full=[...nums].sort((a,b)=>sc(b)-sc(a)||(pA[a]+pB[a]+pC[a])-(pA[b]+pB[b]+pC[b]));
+  return `<h2>${all3.length?`三邊都在前 10 名：${all3.map(p2).join('、')}`:`沒有號碼三邊都在前 10 名${two.length?'，兩邊有的是 '+two.slice(0,5).map(p2).join('、'):''}`}</h2>
+  <p class="lead">三種排行並排：近 ${w} 期開最多、最新一期（${esc(l.date.slice(5))}：${l.nums.map(p2).join(' ')}）開完後下一期常跟出、下一期星期${WD[nw]}過去開最多。</p>
+  ${chips('cw',[5,10,20,30],w,v=>'近 '+v+' 期')}
+  <div class="card"><h3>前 10 名對照</h3><table class="cmp"><tr><th class="k">名次</th><th>近 ${w} 期</th><th>牽引</th><th>星期${WD[nw]}</th></tr>${[...Array(K).keys()].map(i=>`<tr><td class="k">${i+1}</td>${cell(A,i)}${cell(B,i)}${cell(C,i)}</tr>`).join('')}</table>
+  <p class="note">號碼旁邊是次數。粉紅實心是三邊都在前 10 名，淡粉紅是兩邊有。次數一樣時號碼小的排前面。</p></div>
+  <div class="card"><h3>重疊的號碼</h3>
+  <p class="note" style="margin:0 0 4px">三邊都有（${all3.length} 個）</p><div class="balls">${all3.map(n=>ballS(n,'h')).join('')||'<span class="note">沒有</span>'}</div>
+  <p class="note" style="margin:8px 0 4px">兩邊有（${two.length} 個）</p>${two.map(n=>`<div class="draw"><div class="d">${ballS(n,'two')}</div><div class="note" style="margin:0">${where(n)}</div></div>`).join('')||'<span class="note">沒有</span>'}</div>
+  <details class="card"><summary>01–39 全部號碼的三種名次</summary><table class="cmp"><tr><th>號碼</th><th>近 ${w} 期</th><th>牽引</th><th>星期${WD[nw]}</th></tr>${full.map(n=>`<tr><td>${ballS(n,cls(n))}</td><td>${fA[n]} 次・第 ${pA[n]}</td><td>${fB[n]} 次・第 ${pB[n]}</td><td>${fC[n]} 次・第 ${pC[n]}</td></tr>`).join('')}</table></details>
+  <p class="note">怎麼算：牽引是找出過去開過最新一期那 5 個號碼的每一期（不分星期，共 ${nB} 次），數它們下一期開了什麼；星期${WD[nw]}用全部 ${DC.length} 個星期${WD[nw]}的紀錄。<br>每一期都是獨立抽出的，這三種排行重疊也不會讓號碼比較容易開，這裡只是過去的次數。</p>`;
+};
+V.missing=(R)=>{
+  const w=ui.win,ls=lastSeen(R),seen=new Set(R.slice(0,w).flatMap(d=>d.nums));
+  const miss=[];for(let n=1;n<=39;n++)if(!seen.has(n))miss.push([n,ls[n]??R.length]);
+  miss.sort((a,b)=>b[1]-a[1]);
+  const all=[];for(let n=1;n<=39;n++)all.push([n,ls[n]??R.length]);all.sort((a,b)=>b[1]-a[1]);
+  return `<h2>近 ${w} 期沒開出的號碼有 ${miss.length} 個</h2><p class="lead">數字是「已經幾期沒開」，越長排越前面。</p>
+  ${chips('win',[5,10,15,20,30],w,v=>'近 '+v+' 期')}
+  <div class="card">${miss.length?bars(miss.map(([n,g])=>[n,g,g+' 期']),miss[0][1]):'這段期間 39 個號碼都開過了。'}</div>
+  <div class="card"><h3>全部號碼的未開期數</h3><div class="grid">${all.map(([n,g])=>`<div class="cell">${ballS(n,g>=w?'m':'')}<span>${g}</span></div>`).join('')}</div><p class="note">虛線圈是近 ${w} 期沒開的號碼。</p></div>`;
+};
+V.weekday=(R,g)=>{
+  const nw=nextWd(R,g);const w=ui.wd??nw;
+  const D=R.filter(d=>d.wd===w),f=freq(D);
+  const top=[];for(let n=1;n<=39;n++)if(f[n])top.push([n,f[n]]);top.sort((a,b)=>b[1]-a[1]);
+  const vals=GAMES[g].daily?[0,1,2,3,4,5,6]:[1,2,3,4,5,6];
+  return `<h2>星期${WD[w]}最常開的號碼是 ${top.slice(0,3).map(x=>p2(x[0])).join('、')}</h2><p class="lead">共 ${D.length} 個星期${WD[w]}的開獎紀錄。下一期是星期${WD[nw]}。</p>
+  ${chips('wd',vals,w,v=>'星期'+WD[v]+(v===nw?'（下期）':''))}
+  <div class="card"><h3>前 15 名</h3>${bars(top.slice(0,15),top[0]?.[1])}</div>
+  <div class="card"><h3>最近幾個星期${WD[w]}</h3>${D.slice(0,8).map(drawRow).join('')}</div>`;
+};
+V.traction=(R,g)=>{
+  const t=R[0];const comb={},per=[];
+  for(const x of t.nums){
+    const fq={};let cnt=0;
+    R.forEach((d,i)=>{if(i>0&&d.wd===t.wd&&d.nums.includes(x)){const nx=nextOf(R,i);if(nx){cnt++;nx.nums.forEach(n=>{fq[n]=(fq[n]||0)+1;comb[n]=(comb[n]||0)+1})}}});
+    per.push([x,cnt,Object.entries(fq).sort((a,b)=>b[1]-a[1]).slice(0,6)]);
+  }
+  const list=Object.entries(comb).map(([n,c])=>[+n,c]).sort((a,b)=>b[1]-a[1]).slice(0,15);
+  return `<h2>${esc(t.date.slice(5))} 開出的號碼，過去下一期常跟著出現 ${list.slice(0,3).map(x=>p2(x[0])).join('、')}</h2>
+  <p class="lead">做法：找出過去也是星期${WD[t.wd]}、也開出同一個號碼的那幾期，數它們下一期開了什麼。這是過去的巧合次數，不會讓下一期更容易開出。</p>
+  <div class="card"><h3>合計次數前 15 名</h3>${bars(list,list[0]?.[1])}</div>
+  ${per.map(([x,c,top])=>`<div class="card"><h3>${p2(x)}：過去星期${WD[t.wd]}開過 ${c} 次（有下一期資料的）</h3><div class="balls">${top.map(([n,k])=>`<div class="cell">${ballS(+n)}<span>${k} 次</span></div>`).join('')||'<span class="note">資料不足</span>'}</div></div>`).join('')}`;
+};
+const wdsOf=g=>GAMES[g].daily?[1,2,3,4,5,6,0]:[1,2,3,4,5,6];
+V.wdtable=(R,g)=>{
+  const D=ui.wr==='all'?R:R.slice(0,+ui.wr),wds=wdsOf(g),nw=nextWd(R,g);
+  const cnt={},nd={};wds.forEach(w=>{cnt[w]=Array(40).fill(0);nd[w]=0});
+  D.forEach(d=>{if(!(d.wd in cnt))return;nd[d.wd]++;d.nums.forEach(n=>cnt[d.wd][n]++)});
+  const top=w=>{const a=[];for(let n=1;n<=39;n++)a.push([n,cnt[w][n]]);return a.sort((x,y)=>y[1]-x[1]||x[0]-y[0])};
+  const t5=new Map(wds.map(w=>[w,new Set(top(w).slice(0,5).filter(x=>x[1]>0).map(x=>x[0]))]));
+  const best=n=>{const m=Math.max(...wds.map(w=>cnt[w][n]));return m>0?wds.filter(w=>cnt[w][n]===m):[]};
+  const tn=top(nw);
+  return `<h2>下一期是星期${WD[nw]}，過去星期${WD[nw]}開最多的是 ${tn.slice(0,3).map(x=>p2(x[0])).join('、')}</h2>
+  <p class="lead">算了 ${D.length} 期，每個星期大約 ${Math.round(D.length/wds.length)} 期。同一個星期裡，每個號碼平均約開 ${(D.length/wds.length*5/39).toFixed(1)} 次。</p>
+  ${chips('wr',[100,200,'all'],ui.wr,v=>v==='all'?'全部 '+R.length+' 期':'近 '+v+' 期')}
+  <div class="card"><h3>每個星期的前 5 名</h3>${wds.map(w=>`<div class="draw"><div class="d">星期${WD[w]}${w===nw?'<span class="tag">下期</span>':''}<br>${nd[w]} 期</div><div class="balls">${top(w).slice(0,5).map(([n,c])=>`<div class="cell">${ballS(n,'h')}<span>${c} 次</span></div>`).join('')}</div></div>`).join('')}<p class="note">次數一樣時，號碼小的排前面。</p></div>
+  <div class="card"><h3>39 個號碼 × 星期幾對照表</h3><div class="road wt"><table><tr><th class="dl">號碼</th>${wds.map(w=>`<th>${WD[w]}</th>`).join('')}<th class="dl" style="position:static">最常</th></tr>
+  <tr><td class="dl">期數</td>${wds.map(w=>`<td>${nd[w]}</td>`).join('')}<td></td></tr>
+  ${[...Array(39).keys()].map(i=>{const n=i+1,b=best(n);return `<tr><td class="dl">${p2(n)}</td>${wds.map(w=>{const v=cnt[w][n];const c=t5.get(w).has(n)?'x h':(b.includes(w)?'y':'');return `<td class="${c}">${v||''}</td>`}).join('')}<td>${b.length>2?'—':b.map(w=>WD[w]).join('')}</td></tr>`}).join('')}</table></div>
+  <p class="note">每格是那個號碼在那個星期開過幾次。粉紅格是那個星期的前 5 名；底線粗體是這個號碼開最多的星期（「最常」那欄，三天以上同分顯示 —）。</p></div>
+  <p class="note">每一期都是獨立抽出的，星期幾不會讓哪個號碼比較容易開，這張表只是過去的次數。</p>`;
+};
+V.follow=(R,g)=>{
+  const D=ui.fr==='all'?R:R.slice(0,+ui.fr),wds=wdsOf(g),mode=ui.fm==='tail'?'tail':'num';
+  let sel=(Array.isArray(ui.fs)?ui.fs:[]).filter(n=>n>=1&&n<=39);
+  if(!sel.length){sel=[R[0].nums[0]];ui.fs=sel}
+  const ft=+ui.ft||0,fk=+ui.fk||1,fd=ui.fd==='all'||!wds.includes(+ui.fd)?'all':+ui.fd;
+  const hit=d=>mode==='num'?sel.every(n=>d.nums.includes(n)):d.nums.filter(n=>n%10===ft).length>=fk;
+  const fq=Array(40).fill(0),pairs=[];
+  D.forEach((d,i)=>{if(i===0||(fd!=='all'&&d.wd!==fd)||!hit(d))return;const nx=nextOf(D,i);if(!nx)return;pairs.push([d,nx]);nx.nums.forEach(n=>fq[n]++)});
+  const N=pairs.length,exp=N*5/39;
+  const list=[];for(let n=1;n<=39;n++)if(fq[n])list.push([n,fq[n],fq[n]+' 次・'+Math.round(fq[n]/N*100)+'%']);
+  list.sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
+  const tails=Array(10).fill(0);pairs.forEach(([,nx])=>nx.nums.forEach(n=>tails[n%10]++));
+  const cond=mode==='num'?`開出 ${sel.map(p2).join('、')}${sel.length>1?'（同一期都有）':''}`:`開出 ${fk} 個以上 ${ft} 尾`;
+  const wdTxt=fd==='all'?'':`、而且是星期${WD[fd]}`;
+  const sumRows=mode==='num'?[...Array(39).keys()].map(i=>{const x=i+1;const f=Array(40).fill(0);let c=0;D.forEach((d,j)=>{if(j===0||(fd!=='all'&&d.wd!==fd)||!d.nums.includes(x))return;const nx=nextOf(D,j);if(!nx)return;c++;nx.nums.forEach(n=>f[n]++)});const tp=[];for(let n=1;n<=39;n++)if(f[n])tp.push([n,f[n]]);tp.sort((a,b)=>b[1]-a[1]||a[0]-b[0]);return `<div class="draw"><div class="d"><button class="del" style="margin:0;padding:0;font-weight:700" data-pick1="${x}">${p2(x)}</button><br>開 ${c} 次</div><div class="balls">${tp.slice(0,4).map(([n,k])=>`<div class="cell">${ballS(n)}<span>${k} 次</span></div>`).join('')||'<span class="note">資料不足</span>'}</div></div>`}).join(''):'';
+  return `<h2>${N?`${cond} 之後，下一期最常出現 ${list.slice(0,3).map(x=>p2(x[0])).join('、')}`:`資料裡找不到${cond}${wdTxt}的期數`}</h2>
+  <p class="lead">${N?`過去有 ${N} 期${cond}${wdTxt}，這裡數它們的下一期開了什麼。每個號碼平均約 ${exp.toFixed(1)} 次（每期約 13%），比平均高一點點通常只是巧合。${N<15?` 只有 ${N} 期，次數太少，幾乎看不出什麼。`:''}`:'換一個號碼，或把範圍放大看看。'}</p>
+  ${chips('fm',['num','tail'],mode,v=>v==='num'?'選號碼':'選尾數')}
+  ${mode==='num'?`<div class="card"><h3>點號碼（最多 3 個，選 2–3 個是看「同一期一起開出」的情況）</h3><div class="pick">${[...Array(39).keys()].map(i=>{const n=i+1;return `<button data-pick="${n}" aria-pressed="${sel.includes(n)}" class="${R[0].nums.includes(n)?'lt':''}">${p2(n)}</button>`}).join('')}</div><p class="note">粗框是最新一期（${esc(R[0].date.slice(5))}）開出的號碼。</p></div>`
+  :`${chips('ft',[0,1,2,3,4,5,6,7,8,9],ft,v=>v+' 尾')}${chips('fk',[1,2,3],fk,v=>'至少 '+v+' 個')}`}
+  ${chips('fd',['all',...wds],fd,v=>v==='all'?'不分星期':'星期'+WD[v])}
+  ${chips('fr',[100,200,'all'],ui.fr,v=>v==='all'?'全部 '+R.length+' 期':'近 '+v+' 期')}
+  ${N?`<div class="card"><h3>下一期出現次數前 15 名</h3>${bars(list.slice(0,15),list[0][1],mode==='num'?new Set(sel):null)}<p class="note">${mode==='num'?'粉紅是你選的號碼本身（下一期又開出）。':''}百分比 = 出現次數 ÷ ${N} 期。</p></div>
+  <div class="card"><h3>下一期的尾數分布</h3>${[...Array(10).keys()].map(t=>`<div class="row"><span class="b s">${t}尾</span><div class="bar"><i style="width:${Math.round(tails[t]/Math.max(1,...tails)*100)}%"></i></div><span class="r">${tails[t]} 個</span></div>`).join('')}<p class="note">平均約 1–9 尾各 ${(N*5*4/39).toFixed(1)} 個、0 尾 ${(N*5*3/39).toFixed(1)} 個。</p></div>
+  <div class="card"><h3>最近幾次的實際情況</h3>${pairs.slice(0,10).map(([d,nx])=>`<div class="draw"><div class="d">${esc(d.date.slice(5))} 星期${WD[d.wd]}<br><span class="arrow">下一期 ${esc(nx.date.slice(5))}</span></div><div><div class="balls">${d.nums.map(n=>ballS(n,(mode==='num'?sel.includes(n):n%10===ft)?'h':'')).join('')}</div><div class="balls">${nx.nums.map(n=>ballS(n,list.slice(0,3).some(x=>x[0]===n)?'h':'')).join('')}</div></div></div>`).join('')}<p class="note">上排是符合條件的那期，下排是它的下一期；下排粉紅是上面前 3 名的號碼。</p></div>`:''}
+  ${mode==='num'?`<details class="card"><summary>01–39 全部號碼的牽引總表</summary><p class="note">每一列：開出這個號碼之後，下一期最常跟出的 4 個號碼。點左邊號碼可以直接看它。</p>${sumRows}</details>`:''}
+  <p class="note">每一期都是獨立抽出的，上一期開什麼不會改變下一期的機率。這裡只是過去的巧合次數。</p>`;
+};
+V.tail=(R)=>{
+  const w=ui.tw,D=R.slice(0,w),c=Array(10).fill(0);D.forEach(d=>d.nums.forEach(n=>c[n%10]++));
+  const exp=(w*5/39);const order=[...c.keys()].sort((a,b)=>c[b]-c[a]);
+  const hot=new Set(order.slice(0,2));
+  const weeks=[];const map=new Map();
+  R.slice(0,42).forEach(d=>{const [y,m,dd]=d.date.split('-').map(Number);const dt=new Date(y,m-1,dd);dt.setDate(dt.getDate()-((dt.getDay()+6)%7));const k=dt.getFullYear()+'-'+p2(dt.getMonth()+1)+'-'+p2(dt.getDate());if(!map.has(k)){map.set(k,Array(10).fill(0));weeks.push(k)}d.nums.forEach(n=>map.get(k)[n%10]++)});
+  const cnt=t=>[...Array(40).keys()].filter(n=>n&&n%10===t).length;
+  return `<h2>近 ${w} 期開最多的尾數是 ${order[0]} 尾和 ${order[1]} 尾</h2><p class="lead">尾數 0 只有 10、20、30 三個號碼，尾數 1–9 各有 4 個，所以 0 尾本來就比較少。</p>
+  ${chips('tw',[10,20,30,50],w,v=>'近 '+v+' 期')}
+  <div class="card">${[...Array(10).keys()].map(t=>[t,c[t],c[t]+' 次']).map(([t,v,e])=>`<div class="row"><span class="b s ${hot.has(t)?'h':''}">${t}尾</span><div class="bar"><i class="${hot.has(t)?'h':''}" style="width:${Math.round(v/Math.max(...c)*100)}%"></i></div><span class="r">${e}</span></div>`).join('')}<p class="note">平均每個號碼約出現 ${exp.toFixed(1)} 次，所以 1–9 尾平均約 ${(exp*4).toFixed(0)} 次，0 尾約 ${(exp*3).toFixed(0)} 次。</p></div>
+  <div class="card"><h3>每週尾數（週一起算，最近 6 週）</h3><div class="road"><table><tr><th class="dl">週</th>${[...Array(10).keys()].map(t=>`<th>${t}</th>`).join('')}</tr>${weeks.slice(0,6).map(k=>{const a=map.get(k),mx=Math.max(...a);return `<tr><td class="dl">${k.slice(5)}</td>${a.map(v=>`<td class="${v&&v>=mx-1?'x'+(v===mx?' h':''):''}">${v||''}</td>`).join('')}</tr>`}).join('')}</table></div><p class="note">粉紅是那一週最多的尾數，深色是次多。</p></div>`;
+};
+V.aura=(R)=>{
+  const D=R.slice(0,10),all=D.flatMap(d=>d.nums);
+  const odd=all.filter(n=>n%2).length,ev=all.length-odd;
+  const zones=[[1,10],[11,20],[21,30],[31,39]].map(([a,b])=>[a,b,all.filter(n=>n>=a&&n<=b).length]);
+  const root=n=>{while(n>9)n=String(n).split('').reduce((a,b)=>a+ +b,0);return n};
+  const r=[3,6,9].map(k=>[k,all.filter(n=>root(n)===k).length]);
+  const zmax=Math.max(...zones.map(z=>z[2]));
+  const sums=D.map(d=>d.nums.reduce((a,b)=>a+b,0));
+  return `<h2>近 10 期：單 ${odd}、雙 ${ev}，${zones.find(z=>z[2]===zmax).slice(0,2).map(p2).join('–')} 這區開最多</h2><p class="lead">50 個號碼（10 期 × 5 個）的分布。</p>
+  <div class="fig"><div><b>${odd}</b><span>單數</span></div><div><b>${ev}</b><span>雙數</span></div><div><b>${Math.round(sums.reduce((a,b)=>a+b,0)/sums.length)}</b><span>平均總和（每期 5 個號碼相加）</span></div></div>
+  <div class="card"><h3>區間</h3>${zones.map(([a,b,c])=>`<div class="row"><span class="r" style="text-align:left">${p2(a)}–${p2(b)}</span><div class="bar"><i class="${c===zmax?'h':''}" style="width:${Math.round(c/zmax*100)}%"></i></div><span class="r">${c} 個</span></div>`).join('')}<p class="note">31–39 只有 9 個號碼，其他區有 10 個。</p></div>
+  <div class="card"><h3>369（號碼各位數一直相加到剩一位）</h3>${r.map(([k,c])=>`<div class="row"><span class="r" style="text-align:left">根 ${k}</span><div class="bar"><i style="width:${Math.round(c/Math.max(1,...r.map(x=>x[1]))*100)}%"></i></div><span class="r">${c} 個</span></div>`).join('')}<p class="note">根 3、6、9 合計 ${r.reduce((a,b)=>a+b[1],0)} 個，占 ${Math.round(r.reduce((a,b)=>a+b[1],0)/all.length*100)}%。1–39 裡根為 3、6、9 的號碼共 13 個，平均約占 33%。</p></div>
+  <div class="card"><h3>每期明細</h3>${D.map(d=>`<div class="draw"><div class="d">${esc(d.date.slice(5))} 星期${WD[d.wd]}<br>單${d.nums.filter(n=>n%2).length} 雙${d.nums.filter(n=>n%2===0).length}・和 ${d.nums.reduce((a,b)=>a+b,0)}</div><div class="balls">${d.nums.map(n=>ballS(n,[3,6,9].includes(root(n))?'h':'')).join('')}</div></div>`).join('')}<p class="note">粉紅是根 3、6、9 的號碼。</p></div>`;
+};
+V.freq=(R)=>{
+  const w=ui.fw==='all'?R.length:+ui.fw,D=R.slice(0,w),f=freq(D);
+  const list=[];for(let n=1;n<=39;n++)list.push([n,f[n]]);
+  const byCnt=[...list].sort((a,b)=>b[1]-a[1]);
+  const hot=new Set(byCnt.slice(0,5).map(x=>x[0])),cold=byCnt.slice(-5).reverse();
+  return `<h2>近 ${D.length} 期開最多的是 ${byCnt.slice(0,3).map(x=>p2(x[0])).join('、')}</h2><p class="lead">平均每個號碼約 ${(D.length*5/39).toFixed(1)} 次。最少的是 ${cold.map(x=>p2(x[0])+'（'+x[1]+'）').join('、')}。</p>
+  ${chips('fw',[30,50,100,'all'],ui.fw,v=>v==='all'?'全部 '+R.length+' 期':'近 '+v+' 期')}
+  <div class="card">${bars(list,byCnt[0][1],hot)}</div>`;
+};
+V.road=(R)=>{
+  const n=ui.rr,D=R.slice(0,n);
+  return `<h2>牌路表：近 ${D.length} 期</h2><p class="lead">每一列是一期，有開的號碼塗色；左右滑動看全部 39 個號碼。</p>
+  ${chips('rr',[20,30,50],n,v=>v+' 期')}
+  <div class="card road"><table><tr><th class="dl">日期</th>${[...Array(39).keys()].map(i=>`<th>${p2(i+1)}</th>`).join('')}</tr>${D.map((d,i)=>`<tr><td class="dl">${esc(d.date.slice(5))}</td>${[...Array(39).keys()].map(k=>{const v=k+1,on=d.nums.includes(v);const rep=on&&R[i+1]&&R[i+1].nums.includes(v);return `<td class="${on?'x'+(rep?' h':''):''}">${on?p2(v):''}</td>`}).join('')}</tr>`).join('')}</table><p class="note">粉紅是和前一期重複開出的號碼。</p></div>`;
+};
+function drawRow(d){return `<div class="draw"><div class="d">${esc(d.date)}<br>星期${WD[d.wd]}・第 ${esc(d.period)} 期${d.mine?'<span class="tag">我輸入</span>':''}</div><div class="balls">${d.nums.map(n=>ballS(n,ui.q&&+ui.q===n?'h':'')).join('')}</div></div>`}
+V.history=(R)=>{
+  const q=+ui.q,D=q?R.filter(d=>d.nums.includes(q)):R;
+  return `<h2>${q?p2(q)+' 開過 '+D.length+' 次':'共 '+R.length+' 期紀錄'}</h2><p class="lead">從 ${esc(R[R.length-1].date)} 到 ${esc(R[0].date)}，中間有些期數沒有資料。</p>
+  <label for="q">找某個號碼開過的期數</label><input id="q" inputmode="numeric" placeholder="例如 18" value="${q||''}">
+  <div class="card" style="margin-top:12px">${D.slice(0,120).map(drawRow).join('')||'沒有找到'}</div>${D.length>120?'<p class="note">只列出最近 120 期。</p>':''}`;
+};
+V.input=(R,g)=>{
+  const l=R[0];const mine=(user[g]||[]).slice().sort((a,b)=>b.period-a.period);
+  return `<h2>輸入${GAMES[g].name}的新號碼</h2><p class="lead">開獎後把號碼填進來，所有統計會馬上重算。只存在這支手機的瀏覽器裡。</p>
+  <div class="card"><form id="f1">
+  <label for="dt">開獎日期</label><input id="dt" type="date" value="${today()}">
+  <label for="pd">期數（自動帶上一期 +1，可以改）</label><input id="pd" inputmode="numeric" value="${l.period+1}">
+  <label>5 個號碼</label><div class="five">${[0,1,2,3,4].map(i=>`<input class="nn" inputmode="numeric" maxlength="2" aria-label="第 ${i+1} 個號碼">`).join('')}</div>
+  <div class="btns"><button class="btn" type="submit">存起來</button></div><div class="msg" id="m1"></div></form></div>
+  <div class="card"><h3>一次貼上很多期</h3><p class="note" style="margin:0 0 6px">一行一期，日期在前、5 個號碼在後，空白或逗號隔開都可以，例如：<br>2026-12-14 02 08 24 29 35<br>開頭可以多寫期數：115000301 2026-12-14 02 08 24 29 35</p>
+  <form id="f2"><textarea id="bulk" aria-label="貼上開獎號碼"></textarea><div class="btns"><button class="btn" type="submit">全部存起來</button></div><div class="msg" id="m2"></div></form></div>
+  <div class="card"><h3>我輸入過的（${mine.length} 期）</h3>${mine.map(d=>`<div class="draw"><div class="d">${esc(d.date)}<br>第 ${esc(d.period)} 期</div><div class="balls">${d.nums.map(n=>ballS(n)).join('')}</div><button class="del" data-del="${esc(d.period)}">刪除</button></div>`).join('')||'<p class="note">還沒有。</p>'}
+  ${mine.length?`<div class="btns"><button class="btn ghost" id="cp">複製成文字備份</button></div><div class="msg" id="m3"></div>`:''}</div>`;
+};
+
+function parseNums(arr){
+  const n=arr.map(Number);
+  if(n.length!==5||n.some(x=>!Number.isInteger(x)||x<1||x>39))return '要 5 個 1 到 39 的號碼';
+  if(new Set(n).size!==5)return '號碼不能重複';
+  return n.sort((a,b)=>a-b);
+}
+function addDraw(g,period,date,nums){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return '日期格式不對';
+  if(!(period>0))return '期數不對';
+  user[g]=(user[g]||[]).filter(r=>r.period!==period&&r.date!==date);
+  user[g].push({period,date,nums});return null;
+}
+function render(){
+  const g=ui.g,R=rows(g),l=R[0];
+  document.querySelectorAll('#game button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g));
+  const prev=R[1];
+  document.getElementById('latest').innerHTML=`<small>最新一期・${esc(l.date)} 星期${WD[l.wd]}・第 ${esc(l.period)} 期${l.mine?'（你輸入的）':''}</small><div class="balls">${l.nums.map(n=>`<span class="b ${prev&&prev.nums.includes(n)?'h':''}">${p2(n)}</span>`).join('')}</div><small>${prev&&l.nums.some(n=>prev.nums.includes(n))?'粉紅是和上一期重複的號碼。':'和上一期沒有重複的號碼。'} 有新的開獎就到「輸入號碼」加進去。</small>`;
+  document.getElementById('tabs').innerHTML=TABS.map(([k,t])=>`<button data-t="${k}" aria-pressed="${k===ui.t}">${t}</button>`).join('');
+  document.getElementById('main').innerHTML=V[ui.t](R,g);
+  save(KS,ui);
+}
+document.getElementById('game').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui.g=b.dataset.g;ui.wd=null;ui.fd='all';render()});
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ui.t=b.dataset.t;render();window.scrollTo({top:document.querySelector('nav').offsetTop})});
+const main=document.getElementById('main');
+main.addEventListener('click',e=>{
+  const c=e.target.closest('.chips button');
+  if(c){const k=c.parentElement.dataset.k,v=c.dataset.v;ui[k]=v==='all'?'all':(isNaN(+v)?v:+v);render();return}
+  const pk=e.target.closest('[data-pick]');
+  if(pk){const n=+pk.dataset.pick;let s=(Array.isArray(ui.fs)?ui.fs:[]).slice();if(s.includes(n))s=s.filter(x=>x!==n);else{s.push(n);if(s.length>3)s.shift()}ui.fs=s;render();return}
+  const p1=e.target.closest('[data-pick1]');
+  if(p1){ui.fs=[+p1.dataset.pick1];ui.fm='num';render();window.scrollTo({top:document.querySelector('nav').offsetTop});return}
+  const d=e.target.closest('[data-del]');
+  if(d){const p=+d.dataset.del;user[ui.g]=user[ui.g].filter(r=>r.period!==p);save(KEY,user);render();return}
+  if(e.target.id==='cp'){
+    const txt=user[ui.g].slice().sort((a,b)=>a.period-b.period).map(r=>r.period+' '+r.date+' '+r.nums.map(p2).join(' ')).join('\n');
+    const m=document.getElementById('m3');
+    (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{m.textContent='已複製，可以貼到備忘錄保存。'},()=>{m.textContent='這裡不能直接複製，請長按下面文字自己複製：\n'+txt;m.style.whiteSpace='pre-wrap'});
+  }
+});
+main.addEventListener('input',e=>{
+  if(e.target.id==='q'){ui.q=e.target.value.replace(/\D/g,'');const pos=e.target.selectionStart;render();const q=document.getElementById('q');q.focus();try{q.setSelectionRange(pos,pos)}catch(_){}}
+  if(e.target.classList.contains('nn')&&e.target.value.length>=2){const n=e.target.nextElementSibling;if(n)n.focus()}
+});
+main.addEventListener('submit',e=>{
+  e.preventDefault();const g=ui.g;
+  if(e.target.id==='f1'){
+    const m=document.getElementById('m1');
+    const nums=parseNums([...document.querySelectorAll('.nn')].map(i=>i.value.trim()).filter(Boolean));
+    if(typeof nums==='string'){m.className='msg err';m.textContent=nums;return}
+    const err=addDraw(g,+document.getElementById('pd').value,document.getElementById('dt').value,nums);
+    if(err){m.className='msg err';m.textContent=err;return}
+    if(!save(KEY,user)){m.className='msg err';m.textContent='這個瀏覽器不能存資料，關掉頁面後會不見。'}
+    ui.t='missing';render();
+  }
+  if(e.target.id==='f2'){
+    const m=document.getElementById('m2');const lines=document.getElementById('bulk').value.split(/\n+/).map(s=>s.trim()).filter(Boolean);
+    let ok=0;const bad=[];let last=rows(g)[0].period;
+    const parsed=[];
+    for(const ln of lines){
+      const parts=ln.replace(/[\/.]/g,'-').split(/[\s,，|、\t]+/).filter(Boolean);
+      let period=null,date=null,ns=[];
+      for(const p of parts){if(/^\d{4}-\d{1,2}-\d{1,2}$/.test(p)){const [y,mo,d]=p.split('-');date=y+'-'+p2(+mo)+'-'+p2(+d)}else if(/^\d{5,}$/.test(p)&&!date)period=+p;else if(/^\d{1,2}$/.test(p))ns.push(p)}
+      const nums=parseNums(ns);
+      if(!date||typeof nums==='string'){bad.push(ln);continue}
+      parsed.push({period,date,nums});
+    }
+    parsed.sort((a,b)=>a.date<b.date?-1:1);
+    for(const r of parsed){
+      const have=rows(g).find(x=>x.date===r.date);
+      const period=r.period??(have?have.period:++last);
+      if(r.period&&r.period>last)last=r.period;
+      if(!addDraw(g,period,r.date,r.nums))ok++;
+    }
+    save(KEY,user);render();
+    const m2=document.getElementById('m2');if(m2){m2.className=bad.length?'msg err':'msg';m2.textContent=`存了 ${ok} 期。`+(bad.length?`有 ${bad.length} 行看不懂：${bad.slice(0,3).join(' / ')}`:'')}
+  }
+});
+render();
+}
+</script>
+<script>
+{
+const el=document.getElementById('visits');
+if(el&&/github\.io$/.test(location.hostname)){
+  const API='https://abacus.jasoncameron.dev',NS='tw-daily-lotto';
+  const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replace(/-/g,'');
+  const st=(s,k,v)=>{try{if(v===undefined)return s.getItem(k);s.setItem(k,v)}catch(e){return null}};
+  const call=(verb,key)=>fetch(`${API}/${verb}/${NS}/${key}`,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>j&&typeof j.value==='number'?j.value:0).catch(()=>null);
+  const fmt=n=>n.toLocaleString('zh-TW');
+  (async()=>{
+    const fresh=st(sessionStorage,'lotto.seen')!==day;
+    const newPerson=!st(localStorage,'lotto.visitor');
+    const verb=fresh?'hit':'get';
+    const [total,today,people]=await Promise.all([call(verb,'views'),call(verb,'d'+day),call(newPerson?'hit':'get','visitors')]);
+    if(total===null||today===null)return;
+    if(fresh)st(sessionStorage,'lotto.seen',day);
+    if(newPerson&&people!==null)st(localStorage,'lotto.visitor','1');
+    el.replaceChildren();
+    const parts=[['今天 ',today,' 次'],['累計 ',total,' 次'],['共 ',people||0,' 人']];
+    parts.forEach((p,i)=>{if(i)el.append(' · ');el.append(p[0]);const b=document.createElement('b');b.textContent=fmt(p[1]);el.append(b,p[2])});
+    el.prepend('到訪：');
+    el.hidden=false;
+  })();
+}
+}
+</script>
+</body>
+</html>

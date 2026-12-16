@@ -1,0 +1,34 @@
+name: 開獎分析更新
+
+on:
+  schedule:
+    # 天天樂約台北 10:30 開出，539 約 20:30；GitHub 排程常延遲，所以多排幾次
+    - cron: "37 2 * * *"    # 台北 10:37
+    - cron: "37 3 * * *"    # 台北 11:37
+    - cron: "37 4 * * *"    # 台北 12:37
+    - cron: "37 13 * * *"   # 台北 21:37
+    - cron: "37 14 * * *"   # 台北 22:37
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lotto
+  cancel-in-progress: false
+
+jobs:
+  lotto:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -I lotto/scrape.py
+      - name: save
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add lotto/data.json docs/lotto
+          git diff --cached --quiet || (git commit -m "lotto" && git pull --rebase && git push)
