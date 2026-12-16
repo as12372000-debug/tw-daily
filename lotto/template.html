@@ -404,7 +404,7 @@ if(el&&/github\.io$/.test(location.hostname)){
   const API='https://abacus.jasoncameron.dev',NS='tw-daily-lotto';
   const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replace(/-/g,'');
   const st=(s,k,v)=>{try{if(v===undefined)return s.getItem(k);s.setItem(k,v)}catch(e){return null}};
-  const call=(verb,key)=>fetch(`${API}/${verb}/${NS}/${key}`,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>j&&typeof j.value==='number'?j.value:0).catch(()=>null);
+  const call=(verb,key)=>fetch(`${API}/${verb}/${NS}/${key}`,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>j&&typeof j.value==='number'?j.value:null).catch(()=>null);
   const fmt=n=>n.toLocaleString('zh-TW');
   (async()=>{
     const fresh=st(sessionStorage,'lotto.seen')!==day;
