@@ -1,6 +1,6 @@
 """開獎分析 GitHub 版每日更新：抓 sc888 天天樂、539 近期開獎 → update.py 合併進 data.json
 → 重建網頁 → 複製到 docs/lotto/index.html。用法：python3 -I lotto/scrape.py"""
-import os, re, shutil, subprocess, sys, tempfile, urllib.request, html as H
+import json, os, re, shutil, subprocess, sys, tempfile, urllib.request, html as H
 D = os.path.dirname(os.path.abspath(__file__))
 PAGES = {'ttl': 'https://sc888.net/index.php?s=/LotteryFan/index',
          'f539': 'https://sc888.net/index.php?s=/LotteryFtn/index'}
@@ -30,7 +30,15 @@ for g, url in PAGES.items():
     except Exception as e:
         print(g, 'fetch failed:', e); continue
     rows = parse(text)[:15]
-    print(g, 'parsed', len(rows))
+    # 已存的期數若號碼相同（只是順序不同，舊資料存落球順序）就略過，只送新的或真的不一樣的
+    try:
+        have = {r[0]: sorted(r[2]) for r in json.load(open(os.path.join(D, 'data.json'), encoding='utf8')).get(g, [])}
+    except Exception:
+        have = {}
+    def same(ln):
+        a = ln.split('|'); return have.get(int(a[0])) == sorted(map(int, a[3].split(',')))
+    print(g, 'parsed', len(rows), 'new', sum(not same(x) for x in rows))
+    rows = [x for x in rows if not same(x)]
     if not rows: continue
     with tempfile.NamedTemporaryFile('w', suffix='.txt', delete=False, encoding='utf8') as f:
         f.write('\n'.join(rows) + '\n')
