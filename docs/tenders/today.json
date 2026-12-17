@@ -1,41 +1,9 @@
 {
- "updated": "2026-12-17 11:33",
- "count": 72,
+ "updated": "2026-12-17 19:49",
+ "count": 70,
  "new_today": 9,
- "closing_3days": 5,
+ "closing_3days": 3,
  "items": [
-  {
-   "title": "115年0625豪雨麻豆區K幹線(K4~K5)災後復建工程",
-   "unit": "臺南市麻豆區公所",
-   "job": "1151204",
-   "budget": 3787130,
-   "budget_text": "378.7萬",
-   "deadline": "115/12/17 17:00",
-   "deadline_iso": "2026-12-17T17:00:00+08:00",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": false,
-   "closing_3days": true,
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTM5OTg"
-  },
-  {
-   "title": "116年度高雄市三民區公所環境清潔維護及文書交換管理事務採購案",
-   "unit": "高雄市三民區公所",
-   "job": "11548",
-   "budget": 1091000,
-   "budget_text": "109.1萬",
-   "deadline": "115/12/17 17:00",
-   "deadline_iso": "2026-12-17T17:00:00+08:00",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": false,
-   "closing_3days": true,
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTk2Nzk"
-  },
   {
    "title": "115年度水資源作業基金公益支出計畫-115年度那瑪夏區道路改善工程",
    "unit": "高雄市那瑪夏區公所",
