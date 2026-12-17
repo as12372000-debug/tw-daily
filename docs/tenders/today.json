@@ -1,76 +1,9 @@
 {
- "updated": "2026-12-17 00:10",
- "count": 67,
- "new_today": 0,
- "closing_3days": 9,
+ "updated": "2026-12-17 10:29",
+ "count": 72,
+ "new_today": 9,
+ "closing_3days": 5,
  "items": [
-  {
-   "title": "116年新營美術園區暨周邊環境清潔維護及植栽養護開口契約",
-   "unit": "臺南市新營區公所",
-   "job": "115e007",
-   "budget": 2300000,
-   "budget_text": "230.0萬",
-   "deadline": "115/12/17 09:00",
-   "deadline_iso": "2026-12-17T09:00:00+08:00",
-   "firms": [
-    "展耀",
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": false,
-   "closing_3days": true,
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MDk0MTM"
-  },
-  {
-   "title": "116年度臺南市將軍區木棉修剪、摘果等工作(開口契約)",
-   "unit": "臺南市將軍區公所",
-   "job": "115-056",
-   "budget": 1480000,
-   "budget_text": "148.0萬",
-   "deadline": "115/12/17 09:00",
-   "deadline_iso": "2026-12-17T09:00:00+08:00",
-   "firms": [
-    "展耀",
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": false,
-   "closing_3days": true,
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTk1MDU"
-  },
-  {
-   "title": "115年六甲林鳳營段814-2及岩埤段205、220-2地號農路改善工程",
-   "unit": "臺南市六甲區公所",
-   "job": "11501037",
-   "budget": 2256000,
-   "budget_text": "225.6萬",
-   "deadline": "115/12/17 09:30",
-   "deadline_iso": "2026-12-17T09:30:00+08:00",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": false,
-   "closing_3days": true,
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MDYwNDk"
-  },
-  {
-   "title": "116年度六甲區全區轄內公園行道樹暨綠美化管理維護開口契約",
-   "unit": "臺南市六甲區公所",
-   "job": "11502006",
-   "budget": 2800000,
-   "budget_text": "280.0萬",
-   "deadline": "115/12/17 09:30",
-   "deadline_iso": "2026-12-17T09:30:00+08:00",
-   "firms": [
-    "展耀",
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": false,
-   "closing_3days": true,
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MDYxNDg"
-  },
   {
    "title": "115年0625豪雨麻豆區K幹線(K4~K5)災後復建工程",
    "unit": "臺南市麻豆區公所",
@@ -612,6 +545,38 @@
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTg2NjI"
   },
   {
+   "title": "中榮里89之10號前側溝新建工程",
+   "unit": "臺南市安定區公所",
+   "job": "115064",
+   "budget": 567146,
+   "budget_text": "56.7萬",
+   "deadline": "115/12/22 10:00",
+   "deadline_iso": "2026-12-22T10:00:00+08:00",
+   "firms": [
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzAyNDA"
+  },
+  {
+   "title": "關廟區五甲里五慧街72巷道路排水改善工程",
+   "unit": "臺南市關廟區公所",
+   "job": "115121601",
+   "budget": 435300,
+   "budget_text": "43.5萬",
+   "deadline": "115/12/22 12:00",
+   "deadline_iso": "2026-12-22T12:00:00+08:00",
+   "firms": [
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzAyOTE"
+  },
+  {
    "title": "學甲區寶發路與中正南路口排水改善工程",
    "unit": "臺南市學甲區公所",
    "job": "11512002",
@@ -741,6 +706,55 @@
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mjg2OTg"
   },
   {
+   "title": "秀昌里集和街東側道路改善工程",
+   "unit": "臺南市學甲區公所",
+   "job": "11512006",
+   "budget": 1101417,
+   "budget_text": "110.1萬",
+   "deadline": "115/12/22 17:00",
+   "deadline_iso": "2026-12-22T17:00:00+08:00",
+   "firms": [
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzAxMDU"
+  },
+  {
+   "title": "116年度巡海公園、黃昭堂紀念公園及西寮公園等其他場所環境清潔勞務採購",
+   "unit": "臺南市七股區公所",
+   "job": "115067",
+   "budget": 500000,
+   "budget_text": "50.0萬",
+   "deadline": "115/12/22 17:00",
+   "deadline_iso": "2026-12-22T17:00:00+08:00",
+   "firms": [
+    "展耀",
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mjk2ODM"
+  },
+  {
+   "title": "學甲區秀昌里一秀95號旁道路改善工程",
+   "unit": "臺南市學甲區公所",
+   "job": "11512005",
+   "budget": 431000,
+   "budget_text": "43.1萬",
+   "deadline": "115/12/22 17:00",
+   "deadline_iso": "2026-12-22T17:00:00+08:00",
+   "firms": [
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzAwMzA"
+  },
+  {
    "title": "116年安平區政園區環境清潔維護委外案",
    "unit": "臺南市安平區公所",
    "job": "11609",
@@ -822,6 +836,22 @@
    "new_today": false,
    "closing_3days": false,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjAxNzk"
+  },
+  {
+   "title": "116年度茄萣區公園、綠地、兒童遊戲場及其他開放空間清潔維護工作(開口契約)",
+   "unit": "高雄市茄萣區公所",
+   "job": "115-1215-001",
+   "budget": 1200000,
+   "budget_text": "120.0萬",
+   "deadline": "115/12/23 17:00",
+   "deadline_iso": "2026-12-23T17:00:00+08:00",
+   "firms": [
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mjg5MTc"
   },
   {
    "title": "116年中西區路溝養護工程開口契約",
@@ -955,6 +985,54 @@
    "new_today": false,
    "closing_3days": false,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mjc1Mjk"
+  },
+  {
+   "title": "仁德區土庫里興安宮周邊排水改善工程",
+   "unit": "臺南市仁德區公所",
+   "job": "115-067-A",
+   "budget": 1625000,
+   "budget_text": "162.5萬",
+   "deadline": "115/12/28 17:00",
+   "deadline_iso": "2026-12-28T17:00:00+08:00",
+   "firms": [
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjkxMDg"
+  },
+  {
+   "title": "新化區116年道路排水設施等零星修復工程(開口契約)",
+   "unit": "臺南市新化區公所",
+   "job": "115120302A",
+   "budget": 4785016,
+   "budget_text": "478.5萬",
+   "deadline": "115/12/28 17:00",
+   "deadline_iso": "2026-12-28T17:00:00+08:00",
+   "firms": [
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mjk2MzQ"
+  },
+  {
+   "title": "坑口橋上下野溪清疏工程",
+   "unit": "臺南市南化區公所",
+   "job": "115A123",
+   "budget": 3225284,
+   "budget_text": "322.5萬",
+   "deadline": "115/12/28 17:00",
+   "deadline_iso": "2026-12-28T17:00:00+08:00",
+   "firms": [
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzAzODk"
   },
   {
    "title": "新市區大社農地重劃區東大社段1232、1237、1238、1239地號農路及擋土牆改善工程(第一、二期)",
