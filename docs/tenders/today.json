@@ -1,41 +1,9 @@
 {
- "updated": "2026-12-18 10:46",
- "count": 85,
+ "updated": "2026-12-18 19:30",
+ "count": 83,
  "new_today": 15,
- "closing_3days": 6,
+ "closing_3days": 18,
  "items": [
-  {
-   "title": "中圳里圓山街(鄰近雙峰街路段)路面改善工程等9件工程",
-   "unit": "高雄市美濃區公所",
-   "job": "115-12-07-2",
-   "budget": 4840803,
-   "budget_text": "484.1萬",
-   "deadline": "115/12/18 17:00",
-   "deadline_iso": "2026-12-18T17:00:00+08:00",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": false,
-   "closing_3days": true,
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTU4NDY"
-  },
-  {
-   "title": "116年度前鎮區道路及水溝零星修繕工程(開口契約)",
-   "unit": "高雄市前鎮區公所",
-   "job": "115053",
-   "budget": 730468,
-   "budget_text": "73.0萬",
-   "deadline": "115/12/18 17:30",
-   "deadline_iso": "2026-12-18T17:30:00+08:00",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": false,
-   "closing_3days": true,
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTk4Mzk"
-  },
   {
    "title": "高雄市小港區公所辦公廳舍清潔維護勞務委託案",
    "unit": "高雄市小港區公所",
@@ -114,7 +82,7 @@
    ],
    "needs": [],
    "new_today": false,
-   "closing_3days": false,
+   "closing_3days": true,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjA5Njk"
   },
   {
@@ -130,7 +98,7 @@
    ],
    "needs": [],
    "new_today": false,
-   "closing_3days": false,
+   "closing_3days": true,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjExOTg"
   },
   {
@@ -146,7 +114,7 @@
    ],
    "needs": [],
    "new_today": false,
-   "closing_3days": false,
+   "closing_3days": true,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTM2Nzg"
   },
   {
@@ -163,7 +131,7 @@
    ],
    "needs": [],
    "new_today": false,
-   "closing_3days": false,
+   "closing_3days": true,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjIzMTU"
   },
   {
@@ -179,7 +147,7 @@
    ],
    "needs": [],
    "new_today": false,
-   "closing_3days": false,
+   "closing_3days": true,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTYwNTY"
   },
   {
@@ -195,7 +163,7 @@
    ],
    "needs": [],
    "new_today": false,
-   "closing_3days": false,
+   "closing_3days": true,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTM2NjQ"
   },
   {
@@ -211,7 +179,7 @@
    ],
    "needs": [],
    "new_today": false,
-   "closing_3days": false,
+   "closing_3days": true,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTg3NTU"
   },
   {
@@ -227,7 +195,7 @@
    ],
    "needs": [],
    "new_today": false,
-   "closing_3days": false,
+   "closing_3days": true,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjI5ODE"
   },
   {
@@ -244,7 +212,7 @@
    ],
    "needs": [],
    "new_today": false,
-   "closing_3days": false,
+   "closing_3days": true,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjYxOTM"
   },
   {
@@ -261,7 +229,7 @@
    ],
    "needs": [],
    "new_today": false,
-   "closing_3days": false,
+   "closing_3days": true,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjU3MjA"
   },
   {
@@ -277,7 +245,7 @@
    ],
    "needs": [],
    "new_today": false,
-   "closing_3days": false,
+   "closing_3days": true,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mjc2NDI"
   },
   {
@@ -294,7 +262,7 @@
    ],
    "needs": [],
    "new_today": false,
-   "closing_3days": false,
+   "closing_3days": true,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mjg2MTg"
   },
   {
@@ -311,7 +279,7 @@
    ],
    "needs": [],
    "new_today": false,
-   "closing_3days": false,
+   "closing_3days": true,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTk5NTU"
   },
   {
@@ -327,7 +295,7 @@
    ],
    "needs": [],
    "new_today": false,
-   "closing_3days": false,
+   "closing_3days": true,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTUyOTQ"
   },
   {
