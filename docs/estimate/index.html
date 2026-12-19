@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>招標文件估價</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0c4f49">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="標案估價">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef5f4,#0a1413);--card:light-dark(#fff,#13211f);--ink:light-dark(#0f201e,#e4f0ee);--mut:light-dark(#5b6f6c,#93aaa6);--line:light-dark(#d5e3e1,#284240);--teal:light-dark(#0f766e,#2bb8a8);--deep:#0c4f49;--acc:light-dark(#d9480f,#ff8a4c);--bad:light-dark(#b42318,#ff7b6e);--ok:light-dark(#15803d,#5bd08a);--field:light-dark(#f7fbfa,#0e1a19);--todo:light-dark(#fff4e5,#3a2a12)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang TC","Noto Sans TC",system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{background:var(--deep);color:#fff;padding:14px 16px 16px}
+.wrap{max-width:780px;margin:0 auto}
+header h1{font-size:21px;margin:0}
+header p{margin:4px 0 0;font-size:14px;opacity:.85}
+.firm{display:flex;gap:8px;margin-top:10px}
+.firm button{flex:1;min-height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-weight:700}
+.firm button[aria-pressed=true]{background:#fff;color:var(--deep);border-color:#fff}
+main{padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
+h2{font-size:18px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+h2 .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;font-size:14px;flex:none}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:110px;border:2px dashed var(--teal);border-radius:14px;color:var(--teal);font-weight:700;text-align:center;padding:12px;margin:0}
+.drop.over{background:color-mix(in srgb,var(--teal) 12%,transparent)}
+.drop small{font-weight:400;color:var(--mut)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--field);font-weight:600}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.sm{min-height:36px;padding:4px 10px;font-size:14px}
+.files{list-style:none;padding:0;margin:10px 0 0;font-size:14px}
+.files li{padding:6px 0;border-top:1px solid var(--line)}
+.files .nt{color:var(--acc)}
+label{display:block;font-size:13px;color:var(--mut);margin:0 0 8px}
+label>input,label>select,label>textarea{display:block;width:100%;margin-top:2px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:8px 10px;font-size:16px;color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 8px}
+.src{font-size:12px;color:var(--mut);margin:-4px 0 8px;word-break:break-all}
+.todo{background:var(--todo)}
+.tag{display:inline-block;font-size:12px;border-radius:8px;padding:1px 7px;background:var(--todo);color:var(--acc);font-weight:700;margin-left:4px}
+.tag.ok{background:transparent;color:var(--ok)}
+.found{font-size:14px;margin:6px 0 0;padding:0;list-style:none}
+.found li{padding:6px 0;border-top:1px solid var(--line);display:flex;gap:8px;align-items:flex-start}
+.found li span{flex:1}
+.found b{color:var(--teal)}
+.wk{border:1px solid var(--line);border-radius:12px;padding:10px;margin:0 0 10px;background:var(--field)}
+.wk .top{display:flex;gap:8px;align-items:center}
+.wk .top input{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:6px 10px;font-weight:700}
+.wk .del{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:20px;line-height:1}
+.wk label>input,.wk label>select{background:var(--card)}
+.wk .res{font-size:14px;margin-top:2px}
+.wk .res.miss{color:var(--acc);font-weight:700}
+.big{font-size:30px;font-weight:800;color:var(--teal);margin:2px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:6px 4px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+td.r,th.r{text-align:right;white-space:nowrap}
+tr.tot td{font-weight:800;border-top:2px solid var(--teal)}
+.warn{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad);border-radius:10px;padding:8px 10px;margin:8px 0;font-weight:600;font-size:15px}
+.todos{background:var(--todo);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:15px}
+.todos b{color:var(--acc)}
+.todos ul{margin:4px 0 0;padding-left:20px}
+details{margin-top:8px}
+summary{min-height:44px;display:flex;align-items:center;color:var(--teal);font-weight:700;cursor:pointer}
+pre.raw{white-space:pre-wrap;word-break:break-all;font-size:12px;max-height:340px;overflow:auto;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:8px;margin:4px 0 10px}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);min-height:44px;margin:0}
+.chk input{width:22px;height:22px;min-height:0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.bar .in{max-width:780px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.bar .sum{flex:1;font-size:13px;color:var(--mut);line-height:1.3}
+.bar .sum b{display:block;font-size:20px;color:var(--ink)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:#13211f;color:#fff;border-radius:12px;padding:10px 14px;display:none;z-index:20;max-width:92vw}
+.busy{color:var(--teal);font-weight:700;margin-top:8px;display:none}
+.mut{color:var(--mut);font-size:14px}
+.items td input{width:100%;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--field);padding:4px 6px;text-align:right}
+@media (max-width:420px){.g3{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>招標文件估價</h1>
+  <p>把領標下載的檔案丟進來，照你的工資和清運規則算成本和報價。全部在手機上算，不用 AI 額度。</p>
+  <div class="firm" role="group" aria-label="用哪家公司">
+    <button type="button" id="fZy" data-f="zy">展耀</button>
+    <button type="button" id="fXf" data-f="xf">鑫富</button>
+  </div>
+</div></header>
+<main class="wrap">
+
+<section class="card">
+  <h2><span class="n">1</span>丟招標文件</h2>
+  <label class="drop" id="drop">
+    <span>點這裡選檔案（可以一次選很多個）</span>
+    <small>PDF、Word（doc/docx）、ODT、Excel（xls/xlsx/ods）、領標下載的 zip 都可以</small>
+    <input type="file" id="file" multiple accept=".pdf,.doc,.docx,.odt,.xls,.xlsx,.ods,.csv,.txt,.zip,application/pdf,application/zip">
+  </label>
+  <div class="busy" id="busy">讀檔中…</div>
+  <ul class="files" id="files"></ul>
+  <div class="row2">
+    <button type="button" class="btn sm" id="bDemo">用範例試試</button>
+    <button type="button" class="btn sm" id="bReset">清除重來</button>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="n">2</span>文件裡讀到的</h2>
+  <p class="mut" style="margin:-4px 0 10px">橘色是文件裡沒找到、要你補的。每個數字下面有出處，可以對照原文。</p>
+  <label>標案名稱<input id="kName"></label><div class="src" id="sName"></div>
+  <label>機關<input id="kAgency"></label><div class="src" id="sAgency"></div>
+  <div class="g2">
+    <label>預算（元，含稅）<input id="kBudget" inputmode="numeric"></label>
+    <label>截止投標<input id="kDeadline"></label>
+  </div>
+  <div class="src" id="sBudget"></div><div class="src" id="sDeadline"></div>
+  <div class="g2">
+    <label>押標金（元）<input id="kBid" inputmode="numeric"></label>
+    <label>履約保證金<input id="kPerf"></label>
+  </div>
+  <div class="src" id="sBid"></div><div class="src" id="sPerf"></div>
+  <div class="g2">
+    <label>契約期間（月）<input id="kMonths" inputmode="decimal"></label>
+    <label>契約期間（日曆天）<input id="kDays" inputmode="numeric"></label>
+  </div>
+  <div class="src" id="sPeriod"></div>
+  <div class="row2" id="yearBtn" hidden><button type="button" class="btn sm" id="bYear">照整年度算 12 個月、365 天</button></div>
+  <label>履約地點<input id="kPlace"></label><div class="src" id="sPlace"></div>
+
+  <details id="dFound"><summary>文件裡找到的次數、人數、重量、面積</summary>
+    <ul class="found" id="found"></ul>
+  </details>
+  <details id="dItems" hidden><summary>標單／價目表工項</summary>
+    <table class="items"><thead><tr><th>項次</th><th>項目</th><th class="r">數量</th><th>單位</th></tr></thead><tbody id="itemsT"></tbody></table>
+  </details>
+</section>
+
+<section class="card">
+  <h2><span class="n">3</span>要做的工作</h2>
+  <p class="mut" style="margin:-4px 0 10px">次數照文件自動帶，每次幾人、做幾天要你填（文件通常沒寫）。總次數有寫就照總次數算。</p>
+  <div id="rows"></div>
+  <button type="button" class="btn sm" id="bAddRow">＋ 加一項工作</button>
+</section>
+
+<section class="card">
+  <h2><span class="n">4</span>成本規則</h2>
+  <div class="g2">
+    <label>工人實拿日薪<input id="cDaily" inputmode="numeric"></label>
+    <label>公司一人一天全額成本<input id="cPerDay" inputmode="numeric" placeholder="自動算"></label>
+  </div>
+  <div class="src" id="sLabor"></div>
+  <details><summary>全額成本怎麼算的</summary><div id="laborBox" class="mut"></div>
+    <label>職災保險費率<select id="cInjury"><option value="0.0025">建築物及綠化服務業 0.25%</option><option value="0.0045">庭園景觀工程業 0.45%</option></select></label>
+  </details>
+  <div class="g2">
+    <label>機具每台每天（元）<input id="cMach" inputmode="numeric"></label>
+    <label>每次每人加班幾小時<input id="cOt" inputmode="decimal"></label>
+  </div>
+  <div class="g2">
+    <label>廢棄物清運（公斤，每公斤 17 元）<input id="cWaste" inputmode="numeric"></label>
+    <label class="chk" style="margin-top:18px"><input type="checkbox" id="cNoWaste">沒有清運</label>
+  </div>
+  <div class="src" id="sWaste"></div>
+  <div id="others"></div>
+  <button type="button" class="btn sm" id="bAddOther">＋ 其他費用（材料、油料、運費…）</button>
+  <div class="g2" style="margin-top:10px">
+    <label>管理費 %<input id="cMgmt" inputmode="decimal"></label>
+    <label>利潤 %<input id="cProfit" inputmode="decimal"></label>
+  </div>
+</section>
+
+<section class="card" id="result">
+  <h2><span class="n">5</span>估價結果</h2>
+  <div id="res"></div>
+  <div class="row2">
+    <a class="btn pri" id="bQuote" href="#" style="text-decoration:none;display:inline-flex;align-items:center">開成估價單</a>
+    <button type="button" class="btn" id="bCopy">複製文字</button>
+  </div>
+</section>
+
+<section class="card">
+  <details><summary>讀到的原文（對照用）</summary><div id="raw"></div></details>
+</section>
+</main>
+<div class="bar"><div class="in"><div class="sum" id="barSum">還沒算</div><a class="btn pri" href="#result" style="text-decoration:none;display:inline-flex;align-items:center">看結果</a></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="core.js"></script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=EST.fmt;
+const KEY='est.v1';
+const PERS=[['day','每日'],['week','每週'],['biweek','每兩週'],['semi','每半月'],['month','每月'],['bimonth','每兩個月'],['quarter','每季'],['half','每半年'],['year','每年'],['total','全期總共']];
+const LIB='lib/';
+function load(src,test){return test()?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('載入 '+src.split('/').pop()+' 失敗，請確認有網路'));document.head.appendChild(s)})}
+const libs={pdfOpts:{cMapUrl:new URL(LIB+'cmaps/',location.href).href,cMapPacked:true,isEvalSupported:false},
+  async get(n){
+    if(n==='pdfjs'){await load(LIB+'pdf.min.js',()=>window.pdfjsLib);window.pdfjsLib.GlobalWorkerOptions.workerSrc=LIB+'pdf.worker.min.js';return window.pdfjsLib}
+    if(n==='XLSX'){await load(LIB+'xlsx.full.min.js',()=>window.XLSX);return window.XLSX}
+    if(n==='JSZip'){await load(LIB+'jszip.min.js',()=>window.JSZip);return window.JSZip}
+  }};
+
+const DEF={firm:'zy',files:[],raw:[],x:null,f:{name:'',agency:'',budget:'',deadline:'',bid:'',perf:'',months:'',days:'',place:''},src:{},
+  rows:[],set:{daily:1800,perDay:'',injury:'0.0025',mach:800,ot:0,waste:'',noWaste:false,mgmt:10,profit:10},others:[]};
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+if(!S||!S.set)S=JSON.parse(JSON.stringify(DEF));
+const qp=new URLSearchParams(location.search);
+if(qp.get('firm')==='xf'||qp.get('firm')==='zy')S.firm=qp.get('firm');
+let raw=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.assign({},S,{raw:[]})))}catch(e){}};
+function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2600)}
+
+/* ---------- 讀檔 ---------- */
+async function handleFiles(list){
+  if(!list||!list.length)return;
+  $('busy').style.display='block';
+  const got=[];
+  for(const f of list){
+    $('busy').textContent='讀檔中：'+f.name;
+    const u8=new Uint8Array(await f.arrayBuffer());
+    got.push(...await EST.readFile(f.name,u8,libs));
+  }
+  $('busy').style.display='none';
+  ingest(got,true);
+}
+function ingest(got,append){
+  raw=append?raw.concat(got):got;
+  S.files=raw.map(r=>({name:r.name,kind:r.kind,len:(r.text||'').length,note:r.note||''}));
+  const x=EST.extract(raw);
+  S.x={freqs:x.freqs,people:x.people,weights:x.weights,areas:x.areas,items:x.items,warns:x.warns};
+  const F=x.fields;S.src={};
+  const put=(k,o,val)=>{if(o){S.f[k]=String(val!==undefined?val:o.v);S.src[k]=o.file+'：'+(o.src||'')}};
+  put('name',F.name);put('agency',F.agency);put('budget',F.budget);put('deadline',F.deadline);put('bid',F.bid);put('perf',F.perf);put('place',F.place);
+  if(F.period){S.src.period=F.period.file+'：'+F.period.src+'　→ '+F.period.text;
+    S.f.months=F.period.months!=null?String(F.period.months):'';S.f.days=F.period.days!=null?String(F.period.days):''}
+  S.rows=buildRows(x);
+  const w=x.weights.filter(w=>w.waste);
+  const wItem=x.items.find(i=>/清運|廢棄|垃圾|枝葉|土方/.test(i.name)&&/噸|公斤|kg/i.test(i.unit));
+  if(wItem){S.set.waste=String(Math.round(wItem.qty*(/噸/.test(wItem.unit)?1000:1)));S.src.waste=wItem.file+'：標單「'+wItem.name+' '+wItem.qty+' '+wItem.unit+'」'}
+  else if(w.length===1){S.set.waste=String(Math.round(w[0].kg));S.src.waste=w[0].file+'：'+w[0].src}
+  else{S.set.waste='';S.src.waste=w.length?'文件裡有好幾個重量，展開「文件裡找到的」挑一個':''}
+  S.set.noWaste=false;
+  save();renderAll();
+  toast('讀好了，橘色的地方要你補');
+}
+function shortName(s){
+  s=String(s||'').replace(/^[\s（(]*[一二三四五六七八九十\d]+[）)、.．]\s*/,'').replace(/^[（(][一二三四五六七八九十\d]+[）)]\s*/,'');
+  const m=s.match(/^([^：:，,。；]{2,14})[：:]/);if(m)return m[1];
+  const m2=s.match(/^([^，,。；]{2,12}?)(?:每|全年|共)/);if(m2)return m2[1];
+  return s.slice(0,12);
+}
+function buildRows(x){
+  const rows=[];
+  const cnt=x.items.filter(i=>/^(次|日|天|趟|車次|回|週|月|季)$/.test(i.unit)&&i.qty>0);
+  if(cnt.length){
+    for(const i of cnt){
+      const fq=x.freqs.find(q=>q.src.includes(i.name.slice(0,4)));
+      rows.push({name:i.name,n:fq?fmtN(fq.n):'',per:fq?fq.per:'total',trips:String(i.qty),people:'',days:'',machines:'',src:'標單：'+i.name+' '+i.qty+' '+i.unit+(fq?'；說明書：'+fq.src:'')});
+    }
+    return rows;
+  }
+  for(const q of x.freqs) rows.push({name:shortName(q.src),n:fmtN(q.n),per:q.per,trips:'',people:'',days:'',machines:'',src:q.file+'：'+q.src});
+  return rows;
+}
+const fmtN=n=>String(Math.round(n*1000)/1000);
+
+/* ---------- 畫面 ---------- */
+const FK=[['name','kName','sName'],['agency','kAgency','sAgency'],['budget','kBudget','sBudget'],['deadline','kDeadline','sDeadline'],['bid','kBid','sBid'],['perf','kPerf','sPerf'],['months','kMonths',null],['days','kDays',null],['place','kPlace','sPlace']];
+function renderFirm(){$('fZy').setAttribute('aria-pressed',S.firm==='zy');$('fXf').setAttribute('aria-pressed',S.firm==='xf')}
+function renderFields(){
+  for(const [k,id,sid] of FK){const el=$(id);if(document.activeElement!==el)el.value=S.f[k]??'';el.classList.toggle('todo',!String(S.f[k]??'').trim()&&k!=='place');
+    if(sid)$(sid).textContent=S.src[k]?'出處 '+S.src[k]:(S.files.length&&k!=='place'?'文件裡沒找到，待補':'')}
+  $('sPeriod').textContent=S.src.period?'出處 '+S.src.period:(S.files.length?'文件裡沒找到契約期間，待補':'');
+  $('yearBtn').hidden=!!(S.f.months&&S.f.days)||!S.files.length;
+}
+function renderFound(){
+  const x=S.x;const ul=$('found');
+  if(!x){ul.innerHTML='<li class="mut">還沒讀檔</li>';$('dItems').hidden=true;return}
+  const li=[];
+  const PL=EST.PER_LABEL;
+  x.freqs.forEach((q,i)=>li.push(`<li><span><b>${esc(q.every||(q.per==='total'?'全期 ':'每'+PL[q.per]+' ')+fmtN(q.n)+' 次')}</b>　${esc(q.src)}<br><small class="mut">${esc(q.file)}</small></span><button class="btn sm" data-addf="${i}">加成工作</button></li>`));
+  x.people.forEach((p,i)=>li.push(`<li><span><b>${p.v} 人</b>　${esc(p.src)}<br><small class="mut">${esc(p.file)}</small></span><button class="btn sm" data-ppl="${i}">每次人數填 ${p.v}</button></li>`));
+  x.weights.forEach((w,i)=>li.push(`<li><span><b>${fmt(w.kg)} 公斤</b>　${esc(w.src)}<br><small class="mut">${esc(w.file)}</small></span><button class="btn sm" data-kg="${i}">填入清運</button></li>`));
+  x.areas.forEach(a=>li.push(`<li><span><b>${fmt(a.v)} ${esc(a.unit)}</b>　${esc(a.src)}<br><small class="mut">${esc(a.file)}</small></span></li>`));
+  ul.innerHTML=li.join('')||'<li class="mut">沒找到次數、人數、重量或面積的句子</li>';
+  $('dItems').hidden=!x.items.length;
+  $('itemsT').innerHTML=x.items.map(i=>`<tr><td>${esc(i.no)}</td><td>${esc(i.name)}</td><td class="r">${esc(i.qty)}</td><td>${esc(i.unit)}</td></tr>`).join('');
+}
+function renderFiles(){
+  $('files').innerHTML=S.files.map(f=>`<li>📄 ${esc(f.name)} <span class="mut">${f.len?'讀到 '+fmt(f.len)+' 字':''}</span>${f.note?`<div class="nt">${esc(f.note)}</div>`:''}</li>`).join('');
+  $('raw').innerHTML=raw.length?raw.map(r=>`<div class="mut">${esc(r.name)}</div><pre class="raw">${esc((r.text||'（沒有字）').slice(0,30000))}</pre>`).join(''):'<p class="mut">'+(S.files.length?'重新整理後原文不會保留，要看原文請再丟一次檔案':'還沒讀檔')+'</p>';
+}
+function rowHTML(r,i){
+  const opts=PERS.map(([v,t])=>`<option value="${v}"${r.per===v?' selected':''}>${t}</option>`).join('');
+  return `<div class="wk" data-i="${i}">
+   <div class="top"><input data-k="name" value="${esc(r.name)}" placeholder="工作名稱" aria-label="工作名稱"><button type="button" class="del" data-del="${i}" aria-label="刪除這項">×</button></div>
+   ${r.src?`<div class="src" style="margin:4px 0 6px">出處 ${esc(r.src)}</div>`:''}
+   <div class="g3">
+    <label>頻率<select data-k="per">${opts}</select></label>
+    <label>每次的次數<input data-k="n" value="${esc(r.n)}" inputmode="decimal"></label>
+    <label>總次數（有寫就用這個）<input data-k="trips" value="${esc(r.trips)}" inputmode="decimal"></label>
+    <label>每次幾人<input data-k="people" value="${esc(r.people)}" inputmode="decimal" class="${r.people?'':'todo'}"></label>
+    <label>每次做幾天<input data-k="days" value="${esc(r.days)}" inputmode="decimal" placeholder="半天填 0.5" class="${r.days?'':'todo'}"></label>
+    <label>機具幾台<input data-k="machines" value="${esc(r.machines)}" inputmode="numeric" placeholder="0"></label>
+   </div>
+   <div class="res" data-res="${i}"></div></div>`;
+}
+function renderRows(){$('rows').innerHTML=S.rows.map(rowHTML).join('')||'<p class="mut">還沒有工作。丟文件會自動帶，也可以自己加。</p>'}
+function renderOthers(){$('others').innerHTML=S.others.map((o,i)=>`<div class="g2" data-o="${i}"><label>費用名稱<input data-ok="name" value="${esc(o.name)}"></label><label>金額（元）<input data-ok="amt" value="${esc(o.amt)}" inputmode="numeric"></label></div>`).join('')}
+function renderSet(){
+  const s=S.set;const m={cDaily:'daily',cPerDay:'perDay',cInjury:'injury',cMach:'mach',cOt:'ot',cWaste:'waste',cMgmt:'mgmt',cProfit:'profit'};
+  for(const id in m){const el=$(id);if(document.activeElement!==el)el.value=s[m[id]]??''}
+  $('cNoWaste').checked=!!s.noWaste;$('cWaste').disabled=!!s.noWaste;
+  $('cWaste').classList.toggle('todo',!s.noWaste&&String(s.waste??'').trim()==='');
+  $('sWaste').textContent=S.src.waste?'出處 '+S.src.waste:(S.files.length?'文件裡沒找到清運重量，待補':'');
+}
+function est(){return{firm:S.firm,months:S.f.months,days:S.f.days,budget:S.f.budget,daily:S.set.daily,perDayOverride:S.set.perDay,injury:+S.set.injury,mach:S.set.mach,otHours:S.set.ot,waste:S.set.waste,wasteNone:S.set.noWaste,mgmt:S.set.mgmt,profit:S.set.profit,rows:S.rows,others:S.others}}
+let last=null;
+function recalc(){
+  const e=est();const c=EST.calc(e);last=c;const L=c.L;
+  $('sLabor').textContent=`自動算是 ${fmt(L.perDay)} 元（月薪 ${fmt(L.monthly)}＋雇主保險勞退 ${fmt(L.extra)}，×12÷${L.workdays} 天）。最低工資一天 ${EST.MIN_DAY}。`+(L.belowMin?'　⚠ 低於最低工資':'');
+  $('laborBox').innerHTML=`<p>實拿 ${fmt(L.daily)} × 26 天 ＝ 月薪 ${fmt(L.monthly)}（投保級距 ${fmt(L.bracket)}）</p>
+   <table><tr><td>勞保＋就保（雇主 7 成）</td><td class="r">${fmt(L.li)}</td></tr><tr><td>職災保險</td><td class="r">${fmt(L.ji)}</td></tr><tr><td>健保</td><td class="r">${fmt(L.hi)}</td></tr><tr><td>勞退 6%</td><td class="r">${fmt(L.pen)}</td></tr><tr><td>工資墊償</td><td class="r">${fmt(L.wage)}</td></tr><tr class="tot"><td>雇主每月另付</td><td class="r">${fmt(L.extra)}</td></tr></table>
+   <p>一年能出工 238 天（扣例假 52、休息日 52、國定假日 16、特休 7）。<br>（${fmt(L.monthly)}＋${fmt(L.extra)}）× 12 ÷ 238 ＝ <b>${fmt(L.perDay)}</b> 元／人天</p>
+   <p>加班：時薪 ${L.hourly}，前 2 小時 ${L.ot1}、第 3–4 小時 ${L.ot2}。2027 年最低工資時薪 ${EST.MIN_HOUR}、月薪 ${fmt(EST.MIN_MONTH)}。</p>`;
+  c.lines.forEach((l,i)=>{const el=document.querySelector(`[data-res="${i}"]`);if(!el)return;
+    if(l.miss){el.className='res miss';el.textContent='待補：'+l.miss.join('、')+(l.trips>0?'（總次數 '+fmt(l.trips)+'）':'')}
+    else{el.className='res';el.textContent=`共 ${fmtN(l.trips)} 次 × ${l.ppl} 人 × ${l.d} 天 ＝ ${fmtN(l.md)} 人天，人工 ${fmt(l.cost)}`+(l.mcost?`，機具 ${fmt(l.mcost)}`:'')}});
+  const B=+String(S.f.budget).replace(/,/g,'');
+  let h='';
+  if(c.ok){
+    h+=`<div class="mut">建議報價（含稅）</div><div class="big">${fmt(c.total)} 元</div>`;
+    if(B>0)h+=`<div class="mut">預算 ${fmt(B)}，是預算的 ${Math.round(c.total/B*100)}%。${c.margin>=0?'照預算全額報，扣掉成本還剩 '+fmt(c.margin)+' 元（未稅）。':'照預算全額報也會賠 '+fmt(-c.margin)+' 元。'}</div>`;
+  }else{
+    h+=`<div class="big" style="color:var(--acc)">還不能算</div>`;
+  }
+  for(const w of c.warns)h+=`<div class="warn">⚠ ${esc(w)}</div>`;
+  if(c.todo.length)h+=`<div class="todos"><b>待補 ${c.todo.length} 項</b><ul>${c.todo.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`;
+  h+=`<table><tr><td>人工 ${fmtN(c.mandays)} 人天 × ${fmt(c.perDay)}</td><td class="r">${fmt(c.labor)}</td></tr>`+
+   (c.ot?`<tr><td>加班費</td><td class="r">${fmt(c.ot)}</td></tr>`:'')+
+   `<tr><td>機具 ${fmtN(c.machDays)} 台天 × ${fmt(c.machDay)}</td><td class="r">${fmt(c.machine)}</td></tr>`+
+   `<tr><td>清運 ${S.set.noWaste?'沒有':fmt(c.kg)+' 公斤 × 17'}</td><td class="r">${fmt(c.waste)}</td></tr>`+
+   c.others.map(o=>`<tr><td>${esc(o.name)}</td><td class="r">${fmt(o.amt)}</td></tr>`).join('')+
+   `<tr class="tot"><td>成本小計</td><td class="r">${fmt(c.direct)}</td></tr>`+
+   `<tr><td>管理費 ${esc(S.set.mgmt)}%</td><td class="r">${fmt(c.mgmt)}</td></tr><tr><td>利潤 ${esc(S.set.profit)}%</td><td class="r">${fmt(c.profit)}</td></tr>`+
+   `<tr class="tot"><td>報價（未稅）</td><td class="r">${fmt(c.pre)}</td></tr><tr><td>營業稅 5%</td><td class="r">${fmt(c.tax)}</td></tr><tr class="tot"><td>報價（含稅）</td><td class="r">${fmt(c.total)}</td></tr>`+
+   `<tr><td class="mut">只算成本（含稅，不賺錢）</td><td class="r mut">${fmt(c.costTax)}</td></tr></table>`;
+  $('res').innerHTML=h;
+  $('barSum').innerHTML=c.ok?`建議報價（含稅）<b>${fmt(c.total)} 元</b>`:`待補 ${c.todo.length} 項<b style="color:var(--acc)">還不能算</b>`;
+  const q={firm:S.firm,project:S.f.name,client:S.f.agency,site:S.f.place,items:EST.quoteItems(e,c),tax:true,
+    notes:`本報價依招標文件估算${S.f.months?'，契約期間 '+S.f.months+' 個月':''}。\n人工以一人一天全額成本 ${c.perDay} 元計（含勞健保、勞退、休假）。\n廢棄物清運以每公斤 17 元計。\n以上金額均為新臺幣。`};
+  const qa=$('bQuote');qa.href=c.ok?'../quote/?q='+EST.b64url(q):'#';qa.style.opacity=c.ok?1:.5;
+}
+function renderAll(){renderFirm();renderFiles();renderFields();renderFound();renderRows();renderOthers();renderSet();recalc()}
+
+/* ---------- 事件 ---------- */
+$('fZy').onclick=$('fXf').onclick=e=>{S.firm=e.currentTarget.dataset.f;save();renderFirm();recalc()};
+$('file').addEventListener('change',e=>{handleFiles([...e.target.files]).catch(err=>{$('busy').style.display='none';toast(err.message||'讀檔失敗')});e.target.value=''});
+const dz=$('drop');
+dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
+dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');handleFiles([...e.dataTransfer.files]).catch(err=>toast(err.message||'讀檔失敗'))});
+for(const [k,id] of FK)$(id).addEventListener('input',e=>{S.f[k]=e.target.value;if(k==='months'&&e.target.value&&!S.f.days)S.f.days=String(Math.round(+e.target.value*30.4375));save();renderFields();recalc()});
+$('bYear').onclick=()=>{S.f.months='12';S.f.days='365';S.src.period=(S.src.period?S.src.period+'；':'')+'你選了照整年度算';save();renderFields();recalc()};
+$('rows').addEventListener('input',e=>{const box=e.target.closest('.wk');const k=e.target.dataset.k;if(!box||!k)return;S.rows[+box.dataset.i][k]=e.target.value;if(k==='people'||k==='days')e.target.classList.toggle('todo',!e.target.value);save();recalc()});
+$('rows').addEventListener('change',e=>{const box=e.target.closest('.wk');const k=e.target.dataset.k;if(!box||!k)return;S.rows[+box.dataset.i][k]=e.target.value;save();recalc()});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;S.rows.splice(+b.dataset.del,1);save();renderRows();recalc()});
+$('bAddRow').onclick=()=>{S.rows.push({name:'',n:'1',per:'month',trips:'',people:'',days:'',machines:''});save();renderRows();recalc();const ins=$('rows').querySelectorAll('.wk .top input');ins[ins.length-1].focus()};
+$('found').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.x)return;
+  if(b.dataset.addf!=null){const q=S.x.freqs[+b.dataset.addf];S.rows.push({name:shortName(q.src),n:fmtN(q.n),per:q.per,trips:'',people:'',days:'',machines:'',src:q.file+'：'+q.src});renderRows();toast('加好了，到第 3 步填人數')}
+  if(b.dataset.ppl!=null){const v=S.x.people[+b.dataset.ppl].v;let n=0;for(const r of S.rows)if(!String(r.people).trim()){r.people=String(v);n++}renderRows();toast(n?'還沒填人數的 '+n+' 項都填 '+v+' 人':'每項都填過人數了')}
+  if(b.dataset.kg!=null){const w=S.x.weights[+b.dataset.kg];S.set.waste=String(Math.round(w.kg));S.set.noWaste=false;S.src.waste=w.file+'：'+w.src;renderSet();toast('清運填 '+fmt(w.kg)+' 公斤')}
+  save();recalc()});
+const SM={cDaily:'daily',cPerDay:'perDay',cInjury:'injury',cMach:'mach',cOt:'ot',cWaste:'waste',cMgmt:'mgmt',cProfit:'profit'};
+for(const id in SM)$(id).addEventListener('input',e=>{S.set[SM[id]]=e.target.value;if(id==='cWaste')S.src.waste=e.target.value?'你填的':S.src.waste;save();renderSet();recalc()});
+$('cNoWaste').onchange=e=>{S.set.noWaste=e.target.checked;save();renderSet();recalc()};
+$('bAddOther').onclick=()=>{S.others.push({name:'',amt:''});save();renderOthers();recalc()};
+$('others').addEventListener('input',e=>{const box=e.target.closest('[data-o]');if(!box)return;S.others[+box.dataset.o][e.target.dataset.ok]=e.target.value;save();recalc()});
+$('bQuote').addEventListener('click',e=>{if(!last||!last.ok){e.preventDefault();toast('還有待補的，補完才能開估價單')}});
+$('bCopy').onclick=async()=>{const c=last;if(!c)return;
+  const L=[`【${S.f.name||'標案'}】${S.firm==='xf'?'鑫富':'展耀'}估價`,`機關：${S.f.agency||'待補'}　預算：${S.f.budget?fmt(+S.f.budget)+' 元':'待補'}　截止：${S.f.deadline||'待補'}`,`契約期間：${S.f.months?S.f.months+' 個月':'待補'}`];
+  for(const l of c.lines)L.push(l.miss?`・${l.label}：待補 ${l.miss.join('、')}`:`・${l.label}：${fmtN(l.trips)} 次 × ${l.ppl} 人 × ${l.d} 天 ＝ ${fmtN(l.md)} 人天`);
+  L.push(`人工 ${fmtN(c.mandays)} 人天 × ${c.perDay} ＝ ${fmt(c.labor)}`,`機具 ${fmt(c.machine)}　清運 ${fmt(c.waste)}　其他 ${fmt(c.otherSum)}`,`成本 ${fmt(c.direct)}　管理費 ${fmt(c.mgmt)}　利潤 ${fmt(c.profit)}`,c.ok?`建議報價 ${fmt(c.total)} 元（含稅）`:`還不能算，待補：${c.todo.join('；')}`);
+  for(const w of c.warns)L.push('⚠ '+w);
+  const t=L.join('\n');try{await navigator.clipboard.writeText(t);toast('已複製，可以貼到 LINE 或 AI 公司')}catch(err){prompt('複製這段文字',t)}};
+$('bReset').onclick=()=>{if(!confirm('清掉這次讀到的文件和填的資料？（日薪、管理費、利潤設定會保留）'))return;const keep=S.set,firm=S.firm;S=JSON.parse(JSON.stringify(DEF));S.firm=firm;S.set=Object.assign(keep,{waste:'',noWaste:false});raw=[];save();renderAll();window.scrollTo(0,0)};
+$('bDemo').onclick=async()=>{
+  const r=await fetch('demo.txt').then(r=>r.ok?r.text():Promise.reject(new Error('範例載入失敗'))).catch(e=>{toast(e.message);return null});if(r==null)return;
+  const parts=r.split(/^=== (.+) ===$/m).slice(1);const got=[];
+  for(let i=0;i<parts.length;i+=2){const name=parts[i].trim(),text=parts[i+1];const rows=/價目表/.test(name)?text.trim().split('\n').map(l=>l.split('\t')):[];got.push({name,kind:'txt',text,rows})}
+  ingest(got,false);
+};
+renderAll();
+})();
+</script>
+</body>
+</html>
