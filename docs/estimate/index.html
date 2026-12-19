@@ -171,8 +171,8 @@ pre.raw{white-space:pre-wrap;word-break:break-all;font-size:12px;max-height:340p
   <div id="others"></div>
   <button type="button" class="btn sm" id="bAddOther">＋ 其他費用（材料、油料、運費…）</button>
   <div class="g2" style="margin-top:10px">
-    <label>管理費 %<input id="cMgmt" inputmode="decimal"></label>
-    <label>利潤 %<input id="cProfit" inputmode="decimal"></label>
+    <label>管理費 %（你定的 5%）<input id="cMgmt" inputmode="decimal"></label>
+    <label>利潤 %（你定的 10%）<input id="cProfit" inputmode="decimal"></label>
   </div>
 </section>
 
@@ -211,10 +211,11 @@ const libs={pdfOpts:{cMapUrl:new URL(LIB+'cmaps/',location.href).href,cMapPacked
   }};
 
 const DEF={firm:'zy',files:[],raw:[],x:null,f:{name:'',agency:'',budget:'',deadline:'',bid:'',perf:'',months:'',days:'',place:''},src:{},
-  rows:[],set:{daily:1800,perDay:'',injury:'0.0025',mach:800,ot:0,waste:'',noWaste:false,mgmt:10,profit:10},others:[]};
+  rows:[],set:{daily:1800,perDay:'',injury:'0.0025',mach:800,ot:0,waste:'',noWaste:false,mgmt:5,profit:10},others:[],rulesV:1};
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
 if(!S||!S.set)S=JSON.parse(JSON.stringify(DEF));
+if(S.rulesV!==1){S.set.mgmt=5;S.set.profit=10;S.rulesV=1}
 const qp=new URLSearchParams(location.search);
 if(qp.get('firm')==='xf'||qp.get('firm')==='zy')S.firm=qp.get('firm');
 let raw=[];
