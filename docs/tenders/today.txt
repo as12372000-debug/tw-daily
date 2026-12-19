@@ -1,5 +1,5 @@
-區公所標案今日清單（2026-12-19 10:41 更新）
-可投未截止 83 件；今天新出現 0 件；3 天內截止 30 件
+區公所標案今日清單（2026-12-19 16:52 更新）
+可投未截止 83 件；今天新出現 0 件；3 天內截止 31 件
 欄位：名稱｜機關｜預算｜截止｜可投公司｜標記｜公告連結
 
 高雄市小港區公所辦公廳舍清潔維護勞務委託案｜高雄市小港區公所｜46.8萬｜115/12/21 08:15｜鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjM1MjY
@@ -14,7 +14,7 @@ Danas-H-06-02-8-(114年7月丹娜絲颱風)桃源區復興里愛玉路旁大排�
 後壁重劃區第七工區H12路改善工程(第一期)等2件工程｜臺南市後壁區公所｜312.4萬｜115/12/21 17:00｜鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTM2NjQ
 高雄市左營區116年度道路零星維修工程(開口契約)｜高雄市左營區公所｜128.0萬｜115/12/21 17:00｜鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTg3NTU
 116年度林園區轄內公共設施建置與維護開口契約｜高雄市林園區公所｜139.1萬｜115/12/21 17:00｜鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjI5ODE
-116年度美濃區美濃湖風景區環境清潔綠美化維護工作｜高雄市美濃區公所｜95.8萬｜115/12/21 17:00｜展耀、鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjYxOTM
+116年度美濃區美濃湖風景區環境清潔綠美化維護工作｜高雄市美濃區公所｜95.8萬｜115/12/21 17:00｜鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjYxOTM
 116年度麻豆區公園及公園用地維護管理(開口契約)｜臺南市麻豆區公所｜145.0萬｜115/12/21 17:00｜展耀、鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjU3MjA
 柳營區八翁里社區活動中心廁所修繕工程｜臺南市柳營區公所｜93.8萬｜115/12/21 17:00｜鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mjc2NDI
 官田區116年度川文山公設維護管理開口契約｜臺南市官田區公所｜40.0萬｜115/12/21 17:00｜展耀、鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mjg2MTg
@@ -32,7 +32,7 @@ Danas-H-06-02-8-(114年7月丹娜絲颱風)桃源區復興里愛玉路旁大排�
 北門區保吉里蚵寮段1363-1水門改善工程｜臺南市北門區公所｜98.2萬｜115/12/22 09:15｜鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjU0NTk
 佳里公園及公園大道綠地維護管理（開口契約)｜臺南市佳里區公所｜300.7萬｜115/12/22 09:30｜展耀、鑫富｜3天內截止、需：廢棄物清除許可｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTg2NjI
 中榮里89之10號前側溝新建工程｜臺南市安定區公所｜56.7萬｜115/12/22 10:00｜鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzAyNDA
-關廟區五甲里五慧街72巷道路排水改善工程｜臺南市關廟區公所｜43.5萬｜115/12/22 12:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzAyOTE
+關廟區五甲里五慧街72巷道路排水改善工程｜臺南市關廟區公所｜43.5萬｜115/12/22 12:00｜鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzAyOTE
 學甲區寶發路與中正南路口排水改善工程｜臺南市學甲區公所｜269.6萬｜115/12/22 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTkwNDg
 115年0625豪雨東山區水雲里南106線(5K+600)道路災害復建工程｜臺南市東山區公所｜373.5萬｜115/12/22 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTU1Mzg
 115年0625豪雨東山區大客里南99-1線2K+700(姑娘廟旁)道路災後復建工程｜臺南市東山區公所｜384.1萬｜115/12/22 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjE4Mjk
