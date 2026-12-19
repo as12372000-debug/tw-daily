@@ -283,11 +283,18 @@ def needs_of(qual):
     return out
 
 
-def region_of(unit):
+def region_of(unit, place=""):
     for k, v in CFG["regions"].items():
-        if re.search(v["pattern"], unit or ""):
+        if re.search(v["pattern"], unit or "") and (not v.get("place") or re.search(v["place"], f"{unit or ''} {place or ''}")):
             return k
     return "T"
+
+
+def short_unit(u):
+    u = re.sub(r"^(臺南市|高雄市)(?=.+區公所$)", "", u or "")
+    u = re.sub(r"^臺南市政府", "台南市", u)
+    u = re.sub(r"^高雄市政府", "高雄市", u)
+    return re.sub(r"^財政部國有財產署", "國產署", u)
 
 
 def render_page(tpl, data, title="", force="", head=""):
@@ -353,7 +360,7 @@ def build(state):
         needs = needs_of(t.get("qual"))
         firms = {k: v for k, v in firms.items()
                  if not set(needs) & set(CFG["firms"][k].get("lacks", []))}
-        rg = region_of(t.get("unit", ""))
+        rg = region_of(t.get("unit", ""), t.get("place", ""))
         firms = {k: v for k, v in firms.items()
                  if rg in CFG["firms"][k].get("region_order", CFG["default_region_order"])}
         if not firms:
@@ -364,7 +371,7 @@ def build(state):
             continue
         rows.append({**t, "key": key, "firms": firms, "basis": basis,
                      "dl": dl.isoformat() if dl else "", "closed": closed,
-                     "band": band_of(t.get("budget")), "new": t.get("first_seen") == TODAY, "needs": needs})
+                     "band": band_of(t.get("budget")), "rg": rg, "new": t.get("first_seen") == TODAY, "needs": needs})
     keep_days = CFG.get("archive_days", 14)
     cutoff = (NOW - dt.timedelta(days=keep_days)).isoformat()
     rows = [r for r in rows if not r["closed"] or (r["dl"] or r.get("closed", "")) >= cutoff[:10]]
@@ -380,7 +387,7 @@ def build(state):
         "units": CFG["units_label"],
         "rows": [{k: r.get(k) for k in ("unit", "job", "title", "budget", "deadline", "open_time", "bond", "place",
                                         "category", "method", "url", "firms", "basis", "dl", "closed", "band", "new",
-                                        "first_seen", "qual", "closed_why", "pending", "needs")} for r in rows],
+                                        "first_seen", "qual", "closed_why", "pending", "needs", "rg")} for r in rows],
     }
     tpl = (ROOT / "tenders_template.html").read_text(encoding="utf-8")
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -415,7 +422,7 @@ def build(state):
         widget = {"firm": app["title"], "updated": data["updated"], "days": wdays, "page": f"{app['slug']}/",
                   "counts": {"open": len(open_rows), "soon": sum(1 for r in open_rows if r["dl"] < soon_cut),
                              "new": sum(1 for r in open_rows if r["new"])},
-                  "items": [{"title": re.sub(r"^(臺南市|高雄市)", "", re.sub(r"^[（(]?1\d\d[)）]?(年度|年)?", "", r["title"] or "")).strip() or r["title"], "unit": re.sub(r"^(臺南市|高雄市)", "", r["unit"] or ""),
+                  "items": [{"title": re.sub(r"^(臺南市|高雄市)", "", re.sub(r"^[（(]?1\d\d[)）]?(年度|年)?", "", r["title"] or "")).strip() or r["title"], "unit": short_unit(r["unit"]),
                              "amount": wan_txt(r["budget"]), "dl": r["dl"], "new": r["new"],
                              "needs": "、".join(r.get("needs") or []), "url": r["url"]}
                             for r in sorted(open_rows, key=lambda r: r["dl"])]}
@@ -452,7 +459,7 @@ def notify(state, data, test=False):
         def line(r):
             b = r["budget"]
             amt = "金額未公開" if b is None else f"{b / 10000:,.0f}萬" if b >= 1000000 else f"{b / 10000:.1f}萬"
-            unit = re.sub(r"^(臺南市|高雄市)", "", r["unit"] or "")
+            unit = short_unit(r["unit"])
             return f"• {r['title']}｜{unit}｜{amt}｜截止 {r['deadline'] or '看公告'}"
         msg = []
         if new:

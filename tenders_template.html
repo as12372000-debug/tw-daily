@@ -105,9 +105,9 @@ function ms(r){return r.dl?new Date(r.dl)-now:null}
 function left(r){const m=ms(r);if(m==null)return"";if(m<0)return"已截止";const d=Math.floor(m/86400000),h=Math.floor(m%86400000/3600000);return d>0?`剩 ${d} 天`:`剩 ${h} 小時`}
 function lcls(r){const m=ms(r);return m==null||m<0?"":m<SOON_MS?" hot":m<7*86400000?" warm":""}
 function dshort(s){const m=/(\d+)\/(\d+)\/(\d+)\s*(\d+:\d+)?/.exec(s||"");return m?`${+m[2]}/${+m[3]}${m[4]?" "+m[4]:""}`:(s||"看公告")}
-function short(u){return(u||"").replace(/^臺南市|^高雄市/,"")}
+function short(u){return(u||"").replace(/^(臺南市|高雄市)(?=.+區公所$)/,"").replace(/^臺南市政府/,"台南市").replace(/^高雄市政府/,"高雄市").replace(/^財政部國有財產署/,"國產署")}
 function vis(r){return!firm||r.firms[firm]}
-function reg(r){for(const[k,v]of Object.entries(D.regions))if(new RegExp(v.pattern).test(r.unit))return k;return"T"}
+function reg(r){if(r.rg&&D.regions[r.rg])return r.rg;for(const[k,v]of Object.entries(D.regions))if(new RegExp(v.pattern).test(r.unit))return k;return"T"}
 function ro(){return(firm&&D.firms[firm].region_order)||D.region_order}
 function id(r){return"c"+D.rows.indexOf(r)}
 function inBand(r){return band<0||r.band===band}
