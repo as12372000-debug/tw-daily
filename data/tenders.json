@@ -4480,7 +4480,7 @@
    "announce": "115/11/27",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MDMwMjY",
    "last_type": "經公開評選或公開徵求之限制性招標公告",
-   "fetched": "2026-12-18"
+   "fetched": "2026-12-19"
   },
   "3.95.75|115110503": {
    "first_seen": "2026-12-13",
@@ -4541,7 +4541,7 @@
    "announce": "115/11/27",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MDE5Nzc",
    "last_type": "公開取得報價單或企劃書公告",
-   "fetched": "2026-12-18"
+   "fetched": "2026-12-19"
   },
   "3.95.81|115C008": {
    "first_seen": "2026-12-13",
@@ -5944,7 +5944,7 @@
    "announce": "115/11/27",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzEzODgxMjU",
    "last_type": "公開取得報價單或企劃書公告",
-   "fetched": "2026-12-18"
+   "fetched": "2026-12-19"
   },
   "3.97.72|1150319d05": {
    "first_seen": "2026-12-13",
@@ -7170,7 +7170,7 @@
    "announce": "115/11/27",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzEzOTYwODg",
    "last_type": "公開取得報價單或企劃書公告",
-   "fetched": "2026-12-18"
+   "fetched": "2026-12-19"
   },
   "3.97.53|11530": {
    "first_seen": "2026-12-13",
@@ -7189,7 +7189,7 @@
    "announce": "115/11/27",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzEzOTYyOTU",
    "last_type": "公開取得報價單或企劃書公告",
-   "fetched": "2026-12-18"
+   "fetched": "2026-12-19"
   },
   "3.97.52|g116003": {
    "first_seen": "2026-12-13",
@@ -8741,5 +8741,5 @@
    "fetched": "2026-12-19"
   }
  },
- "updated": "2026-12-19T09:21:21.707081+08:00"
+ "updated": "2026-12-19T10:41:58.542980+08:00"
 }
