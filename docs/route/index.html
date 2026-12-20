@@ -76,6 +76,9 @@ textarea{min-height:64px}
 .gpsmsg.err{border-color:var(--red)}
 .gpsmsg b{color:var(--red)}
 .gpsmsg button{float:right;background:#f5f5f4;border-radius:10px;min-height:36px;padding:0 10px;margin-left:8px}
+.desc{white-space:pre-wrap;font:15px/1.6 inherit;font-family:inherit;background:#fafaf9;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0 12px;max-height:45vh;overflow:auto}
+.prog{height:8px;background:#f5f5f4;border-radius:4px;overflow:hidden;display:none;margin:6px 0}
+.prog i{display:block;height:100%;width:0;background:var(--red)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--st) + 80px);z-index:2000;background:rgba(28,25,23,.92);color:#fff;padding:10px 16px;border-radius:14px;font-size:15px;max-width:90%;text-align:center;display:none}
 .mk{font-style:normal;width:34px;height:34px;border-radius:50%;color:#fff;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.5)}
 .mk-lab{position:absolute;left:50%;top:36px;transform:translateX(-50%);white-space:nowrap;background:rgba(255,255,255,.92);color:#111;font-size:13px;font-weight:700;padding:1px 6px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
@@ -126,6 +129,7 @@ body:not(.view) .view-only{display:none!important}
     <div class="row">
       <button class="big go" id="bRec">● 開始記錄</button>
       <button class="big" id="bMark">📍 加標記</button>
+      <button class="big" id="bDesc">🛣 路名</button>
     </div>
     <div class="row">
       <button class="big" id="bDraw">✏️ 手動畫</button>
@@ -164,6 +168,7 @@ body:not(.view) .view-only{display:none!important}
     <div class="row">
       <button class="big blue" id="vFollow">◎ 跟著我走</button>
       <button class="big" id="vList">📋 站點</button>
+      <button class="big" id="vDesc">🛣 路名</button>
     </div>
     <div class="row">
       <button class="big" id="vSave">存到我的路線</button>
@@ -201,6 +206,17 @@ body:not(.view) .view-only{display:none!important}
   <p class="hint">長按 QR 碼可以存成圖片，印在海報上給大家掃。</p>
   <div class="linkbox" id="sLink"></div>
   <p class="hint" id="sInfo"></p>
+</div></div>
+
+<!-- 路名說明 -->
+<div class="sheet" id="shDesc"><div class="box">
+  <h2><span>路線說明（經過的路名）</span><button class="x" data-close>✕</button></h2>
+  <p class="hint" id="dStat" style="text-align:left"></p>
+  <div class="prog" id="dProg"><i></i></div>
+  <pre class="desc" id="dText"></pre>
+  <div class="row"><button class="big pri" id="dCopy">複製文字（貼 LINE）</button><button class="big" id="dGo">查路名</button></div>
+  <div class="row"><button class="big" id="dGoogle">用 Google 地圖對照</button></div>
+  <p class="hint" style="text-align:left;margin-top:10px">路名是依照路線上每隔幾十公尺的位置，用 OpenStreetMap 地圖資料查出來的，路口附近偶爾會抓到旁邊的路，發出去前請看一下。Google 地圖對照是用路線上幾個點讓 Google 自己找路，走法可能跟你們的不完全一樣。</p>
 </div></div>
 
 <!-- 站點清單（觀看） -->
@@ -505,6 +521,7 @@ $('#fImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;const txt=a
 /* ---------- 分享 ---------- */
 async function shareLink(r){let tol=2,url='';const base=location.origin+location.pathname;
   for(let k=0;k<8;k++){const o={v:1,n:r.name,s:r.segs.map(s=>encPl(simplify(s,tol))),m:r.marks.map(m=>[Math.round(m.lat*1e5)/1e5,Math.round(m.lng*1e5)/1e5,m.type,m.name||'',m.note||''])};
+    if(r.desc&&r.desc.sig===routeSig(r))o.d=r.desc.runs;
     url=base+'#r='+await zip(JSON.stringify(o));if(url.length<=2300)break;tol*=1.6}
   return {url,tol}}
 let lastUrl='';
@@ -538,10 +555,71 @@ $('#vItems').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;cons
 $('#vSave').onclick=()=>{const r=JSON.parse(JSON.stringify(R));r.id=uid();r.created=r.updated=Date.now();let d=JSON.parse(localStorage.getItem(KEY)||'null')||{cur:null,routes:{}};
   d.routes[r.id]=r;d.cur=r.id;localStorage.setItem(KEY,JSON.stringify(d));toast('已存到你的路線，打開後可以修改',3000);setTimeout(()=>{location.href=location.pathname},1200)};
 
+/* ---------- 路名說明 ---------- */
+function routeSig(r){let n=0,d=0;r.segs.forEach(s=>{n+=s.length;for(let i=1;i<s.length;i++)d+=hav(s[i-1],s[i])});return r.segs.length+':'+n+':'+Math.round(d)}
+const GEOKEY=KEY+'.geo';let geoCache={};try{geoCache=JSON.parse(localStorage.getItem(GEOKEY))||{}}catch(e){}
+let descBusy=false,descStop=false;
+function samplePoints(){const pts=allPts();if(pts.length<2)return[];buildCum();const total=cum[cum.length-1];
+  let step=40;if(total/step>300)step=total/300;const out=[];let i=1;
+  for(let a=0;a<=total;a+=step){while(i<cum.length-1&&cum[i]<a)i++;const seg=cum[i]-cum[i-1]||1,f=Math.max(0,Math.min(1,(a-cum[i-1])/seg));
+    out.push({a,ll:[pts[i-1][0]+(pts[i][0]-pts[i-1][0])*f,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*f]})}
+  out.push({a:total,ll:[pts[pts.length-1][0],pts[pts.length-1][1]]});return out}
+async function roadAt(ll){const k=ll[0].toFixed(4)+','+ll[1].toFixed(4);if(k in geoCache)return geoCache[k];
+  const u=`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${ll[0].toFixed(6)}&lon=${ll[1].toFixed(6)}&zoom=17&addressdetails=1&accept-language=zh-TW`;
+  const r=await fetch(u,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('查詢失敗 '+r.status);const j=await r.json();const a=j.address||{};
+  const name=(a.road||a.pedestrian||a.footway||a.path||a.square||a.neighbourhood||j.name||'').trim();
+  geoCache[k]=name;try{localStorage.setItem(GEOKEY,JSON.stringify(geoCache))}catch(e){}return name}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function buildDesc(){if(descBusy)return;const sm=samplePoints();if(!sm.length){toast('還沒有路線');return}
+  descBusy=true;descStop=false;$('#dGo').textContent='停止';$('#dProg').style.display='block';
+  const names=[];let fail=0;
+  for(let i=0;i<sm.length;i++){if(descStop)break;const k=sm[i].ll[0].toFixed(4)+','+sm[i].ll[1].toFixed(4),cached=k in geoCache;
+    $('#dStat').textContent=`查路名中… ${i+1} / ${sm.length}（約剩 ${Math.ceil((sm.length-i)*1.1)} 秒，畫面請保持開著）`;$('#dProg i').style.width=(100*(i+1)/sm.length)+'%';
+    try{names.push(await roadAt(sm[i].ll))}catch(e){names.push('');fail++}
+    if(!cached)await sleep(1100)}
+  descBusy=false;$('#dGo').textContent='重新查路名';$('#dProg').style.display='none';
+  if(descStop){$('#dStat').textContent='已停止，沒有更新。';return}
+  // 合併成連續路段
+  let runs=[];names.forEach((n,i)=>{const a=sm[i].a;if(!n)return;const last=runs[runs.length-1];if(last&&last.n===n){last.b=a;last.c++}else runs.push({n,a,b:a,c:1})});
+  // 路口雜訊：只出現一次、而且前後是同一條路的，併回去；只出現一次的短段也拿掉（頭尾除外）
+  for(let pass=0;pass<2;pass++){const out=[];runs.forEach((r,i)=>{const prev=out[out.length-1],next=runs[i+1];
+      if(r.c===1&&i>0&&i<runs.length-1&&prev){if(next&&prev.n===next.n){prev.b=r.b;return}if(pass===1)return}
+      if(prev&&prev.n===r.n){prev.b=r.b;prev.c+=r.c}else out.push({...r})});runs=out}
+  // 各段改成首尾相接
+  const total=cum[cum.length-1];runs.forEach((r,i)=>{r.a=i?runs[i-1].b2:0;r.b2=i<runs.length-1?(r.b+runs[i+1].a)/2:total});
+  R.desc={sig:routeSig(R),runs:runs.map(r=>[r.n,Math.round(r.a),Math.round(r.b2)]),at:Date.now()};save(1);
+  $('#dStat').textContent=fail?`完成，但有 ${fail} 個點查不到（網路不穩），可以再按一次重新查路名。`:'完成，請看一下有沒有抓錯的路名。';renderDesc()}
+function descText(){const d=R.desc;if(!d)return'';const total=routeLen();const ms=marksAlong();
+  const lines=[`【${R.name}】`,`全長約 ${fmtD(total)}`+(ms.length?`，沿途 ${ms.length} 站`:''),''];
+  const first=ms.filter(x=>x.a<=(d.runs[0]?d.runs[0][1]+20:20));
+  lines.push('起點：'+(d.runs[0]?d.runs[0][0]:'')+(first.length?'（'+first.map(x=>stopName(x.m)).join('、')+'）':''));
+  lines.push('');
+  const used=new Set(first.map(x=>x.m.id));
+  d.runs.forEach((r,i)=>{lines.push(`${i+1}. ${r[0]}　約 ${fmtD(r[2]-r[1])}`);
+    ms.forEach(x=>{if(used.has(x.m.id))return;const last=i===d.runs.length-1;if(x.a>=r[1]&&(x.a<r[2]||last)){used.add(x.m.id);lines.push(`　　▸ ${stopName(x.m)}`)}})});
+  lines.push('');const lastRun=d.runs[d.runs.length-1];lines.push('終點：'+(lastRun?lastRun[0]:''));
+  lines.push('');lines.push('路線簡圖：'+d.runs.map(r=>r[0]).join(' → '));
+  return lines.join('\n')}
+function stopName(m){const t=TYPE(m.type);return (m.name?t.n+'：'+m.name:t.n)+(m.note?'（'+m.note+'）':'')}
+function renderDesc(){const d=R.desc,ok=d&&d.sig===routeSig(R);
+  if(d&&!ok&&!d.shared){$('#dText').textContent=descText();$('#dStat').textContent='路線改過了，下面是舊的說明，請按「重新查路名」更新。'}
+  else if(d){$('#dText').textContent=descText();if(!descBusy&&!$('#dStat').textContent)$('#dStat').textContent=''}
+  else{$('#dText').textContent='還沒查過路名。按「查路名」開始（每個點約 1 秒，1 公里大約 30 秒）。'}
+  $('#dGo').textContent=d?'重新查路名':'查路名'}
+function openDesc(){$('#dStat').textContent='';renderDesc();show('#shDesc');if(!R.desc&&allPts().length>1)buildDesc()}
+$('#bDesc').onclick=openDesc;$('#vDesc').onclick=openDesc;
+$('#dGo').onclick=()=>{if(descBusy){descStop=true;return}buildDesc()};
+$('#dCopy').onclick=async()=>{const t=$('#dText').textContent;if(!R.desc){toast('還沒有路名說明');return}
+  try{await navigator.clipboard.writeText(t);toast('已複製，可以到 LINE 貼上')}catch(e){if(navigator.share){try{await navigator.share({text:t})}catch(x){}}else prompt('長按複製',t)}};
+$('#dGoogle').onclick=()=>{const pts=allPts();if(pts.length<2){toast('還沒有路線');return}buildCum();const total=cum[cum.length-1];
+  const f=p=>p[0].toFixed(6)+','+p[1].toFixed(6);const wp=[];let j=0;
+  for(let k=1;k<=8;k++){const a=total*k/9;while(j<cum.length-1&&cum[j]<a)j++;wp.push(f(pts[j]))}
+  window.open(`https://www.google.com/maps/dir/?api=1&origin=${f(pts[0])}&destination=${f(pts[pts.length-1])}&waypoints=${encodeURIComponent(wp.join('|'))}&travelmode=walking`,'_blank')};
+
 /* ---------- 開始 ---------- */
 (async function init(){const h=location.hash;
   if(h.startsWith('#r=')){try{const o=JSON.parse(await unzip(h.slice(3)));VIEW=true;document.body.classList.add('view');
-      R={id:'view',name:o.n||'廟會路線',segs:o.s.map(s=>decPl(s)),marks:(o.m||[]).map(a=>({id:uid(),lat:a[0],lng:a[1],type:a[2],name:a[3],note:a[4]})),created:0,updated:0}}
+      R={id:'view',name:o.n||'廟會路線',segs:o.s.map(s=>decPl(s)),marks:(o.m||[]).map(a=>({id:uid(),lat:a[0],lng:a[1],type:a[2],name:a[3],note:a[4]})),created:0,updated:0};if(o.d)R.desc={sig:routeSig(R),runs:o.d,shared:1}}
     catch(e){alert('這個路線連結壞掉了或不完整，請請對方重新傳一次。');history.replaceState(null,'',location.pathname)}}
   if(!VIEW){R=db.routes[db.cur]||Object.values(db.routes)[0]||newRoute();db.cur=R.id;save(1)}
   draw();setMode('main');
