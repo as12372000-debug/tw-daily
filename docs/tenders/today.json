@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-20 09:00",
+ "updated": "2026-12-20 10:24",
  "count": 125,
  "new_today": 0,
- "closing_3days": 63,
+ "closing_3days": 66,
  "items": [
   {
    "title": "高雄市小港區公所辦公廳舍清潔維護勞務委託案",
@@ -1040,7 +1040,7 @@
    ],
    "needs": [],
    "new_today": false,
-   "closing_3days": false,
+   "closing_3days": true,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTg1Mjg"
   },
   {
@@ -1057,7 +1057,7 @@
    ],
    "needs": [],
    "new_today": false,
-   "closing_3days": false,
+   "closing_3days": true,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTkzMTU"
   },
   {
@@ -1074,7 +1074,7 @@
    ],
    "needs": [],
    "new_today": false,
-   "closing_3days": false,
+   "closing_3days": true,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjAxNzk"
   },
   {

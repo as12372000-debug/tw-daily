@@ -1,5 +1,5 @@
-區公所標案今日清單（2026-12-20 09:00 更新）
-可投未截止 125 件；今天新出現 0 件；3 天內截止 63 件
+區公所標案今日清單（2026-12-20 10:24 更新）
+可投未截止 125 件；今天新出現 0 件；3 天內截止 66 件
 欄位：名稱｜機關｜預算｜截止｜可投公司｜標記｜公告連結
 
 高雄市小港區公所辦公廳舍清潔維護勞務委託案｜高雄市小港區公所｜46.8萬｜115/12/21 08:15｜鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjM1MjY
@@ -65,9 +65,9 @@ Danas-H-06-02-8-(114年7月丹娜絲颱風)桃源區復興里愛玉路旁大排�
 116年度玉井區路樹及綠地植栽管理維護勞務開口契約｜臺南市玉井區公所｜127.4萬｜115/12/22 17:00｜展耀、鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzE1NDY
 116年安平區政園區環境清潔維護委外案｜臺南市安平區公所｜186.0萬｜115/12/23 09:00｜展耀、鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTgyMDQ
 杉林區新庄里司馬路106巷(份尾段 1014地號)擋土牆損壞等3案災害復建工程｜高雄市杉林區公所｜664.6萬｜115/12/23 09:00｜鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTkzMDY
-溪頂溪東聯合活動中心污水系統整建工程｜臺南市安南區公所｜202.7萬｜115/12/23 10:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTg1Mjg
-116年度臺南市安南區鄰里公園環境維護、樹木修剪、設備修復及災害緊急搶險工程(開口契約)-(安中路以北)｜臺南市安南區公所｜493.9萬｜115/12/23 10:00｜展耀、鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTkzMTU
-116年度臺南市安南區鄰里公園環境維護、樹木修剪、設備修復及災害緊急搶險工程(開口契約)-(安中路以南)｜臺南市安南區公所｜395.1萬｜115/12/23 10:00｜展耀、鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjAxNzk
+溪頂溪東聯合活動中心污水系統整建工程｜臺南市安南區公所｜202.7萬｜115/12/23 10:00｜鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTg1Mjg
+116年度臺南市安南區鄰里公園環境維護、樹木修剪、設備修復及災害緊急搶險工程(開口契約)-(安中路以北)｜臺南市安南區公所｜493.9萬｜115/12/23 10:00｜展耀、鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTkzMTU
+116年度臺南市安南區鄰里公園環境維護、樹木修剪、設備修復及災害緊急搶險工程(開口契約)-(安中路以南)｜臺南市安南區公所｜395.1萬｜115/12/23 10:00｜展耀、鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjAxNzk
 116年度茄萣區公園、綠地、兒童遊戲場及其他開放空間清潔維護工作(開口契約)｜高雄市茄萣區公所｜120.0萬｜115/12/23 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mjg5MTc
 山上區平陽里汪清輝宅前排水改善工程｜臺南市山上區公所｜17.2萬｜115/12/23 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzA4MzE
 山上區明和里86號至98號路面改善工程｜臺南市山上區公所｜143.1萬｜115/12/23 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzI0Mzg
