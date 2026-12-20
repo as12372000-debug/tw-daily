@@ -72,6 +72,10 @@ textarea{min-height:64px}
 .help li{margin:6px 0}
 .help{padding-left:20px;margin:6px 0}
 .note{background:#fef3c7;border-radius:12px;padding:10px 12px;font-size:15px}
+.gpsmsg{position:fixed;left:10px;right:72px;top:calc(var(--st) + 70px);z-index:700;background:#fff;border-left:6px solid var(--blue);border-radius:12px;padding:10px 12px;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.3);display:none}
+.gpsmsg.err{border-color:var(--red)}
+.gpsmsg b{color:var(--red)}
+.gpsmsg button{float:right;background:#f5f5f4;border-radius:10px;min-height:36px;padding:0 10px;margin-left:8px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--st) + 80px);z-index:2000;background:rgba(28,25,23,.92);color:#fff;padding:10px 16px;border-radius:14px;font-size:15px;max-width:90%;text-align:center;display:none}
 .mk{font-style:normal;width:34px;height:34px;border-radius:50%;color:#fff;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.5)}
 .mk-lab{position:absolute;left:50%;top:36px;transform:translateX(-50%);white-space:nowrap;background:rgba(255,255,255,.92);color:#111;font-size:13px;font-weight:700;padding:1px 6px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
@@ -239,6 +243,7 @@ body:not(.view) .view-only{display:none!important}
   <div class="row" style="margin-top:14px"><button class="big pri" data-close>知道了</button></div>
 </div></div>
 
+<div class="gpsmsg" id="gpsMsg"></div>
 <div class="toast" id="toast"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -352,20 +357,24 @@ $('#bUndo').onclick=undo;
 const geo={id:null,last:null,meMk:null,accC:null,follow:false,want:false};
 function geoNeed(){const need=rec.on||geo.want;if(need&&geo.id===null){
     if(!navigator.geolocation){toast('這個瀏覽器不能定位');return}
+    if(!geo.last)gpsMsg('正在找你的位置…手機問「允許取用位置」時請按<b>允許</b>。');
     geo.id=navigator.geolocation.watchPosition(onPos,onPosErr,{enableHighAccuracy:true,maximumAge:0,timeout:20000})}
   else if(!need&&geo.id!==null){navigator.geolocation.clearWatch(geo.id);geo.id=null}}
-function onPosErr(e){if(e.code===1){toast('沒有定位權限。請到 設定→隱私權與安全性→定位服務→Safari 網站 開啟，再重新整理',6000);if(rec.on)recStop(true);geo.want=false;geoNeed();$('#bMe').classList.remove('on')}
-  else if(e.code===3){}else toast('暫時抓不到 GPS，請到空曠處')}
-function onPos(p){const c=p.coords,ll=[c.latitude,c.longitude];geo.last={ll,acc:c.accuracy,t:Date.now()};
+function gpsMsg(html,err){const e=$('#gpsMsg');if(!html){e.style.display='none';return}e.className='gpsmsg'+(err?' err':'');e.innerHTML='<button onclick="this.parentNode.style.display=\'none\'">關閉</button>'+html;e.style.display='block'}
+function onPosErr(e){if(e.code===1){if(rec.on)recStop(true);geo.want=false;geo.follow=false;geoNeed();$('#bMe').classList.remove('on');
+    gpsMsg('<b>手機不讓這個網頁定位。</b><br>iPhone：設定 → 隱私權與安全性 → 定位服務 → 打開定位服務，再點 <b>Safari 網站</b> → 選「使用 App 期間」或「詢問」，並打開<b>精確位置</b>。<br>改好後回來<b>重新整理</b>這頁，跳出詢問時按「允許」。<br><small>從 LINE 打開的話，也要在 設定 → LINE → 位置 打開。</small>',true)}
+  else if(e.code===3){if(!geo.last)gpsMsg('還在找你的位置…請到空曠處、等幾秒。')}
+  else gpsMsg('暫時抓不到 GPS（可能在室內），請到空曠處等一下。',true)}
+function onPos(p){const c=p.coords,ll=[c.latitude,c.longitude],first=!geo.last;geo.last={ll,acc:c.accuracy,t:Date.now()};if(first)gpsMsg('');
   $('#sAcc').textContent=Math.round(c.accuracy)+' m';$('#sAcc').style.color=c.accuracy<=15?'#15803d':c.accuracy<=35?'#ca8a04':'#dc2626';
   if(!geo.meMk){geo.accC=L.circle(ll,{radius:c.accuracy,color:'#2563eb',weight:1,fillOpacity:.1,interactive:false}).addTo(map);
     geo.meMk=L.marker(ll,{icon:L.divIcon({className:'',iconSize:[20,20],iconAnchor:[10,10],html:'<div class="me"></div>'}),interactive:false,zIndexOffset:1000}).addTo(map)}
   else{geo.meMk.setLatLng(ll);geo.accC.setLatLng(ll).setRadius(c.accuracy)}
-  if(geo.follow)map.panTo(ll,{animate:true});
+  if(geo.follow){if(first||map.getZoom()<16)map.setView(ll,Math.max(map.getZoom(),17));else map.panTo(ll,{animate:true})}
   if(rec.on)recAdd(ll,c.accuracy);
   if(VIEW)navInfo(ll)}
-function meToggle(followBtn){if(!geo.want||!geo.follow){geo.want=true;geo.follow=true;geoNeed();if(geo.last)map.setView(geo.last.ll,Math.max(map.getZoom(),17));toast('定位中…藍點是你');}
-  else{geo.follow=false;if(!rec.on){geo.want=false;geoNeed();if(geo.meMk){map.removeLayer(geo.meMk);map.removeLayer(geo.accC);geo.meMk=null}$('#nav').style.display='none'}}
+function meToggle(){if(!geo.follow){geo.want=true;geo.follow=true;geoNeed();if(geo.last)map.setView(geo.last.ll,Math.max(map.getZoom(),17));else toast('定位中…藍點是你')}
+  else geo.follow=false;
   $('#bMe').classList.toggle('on',geo.follow);$('#vFollow').textContent=geo.follow?'■ 停止跟隨':'◎ 跟著我走'}
 $('#bMe').onclick=()=>meToggle();$('#vFollow').onclick=()=>meToggle();
 map.on('dragstart',()=>{if(geo.follow){geo.follow=false;$('#bMe').classList.remove('on');$('#vFollow').textContent='◎ 跟著我走'}});
@@ -378,7 +387,7 @@ function recStart(){if(VIEW)return;snap();rec.on=true;rec.newSeg=true;document.b
   $('#bRec').className='big stop';$('#bRec').textContent='■ 結束記錄';geo.follow=true;$('#bMe').classList.add('on');geoNeed();wakeOn();
   if(geo.last)map.setView(geo.last.ll,Math.max(map.getZoom(),17));
   toast('開始記錄！螢幕請保持亮著、不要切到別的 App',4000);setModeBtns()}
-function recStop(silent){rec.on=false;geo.follow=false;geo.want=false;$('#bMe').classList.remove('on');document.body.classList.remove('recording');$('#bRec').className='big go';$('#bRec').textContent='● 繼續記錄';
+function recStop(silent){rec.on=false;geo.follow=false;$('#bMe').classList.remove('on');document.body.classList.remove('recording');$('#bRec').className='big go';$('#bRec').textContent='● 繼續記錄';
   wakeOff();geoNeed();save(1);draw();setModeBtns();if(!silent)toast('已結束並存好。走錯的地方可以用 ✂️ 剪掉一段',4000)}
 function recAdd(ll,acc){if(acc>40)return;const t=Math.round(Date.now()/1000);
   if(rec.newSeg||!R.segs.length){R.segs.push([[ll[0],ll[1],t]]);rec.newSeg=false;draw();save();return}
@@ -536,7 +545,8 @@ $('#vSave').onclick=()=>{const r=JSON.parse(JSON.stringify(R));r.id=uid();r.crea
     catch(e){alert('這個路線連結壞掉了或不完整，請請對方重新傳一次。');history.replaceState(null,'',location.pathname)}}
   if(!VIEW){R=db.routes[db.cur]||Object.values(db.routes)[0]||newRoute();db.cur=R.id;save(1)}
   draw();setMode('main');
-  if(!fitRoute()&&!VIEW){geo.want=true;geo.follow=true;$('#bMe').classList.add('on');geoNeed()}
+  // 一打開就定位：顯示藍點；沒有路線時直接跳到你的位置
+  const hasRoute=fitRoute();geo.want=true;geo.follow=!hasRoute;$('#bMe').classList.toggle('on',geo.follow);geoNeed();
   if(VIEW){buildCum()}
   else{if(R.segs.length)$('#bRec').textContent='● 繼續記錄'}
   if(!VIEW&&!localStorage.getItem(KEY+'.help')){localStorage.setItem(KEY+'.help','1');show('#shHelp')}
