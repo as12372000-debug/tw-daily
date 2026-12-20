@@ -171,6 +171,7 @@ body:not(.view) .view-only{display:none!important}
       <button class="big" id="vDesc">🛣 路名</button>
     </div>
     <div class="row">
+      <button class="big" id="vReset">↺ 重設進度</button>
       <button class="big" id="vSave">存到我的路線</button>
       <button class="big pri" id="vShare">⤴ 轉傳</button>
     </div>
@@ -241,6 +242,7 @@ body:not(.view) .view-only{display:none!important}
   <div class="view-only">
     <ol class="help">
       <li>紅線是路線，箭頭是前進方向。</li>
+      <li>你走過的那段會自動收起來（只留淡淡的虛線），只剩前面還沒走的。走錯想重來按 <b>↺ 重設進度</b>。</li>
       <li>按 <b>◎ 跟著我走</b>，藍點是你自己，會顯示離路線多遠、下一站還有多遠。</li>
       <li>按 <b>📋 站點</b> 看沿途每一站。</li>
     </ol>
@@ -339,20 +341,30 @@ function mkIcon(m){const t=TYPE(m.type);return L.divIcon({className:'',iconSize:
   html:`<div class="mk" style="background:${t.c}">${t.ch}</div>${m.name?`<div class="mk-lab">${esc(m.name)}</div>`:''}`})}
 function seIcon(txt,c){return L.divIcon({className:'',iconSize:[22,22],iconAnchor:[11,11],html:`<div class="se" style="background:${c}">${txt}</div>`})}
 
+let prog=0; // 觀看模式：這支手機已經走到路線上的哪裡（公尺）
+function interp(p,q,f){return[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f]}
 function drawArrows(){gArrow.clearLayers();if(!R)return;const z=map.getZoom();if(z<14)return;
-  const step=z>=18?40:z>=17?70:z>=16?120:z>=15?220:400;
-  for(const s of R.segs){let acc=step/2;for(let i=1;i<s.length;i++){const d=hav(s[i-1],s[i]);if(!d)continue;let pos=0;
-    while(acc<=d){const f=acc/d;const p=[s[i-1][0]+(s[i][0]-s[i-1][0])*f,s[i-1][1]+(s[i][1]-s[i-1][1])*f];
-      const br=bearing(s[i-1],s[i]);gArrow.addLayer(L.marker(p,{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[18,18],iconAnchor:[9,9],html:`<div class="arrow" style="transform:rotate(${br-90}deg)">➤</div>`})}));acc+=step}
-    acc-=d}}}
-function draw(){gRoute.clearLayers();gMark.clearLayers();if(!R)return;
-  let prev=null;
+  const step=z>=18?40:z>=17?70:z>=16?120:z>=15?220:400;let along=0,last=null;
+  for(const s of R.segs){if(!s.length)continue;if(last)along+=hav(last,s[0]);let acc=step/2;
+    for(let i=1;i<s.length;i++){const d=hav(s[i-1],s[i]);if(!d)continue;
+      while(acc<=d){if(along+acc>=prog){const p=interp(s[i-1],s[i],acc/d);
+        const br=bearing(s[i-1],s[i]);gArrow.addLayer(L.marker(p,{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[18,18],iconAnchor:[9,9],html:`<div class="arrow" style="transform:rotate(${br-90}deg)">➤</div>`})}))}acc+=step}
+      acc-=d;along+=d}
+    last=s[s.length-1]}}
+function drawLines(){gRoute.clearLayers();if(!R)return;
+  const red=ll=>{if(ll.length<2)return;gRoute.addLayer(L.polyline(ll,{color:'#fff',weight:11,opacity:.9,interactive:false}));gRoute.addLayer(L.polyline(ll,{color:'#dc2626',weight:6,opacity:1,interactive:false}))};
+  const gone=ll=>{if(ll.length<2)return;gRoute.addLayer(L.polyline(ll,{color:'#78716c',weight:3,opacity:.35,dashArray:'2 6',interactive:false}))};
+  let along=0,prev=null;
   R.segs.forEach(s=>{if(!s.length)return;const ll=s.map(p=>[p[0],p[1]]);
-    if(prev)gRoute.addLayer(L.polyline([prev,ll[0]],{color:'#7f1d1d',weight:4,dashArray:'6 8',opacity:.8,interactive:false}));
-    gRoute.addLayer(L.polyline(ll,{color:'#fff',weight:11,opacity:.9,interactive:false}));
-    gRoute.addLayer(L.polyline(ll,{color:'#dc2626',weight:6,opacity:1,interactive:false}));prev=ll[ll.length-1]});
+    if(prev){const d=hav(prev,ll[0]);if(along+d>prog)gRoute.addLayer(L.polyline([prev,ll[0]],{color:'#7f1d1d',weight:4,dashArray:'6 8',opacity:.8,interactive:false}));along+=d}
+    if(prog<=along){red(ll)}
+    else{let a=along,k=1,done=[ll[0]];
+      for(;k<ll.length;k++){const d=hav(ll[k-1],ll[k]);if(a+d>=prog){const cut=interp(ll[k-1],ll[k],d?(prog-a)/d:0);done.push(cut);gone(done);red([cut,...ll.slice(k)]);break}a+=d;done.push(ll[k])}
+      if(k>=ll.length)gone(done)}
+    for(let i=1;i<ll.length;i++)along+=hav(ll[i-1],ll[i]);prev=ll[ll.length-1]});
   const all=allPts();
-  if(all.length){gRoute.addLayer(L.marker(all[0],{icon:seIcon('起','#16a34a'),interactive:false}));if(all.length>1)gRoute.addLayer(L.marker(all[all.length-1],{icon:seIcon('終','#111'),interactive:false}))}
+  if(all.length){if(!prog)gRoute.addLayer(L.marker(all[0],{icon:seIcon('起','#16a34a'),interactive:false}));if(all.length>1)gRoute.addLayer(L.marker(all[all.length-1],{icon:seIcon('終','#111'),interactive:false}))}}
+function draw(){gMark.clearLayers();if(!R)return;drawLines();
   R.marks.forEach(m=>{const mk=L.marker([m.lat,m.lng],{icon:mkIcon(m),draggable:!VIEW&&mode==='main'});
     const t=TYPE(m.type);
     mk.bindPopup(()=>`<b>${esc(m.name||t.n)}</b><br><small>${t.n}</small>${m.note?'<br>'+esc(m.note):''}`+(VIEW?'':`<div class="pb"><button data-edit="${m.id}">修改</button><button class="del" data-del="${m.id}">刪除</button></div><small style="color:#888">要移動位置：按住標記拖曳</small>`));
@@ -361,6 +373,17 @@ function draw(){gRoute.clearLayers();gMark.clearLayers();if(!R)return;
     gMark.addLayer(mk)});
   drawArrows();stats()}
 map.on('zoomend',drawArrows);
+/* 走過的路線消失：只往前推進，存在這支手機 */
+function progKey(){let h=0;const t=location.hash;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return KEY+'.prog.'+(h>>>0).toString(36)}
+function projectWin(ll,lo,hi){const pts=allPts();if(pts.length<2)return null;if(!cum||cum.length!==pts.length)buildCum();
+  const kx=111320*Math.cos(ll[0]*Math.PI/180),ky=110540;let best=null;
+  for(let i=1;i<pts.length;i++){if(cum[i]<lo||cum[i-1]>hi)continue;const ax=(pts[i-1][1]-ll[1])*kx,ay=(pts[i-1][0]-ll[0])*ky,bx=(pts[i][1]-ll[1])*kx,by=(pts[i][0]-ll[0])*ky,dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy;
+    let t=L2?-(ax*dx+ay*dy)/L2:0;t=Math.max(0,Math.min(1,t));const d=Math.hypot(ax+t*dx,ay+t*dy);const al=cum[i-1]+t*(cum[i]-cum[i-1]);
+    if(al<lo||al>hi)continue;if(!best||d<best.d)best={d,along:al}}return best}
+function progUpdate(ll,acc){if(!VIEW||acc>50)return;let pr=projectWin(ll,prog-30,prog+400);
+  if((!pr||pr.d>40)&&prog===0)pr=projectWin(ll,0,1e12); // 從中間加入的人：第一次抓最近的點
+  if(!pr||pr.d>40)return;if(pr.along>prog+3){prog=pr.along;try{localStorage.setItem(progKey(),String(Math.round(prog)))}catch(e){}drawLines();drawArrows()}}
+function progReset(){if(!confirm('把走過的進度清掉，整條路線重新顯示？'))return;prog=0;try{localStorage.removeItem(progKey())}catch(e){}drawLines();drawArrows();if(geo.last)navInfo(geo.last.ll);toast('已重設，整條路線重新顯示')}
 
 function stats(){$('#sDist').textContent=fmtD(R?routeLen():0);$('#sTime').textContent=fmtT(R?routeTime():0);$('#sMk').textContent=R?R.marks.length:0;
   $('#tname').textContent=R?R.name:'廟會路線';$('#tsub').textContent=VIEW?'路線指引（只能看）':'點這裡改名字'}
@@ -388,7 +411,7 @@ function onPos(p){const c=p.coords,ll=[c.latitude,c.longitude],first=!geo.last;g
   else{geo.meMk.setLatLng(ll);geo.accC.setLatLng(ll).setRadius(c.accuracy)}
   if(geo.follow){if(first||map.getZoom()<16)map.setView(ll,Math.max(map.getZoom(),17));else map.panTo(ll,{animate:true})}
   if(rec.on)recAdd(ll,c.accuracy);
-  if(VIEW)navInfo(ll)}
+  if(VIEW){progUpdate(ll,c.accuracy);navInfo(ll)}}
 function meToggle(){if(!geo.follow){geo.want=true;geo.follow=true;geoNeed();if(geo.last)map.setView(geo.last.ll,Math.max(map.getZoom(),17));else toast('定位中…藍點是你')}
   else geo.follow=false;
   $('#bMe').classList.toggle('on',geo.follow);$('#vFollow').textContent=geo.follow?'■ 停止跟隨':'◎ 跟著我走'}
@@ -546,12 +569,13 @@ function marksAlong(){return R.marks.map(m=>({m,a:(project([m.lat,m.lng])||{alon
 function navInfo(ll){const pr=project(ll);const el=$('#nav');if(!pr){el.style.display='none';return}
   const total=cum[cum.length-1];let html='';
   if(pr.d>60)html=`你離路線約 <b>${fmtD(pr.d)}</b>，請往紅線走`;
-  else{const nx=marksAlong().find(x=>x.a>pr.along+15);html=`在路線上・已走 <b>${fmtD(pr.along)}</b> / ${fmtD(total)}`+(nx?`<br>下一站：<b>${esc(nx.m.name||TYPE(nx.m.type).n)}</b>，還有約 ${fmtD(nx.a-pr.along)}`:'<br>快到終點了')}
+  else{const at=Math.max(prog,0)||pr.along,nx=marksAlong().find(x=>x.a>at+15);html=`在路線上・已走 <b>${fmtD(at)}</b> / 剩 ${fmtD(Math.max(0,total-at))}`+(nx?`<br>下一站：<b>${esc(nx.m.name||TYPE(nx.m.type).n)}</b>，還有約 ${fmtD(nx.a-at)}`:'<br>快到終點了')}
   el.innerHTML=html;el.style.display='block'}
 $('#vList').onclick=()=>{const items=marksAlong();
   $('#vItems').innerHTML=items.length?items.map((x,i)=>{const t=TYPE(x.m.type);return `<li><i class="mk" style="background:${t.c};width:34px;height:34px;flex:none">${t.ch}</i><div class="t"><b>${i+1}. ${esc(x.m.name||t.n)}</b><small>${t.n}・從起點約 ${fmtD(x.a)}${x.m.note?'・'+esc(x.m.note):''}</small></div><button class="sbtn" data-go="${x.m.id}">看</button></li>`}).join(''):'<li>這條路線沒有標記站點</li>';
   show('#shList')};
 $('#vItems').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;const m=R.marks.find(m=>m.id===b.dataset.go);hide('#shList');geo.follow=false;map.setView([m.lat,m.lng],18)};
+$('#vReset').onclick=progReset;
 $('#vSave').onclick=()=>{const r=JSON.parse(JSON.stringify(R));r.id=uid();r.created=r.updated=Date.now();let d=JSON.parse(localStorage.getItem(KEY)||'null')||{cur:null,routes:{}};
   d.routes[r.id]=r;d.cur=r.id;localStorage.setItem(KEY,JSON.stringify(d));toast('已存到你的路線，打開後可以修改',3000);setTimeout(()=>{location.href=location.pathname},1200)};
 
@@ -560,10 +584,27 @@ function routeSig(r){let n=0,d=0;r.segs.forEach(s=>{n+=s.length;for(let i=1;i<s.
 const GEOKEY=KEY+'.geo';let geoCache={};try{geoCache=JSON.parse(localStorage.getItem(GEOKEY))||{}}catch(e){}
 let descBusy=false,descStop=false;
 function samplePoints(){const pts=allPts();if(pts.length<2)return[];buildCum();const total=cum[cum.length-1];
-  let step=40;if(total/step>300)step=total/300;const out=[];let i=1;
+  let step=20;if(total/step>600)step=total/600;const out=[];let i=1;
+  const dir=i=>[(pts[i][1]-pts[i-1][1])*Math.cos(pts[i][0]*Math.PI/180),pts[i][0]-pts[i-1][0]];
   for(let a=0;a<=total;a+=step){while(i<cum.length-1&&cum[i]<a)i++;const seg=cum[i]-cum[i-1]||1,f=Math.max(0,Math.min(1,(a-cum[i-1])/seg));
-    out.push({a,ll:[pts[i-1][0]+(pts[i][0]-pts[i-1][0])*f,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*f]})}
-  out.push({a:total,ll:[pts[pts.length-1][0],pts[pts.length-1][1]]});return out}
+    out.push({a,ll:[pts[i-1][0]+(pts[i][0]-pts[i-1][0])*f,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*f],dir:dir(i)})}
+  out.push({a:total,ll:[pts[pts.length-1][0],pts[pts.length-1][1]],dir:dir(pts.length-1)});return out}
+/* 一次向 Overpass 要路線旁 30 公尺內有名字的路，再在手機上比對每個點最近、方向最一致的路 */
+async function namesOverpass(sm){const pts=simplify(allPts(),8);if(pts.length>400)throw new Error('too long');
+  const line=pts.map(p=>p[0].toFixed(5)+','+p[1].toFixed(5)).join(',');
+  const q=`[out:json][timeout:40];way(around:30,${line})["highway"]["name"];out tags geom;`;
+  let j=null,err;
+  for(const ep of['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter']){
+    try{const r=await fetch(ep,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(q)});if(!r.ok)throw new Error('HTTP '+r.status);j=await r.json();break}catch(e){err=e}}
+  if(!j)throw err||new Error('overpass');
+  const lat0=pts[0][0],kx=111320*Math.cos(lat0*Math.PI/180),ky=110540,X=ll=>[(ll[1]-pts[0][1])*kx,(ll[0]-lat0)*ky];
+  const ways=(j.elements||[]).filter(e=>e.type==='way'&&e.geometry&&e.tags&&(e.tags['name:zh-TW']||e.tags.name)).map(e=>({n:(e.tags['name:zh-TW']||e.tags.name).trim(),g:e.geometry.map(p=>X([p.lat,p.lon]))}));
+  if(!ways.length)return sm.map(()=>'');
+  return sm.map(sp=>{const P=X(sp.ll),dl=Math.hypot(sp.dir[0],sp.dir[1])||1,ux=sp.dir[0]/dl,uy=sp.dir[1]/dl;let best='',bs=1e9;
+    for(const w of ways)for(let i=1;i<w.g.length;i++){const[ax,ay]=w.g[i-1],[bx,by]=w.g[i],dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy;if(!L2)continue;
+      let t=((P[0]-ax)*dx+(P[1]-ay)*dy)/L2;t=Math.max(0,Math.min(1,t));const d=Math.hypot(ax+t*dx-P[0],ay+t*dy-P[1]);if(d>35)continue;
+      const c=Math.abs((dx*ux+dy*uy)/Math.sqrt(L2));const sc=d+(1-c)*40;if(sc<bs){bs=sc;best=w.n}}
+    return best})}
 async function roadAt(ll){const k=ll[0].toFixed(4)+','+ll[1].toFixed(4);if(k in geoCache)return geoCache[k];
   const u=`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${ll[0].toFixed(6)}&lon=${ll[1].toFixed(6)}&zoom=17&addressdetails=1&accept-language=zh-TW`;
   const r=await fetch(u,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('查詢失敗 '+r.status);const j=await r.json();const a=j.address||{};
@@ -572,13 +613,17 @@ async function roadAt(ll){const k=ll[0].toFixed(4)+','+ll[1].toFixed(4);if(k in 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function buildDesc(){if(descBusy)return;const sm=samplePoints();if(!sm.length){toast('還沒有路線');return}
   descBusy=true;descStop=false;$('#dGo').textContent='停止';$('#dProg').style.display='block';
-  const names=[];let fail=0;
+  let names=[];let fail=0;
+  $('#dStat').textContent='查路名中…（一次查整條路線，通常 5～20 秒）';$('#dProg i').style.width='30%';
+  try{names=await namesOverpass(sm)}catch(e){names=null}
+  if(!names||!names.some(Boolean)){names=[];const step=Math.max(1,Math.round(50/((sm[1]&&sm[1].a)||20)));const sm2=sm.filter((x,i)=>i%step===0||i===sm.length-1);sm.length=0;sm.push(...sm2);
   for(let i=0;i<sm.length;i++){if(descStop)break;const k=sm[i].ll[0].toFixed(4)+','+sm[i].ll[1].toFixed(4),cached=k in geoCache;
     $('#dStat').textContent=`查路名中… ${i+1} / ${sm.length}（約剩 ${Math.ceil((sm.length-i)*1.1)} 秒，畫面請保持開著）`;$('#dProg i').style.width=(100*(i+1)/sm.length)+'%';
     try{names.push(await roadAt(sm[i].ll))}catch(e){names.push('');fail++}
-    if(!cached)await sleep(1100)}
+    if(!cached)await sleep(1100)}}
   descBusy=false;$('#dGo').textContent='重新查路名';$('#dProg').style.display='none';
   if(descStop){$('#dStat').textContent='已停止，沒有更新。';return}
+  if(!names.some(Boolean)){$('#dStat').innerHTML='<b style="color:#b91c1c">查不到路名。</b>可能是網路不通，或地圖資料服務暫時忙線，請換個網路（Wi-Fi／行動網路）過幾分鐘再按一次。';return}
   // 合併成連續路段
   let runs=[];names.forEach((n,i)=>{const a=sm[i].a;if(!n)return;const last=runs[runs.length-1];if(last&&last.n===n){last.b=a;last.c++}else runs.push({n,a,b:a,c:1})});
   // 路口雜訊：只出現一次、而且前後是同一條路的，併回去；只出現一次的短段也拿掉（頭尾除外）
@@ -625,7 +670,7 @@ $('#dGoogle').onclick=()=>{const pts=allPts();if(pts.length<2){toast('還沒有�
   draw();setMode('main');
   // 一打開就定位：顯示藍點；沒有路線時直接跳到你的位置
   const hasRoute=fitRoute();geo.want=true;geo.follow=!hasRoute;$('#bMe').classList.toggle('on',geo.follow);geoNeed();
-  if(VIEW){buildCum()}
+  if(VIEW){buildCum();prog=+(localStorage.getItem(progKey())||0)||0;if(prog){drawLines();drawArrows();toast('接著上次的進度，走過的路線已經收起來',3500)}}
   else{if(R.segs.length)$('#bRec').textContent='● 繼續記錄'}
   if(!VIEW&&!localStorage.getItem(KEY+'.help')){localStorage.setItem(KEY+'.help','1');show('#shHelp')}
 })();
