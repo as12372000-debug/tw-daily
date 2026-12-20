@@ -73,7 +73,7 @@ textarea{min-height:64px}
 .help{padding-left:20px;margin:6px 0}
 .note{background:#fef3c7;border-radius:12px;padding:10px 12px;font-size:15px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--st) + 80px);z-index:2000;background:rgba(28,25,23,.92);color:#fff;padding:10px 16px;border-radius:14px;font-size:15px;max-width:90%;text-align:center;display:none}
-.mk{width:34px;height:34px;border-radius:50%;color:#fff;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.5)}
+.mk{font-style:normal;width:34px;height:34px;border-radius:50%;color:#fff;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.5)}
 .mk-lab{position:absolute;left:50%;top:36px;transform:translateX(-50%);white-space:nowrap;background:rgba(255,255,255,.92);color:#111;font-size:13px;font-weight:700;padding:1px 6px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .arrow{width:18px;height:18px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:900;text-shadow:0 0 2px #000}
 .me{width:20px;height:20px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 2px rgba(37,99,235,.4),0 1px 6px rgba(0,0,0,.4)}
@@ -113,7 +113,7 @@ body:not(.view) .view-only{display:none!important}
   <div class="nav" id="nav"></div>
   <div class="stats">
     <div><b id="sDist">0 m</b>距離</div>
-    <div><b id="sTime">0:00</b>記錄時間</div>
+    <div class="edit-only"><b id="sTime">0:00</b>記錄時間</div>
     <div><b id="sMk">0</b>標記</div>
     <div><b id="sAcc">—</b>GPS 誤差</div>
   </div>
@@ -285,8 +285,8 @@ function simplify(pts,tol){if(pts.length<3)return pts.slice();const lat0=pts[0][
   return pts.filter((_,i)=>keep[i])}
 function b64u(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function unb64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
-async function zip(str){const u=new TextEncoder().encode(str);if(!window.CompressionStream)return 'j'+b64u(u);
-  const cs=new Blob([u]).stream().pipeThrough(new CompressionStream('deflate-raw'));return 'z'+b64u(new Uint8Array(await new Response(cs).arrayBuffer()))}
+async function zip(str){const u=new TextEncoder().encode(str),j='j'+b64u(u);if(!window.CompressionStream)return j;
+  try{const cs=new Blob([u]).stream().pipeThrough(new CompressionStream('deflate-raw'));const z='z'+b64u(new Uint8Array(await new Response(cs).arrayBuffer()));return z.length<j.length?z:j}catch(e){return j}}
 async function unzip(s){const u=unb64u(s.slice(1));if(s[0]==='j')return new TextDecoder().decode(u);
   const ds=new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return await new Response(ds).text()}
 
@@ -542,6 +542,7 @@ $('#vSave').onclick=()=>{const r=JSON.parse(JSON.stringify(R));r.id=uid();r.crea
   if(!VIEW&&!localStorage.getItem(KEY+'.help')){localStorage.setItem(KEY+'.help','1');show('#shHelp')}
 })();
 $('#bHelp').onclick=()=>show('#shHelp');
+window.addEventListener('hashchange',()=>location.reload());
 </script>
 </body>
 </html>
