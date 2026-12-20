@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>廟會路線</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#9b1c1c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="廟會路線">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--red:#b91c1c;--deep:#7f1d1d;--gold:#f2b705;--ink:#1c1917;--mut:#57534e;--line:#e7e5e4;--bg:#fff;--ok:#15803d;--blue:#1d4ed8;
+--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font:16px/1.45 "PingFang TC","Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:#eee}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+#map{position:fixed;inset:0;z-index:1}
+.top{position:fixed;left:0;right:0;top:0;z-index:500;padding:calc(var(--st) + 8px) 10px 8px;display:flex;gap:8px;align-items:center;background:linear-gradient(var(--deep),var(--red));color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.top .ttl{flex:1;font-weight:700;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none;color:#fff;text-align:left;padding:6px 4px}
+.top .ttl small{display:block;font-weight:400;font-size:12px;opacity:.85}
+.tbtn{background:rgba(255,255,255,.18);color:#fff;border-radius:12px;min-width:48px;min-height:44px;padding:0 12px;font-size:16px;font-weight:600}
+.rec-dot{display:none;align-items:center;gap:6px;background:#fff;color:var(--red);border-radius:20px;padding:4px 10px;font-weight:700;font-size:14px}
+.rec-dot i{width:10px;height:10px;border-radius:50%;background:var(--red);animation:bl 1s infinite}
+body.recording .rec-dot{display:flex}
+@keyframes bl{50%{opacity:.2}}
+.side{position:fixed;right:10px;z-index:500;display:flex;flex-direction:column;gap:10px;top:calc(var(--st) + 82px)}
+.side button{width:52px;height:52px;border-radius:14px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);font-size:22px;display:flex;align-items:center;justify-content:center}
+.side button.on{background:var(--blue);color:#fff}
+.side button small{font-size:11px;display:block}
+.panel{position:fixed;left:0;right:0;bottom:0;z-index:600;background:var(--bg);border-radius:18px 18px 0 0;box-shadow:0 -3px 14px rgba(0,0,0,.25);padding:10px 12px calc(var(--sb) + 12px)}
+.stats{display:flex;justify-content:space-around;text-align:center;font-size:13px;color:var(--mut);margin-bottom:8px}
+.stats b{display:block;font-size:20px;color:var(--ink)}
+.row{display:flex;gap:8px}
+.row+.row{margin-top:8px}
+.big{flex:1;min-height:58px;border-radius:14px;font-size:17px;font-weight:700;background:#f5f5f4;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px}
+.big.go{background:var(--ok);color:#fff}
+.big.stop{background:var(--red);color:#fff}
+.big.pri{background:var(--red);color:#fff}
+.big.blue{background:var(--blue);color:#fff}
+.big:disabled{opacity:.4}
+.hint{font-size:14px;color:var(--mut);margin:0 0 8px;text-align:center}
+.hint b{color:var(--red)}
+.cross{position:fixed;left:50%;top:50%;z-index:450;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;display:none}
+.cross:before,.cross:after{content:"";position:absolute;background:var(--red);box-shadow:0 0 0 1px #fff}
+.cross:before{left:21px;top:0;width:3px;height:44px}.cross:after{top:21px;left:0;height:3px;width:44px}
+body.placing .cross{display:block}
+.sheet{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+.sheet.show{display:flex}
+.sheet .box{background:#fff;width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(var(--sb) + 18px)}
+.box h2{margin:0 0 10px;font-size:21px;display:flex;align-items:center;gap:8px}
+.box h2 span{flex:1}
+.box h3{font-size:17px;margin:16px 0 6px}
+.x{background:#f5f5f4;border-radius:12px;width:44px;height:44px;font-size:20px}
+.types{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0 12px}
+.types button{background:#f5f5f4;border-radius:12px;padding:8px 2px;font-size:13px;border:2px solid transparent}
+.types button.sel{border-color:var(--ink);background:#fff}
+.types i{display:block;margin:0 auto 4px}
+input[type=text],textarea{width:100%;font:inherit;font-size:17px;border:1.5px solid #d6d3d1;border-radius:12px;padding:12px;background:#fafaf9}
+textarea{min-height:64px}
+.list{list-style:none;padding:0;margin:0}
+.list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list li .t{flex:1;min-width:0}
+.list li .t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list li .t small{color:var(--mut)}
+.sbtn{min-height:44px;padding:0 12px;border-radius:12px;background:#f5f5f4;font-weight:600;font-size:15px}
+.sbtn.pri{background:var(--red);color:#fff}
+.help li{margin:6px 0}
+.help{padding-left:20px;margin:6px 0}
+.note{background:#fef3c7;border-radius:12px;padding:10px 12px;font-size:15px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--st) + 80px);z-index:2000;background:rgba(28,25,23,.92);color:#fff;padding:10px 16px;border-radius:14px;font-size:15px;max-width:90%;text-align:center;display:none}
+.mk{width:34px;height:34px;border-radius:50%;color:#fff;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.5)}
+.mk-lab{position:absolute;left:50%;top:36px;transform:translateX(-50%);white-space:nowrap;background:rgba(255,255,255,.92);color:#111;font-size:13px;font-weight:700;padding:1px 6px;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.arrow{width:18px;height:18px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:900;text-shadow:0 0 2px #000}
+.me{width:20px;height:20px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 2px rgba(37,99,235,.4),0 1px 6px rgba(0,0,0,.4)}
+.se{width:22px;height:22px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.pick{width:22px;height:22px;border-radius:50%;background:#facc15;border:3px solid #111}
+.leaflet-popup-content{font-size:15px;margin:12px 14px}
+.leaflet-popup-content .pb{display:flex;gap:6px;margin-top:8px}
+.leaflet-popup-content .pb button{flex:1;min-height:40px;border-radius:10px;background:#f5f5f4;font-weight:600}
+.leaflet-popup-content .pb button.del{background:#fee2e2;color:#991b1b}
+.nav{background:#eff6ff;border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:15px;display:none}
+.nav b{color:var(--blue)}
+body.view .edit-only{display:none!important}
+body:not(.view) .view-only{display:none!important}
+#qr img{display:block;margin:10px auto;width:240px;height:240px;image-rendering:pixelated}
+.linkbox{word-break:break-all;font-size:12px;color:var(--mut);background:#f5f5f4;border-radius:10px;padding:8px;max-height:80px;overflow:auto}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="cross"></div>
+
+<div class="top">
+  <button class="ttl" id="ttl"><span id="tname">廟會路線</span><small id="tsub">點這裡改名字</small></button>
+  <div class="rec-dot"><i></i>記錄中</div>
+  <button class="tbtn edit-only" id="bLib">☰ 路線</button>
+  <button class="tbtn" id="bHelp">？</button>
+</div>
+
+<div class="side">
+  <button id="bMe" title="我的位置">◎</button>
+  <button id="bLayer" title="地圖／衛星"><span id="layIc">🛰</span></button>
+  <button id="bFit" title="看整條路線">⤢</button>
+  <button id="bUndo" class="edit-only" title="復原">↶</button>
+</div>
+
+<div class="panel" id="panel">
+  <div class="nav" id="nav"></div>
+  <div class="stats">
+    <div><b id="sDist">0 m</b>距離</div>
+    <div><b id="sTime">0:00</b>記錄時間</div>
+    <div><b id="sMk">0</b>標記</div>
+    <div><b id="sAcc">—</b>GPS 誤差</div>
+  </div>
+  <!-- 一般編輯 -->
+  <div id="modeMain" class="edit-only">
+    <div class="row">
+      <button class="big go" id="bRec">● 開始記錄</button>
+      <button class="big" id="bMark">📍 加標記</button>
+    </div>
+    <div class="row">
+      <button class="big" id="bDraw">✏️ 手動畫</button>
+      <button class="big" id="bTrim">✂️ 剪掉一段</button>
+      <button class="big pri" id="bShare">⤴ 分享</button>
+    </div>
+  </div>
+  <!-- 放標記 -->
+  <div id="modePlace" style="display:none">
+    <p class="hint">移動地圖，讓<b>紅色十字</b>對準要放的位置</p>
+    <div class="row">
+      <button class="big blue" id="pMe">用我現在位置</button>
+      <button class="big pri" id="pCross">放在十字</button>
+    </div>
+    <div class="row"><button class="big" id="pCancel">取消</button></div>
+  </div>
+  <!-- 手動畫 -->
+  <div id="modeDraw" style="display:none">
+    <p class="hint">點地圖一下加一個點，沿著馬路點。<b>↶</b> 可以收回上一點</p>
+    <div class="row">
+      <button class="big" id="dUndo">↶ 收回一點</button>
+      <button class="big" id="dBreak">斷開另起一段</button>
+      <button class="big go" id="dDone">完成</button>
+    </div>
+  </div>
+  <!-- 剪掉一段 -->
+  <div id="modeTrim" style="display:none">
+    <p class="hint" id="trimHint">點路線上<b>要剪的第一個點</b>（繞錯路的開頭）</p>
+    <div class="row">
+      <button class="big" id="tCancel">取消</button>
+      <button class="big stop" id="tDo" disabled>刪掉這段</button>
+    </div>
+  </div>
+  <!-- 觀看 -->
+  <div class="view-only">
+    <div class="row">
+      <button class="big blue" id="vFollow">◎ 跟著我走</button>
+      <button class="big" id="vList">📋 站點</button>
+    </div>
+    <div class="row">
+      <button class="big" id="vSave">存到我的路線</button>
+      <button class="big pri" id="vShare">⤴ 轉傳</button>
+    </div>
+  </div>
+</div>
+
+<!-- 標記表單 -->
+<div class="sheet" id="shMark"><div class="box">
+  <h2><span id="mkTitle">加標記</span><button class="x" data-close>✕</button></h2>
+  <div class="types" id="types"></div>
+  <input type="text" id="mkName" placeholder="名字，例如：OO宮、第一休息站" maxlength="30">
+  <h3>備註（可空白）</h3>
+  <textarea id="mkNote" placeholder="例如：在這裡停 20 分鐘、注意電線" maxlength="200"></textarea>
+  <div class="row" style="margin-top:12px"><button class="big pri" id="mkSave">儲存標記</button></div>
+</div></div>
+
+<!-- 路線庫 -->
+<div class="sheet" id="shLib"><div class="box">
+  <h2><span>我的路線</span><button class="x" data-close>✕</button></h2>
+  <div class="row"><button class="big go" id="lNew">＋ 新路線</button><button class="big" id="lImp">匯入檔案</button></div>
+  <input type="file" id="fImp" accept=".gpx,.geojson,.json,application/gpx+xml,application/geo+json,application/json" style="display:none">
+  <ul class="list" id="lList"></ul>
+  <h3>目前這條路線</h3>
+  <div class="row"><button class="big" id="lRen">改名字</button><button class="big" id="lGpx">下載 GPX</button><button class="big" id="lGeo">下載 GeoJSON</button></div>
+</div></div>
+
+<!-- 分享 -->
+<div class="sheet" id="shShare"><div class="box">
+  <h2><span>分享路線</span><button class="x" data-close>✕</button></h2>
+  <p style="margin:0 0 8px">別人打開這個連結，就會看到路線、標記和自己的位置（只能看，不能改）。</p>
+  <div class="row"><button class="big pri" id="sSend">傳給別人（LINE 等）</button><button class="big" id="sCopy">複製連結</button></div>
+  <div id="qr"></div>
+  <p class="hint">長按 QR 碼可以存成圖片，印在海報上給大家掃。</p>
+  <div class="linkbox" id="sLink"></div>
+  <p class="hint" id="sInfo"></p>
+</div></div>
+
+<!-- 站點清單（觀看） -->
+<div class="sheet" id="shList"><div class="box">
+  <h2><span>沿途站點</span><button class="x" data-close>✕</button></h2>
+  <ul class="list" id="vItems"></ul>
+</div></div>
+
+<!-- 說明 -->
+<div class="sheet" id="shHelp"><div class="box">
+  <h2><span>怎麼用</span><button class="x" data-close>✕</button></h2>
+  <div class="edit-only">
+    <h3>預走一次，記下路線</h3>
+    <ol class="help">
+      <li>到起點按 <b>● 開始記錄</b>，允許定位。</li>
+      <li>邊走邊記，到宮廟、休息點按 <b>📍 加標記</b>。</li>
+      <li>走完按 <b>■ 結束</b>。路線自動存在這支手機。</li>
+      <li>走錯路的那段，用 <b>✂️ 剪掉一段</b> 點頭尾兩點刪掉。</li>
+      <li>按 <b>⤴ 分享</b>，把連結或 QR 碼給大家。</li>
+    </ol>
+  </div>
+  <div class="view-only">
+    <ol class="help">
+      <li>紅線是路線，箭頭是前進方向。</li>
+      <li>按 <b>◎ 跟著我走</b>，藍點是你自己，會顯示離路線多遠、下一站還有多遠。</li>
+      <li>按 <b>📋 站點</b> 看沿途每一站。</li>
+    </ol>
+  </div>
+  <h3>iPhone 要注意</h3>
+  <div class="note">
+    <ul class="help" style="margin:0">
+      <li><b>螢幕不能鎖、不能切到別的 App</b>，不然定位會停（回來會接著記，中間用虛線連）。</li>
+      <li>先關自動鎖定：設定 → 螢幕顯示與亮度 → 自動鎖定 → <b>永不</b>（走完再改回來）。</li>
+      <li>定位權限：設定 → 隱私權與安全性 → 定位服務 → <b>Safari 網站</b> → 使用 App 期間，並打開 <b>精確位置</b>。</li>
+      <li>電量會掉比較快，建議帶行動電源。</li>
+      <li>路線存在這支手機的 Safari 裡。不要清除 Safari 資料；重要路線記得按分享或下載 GPX 留一份。</li>
+      <li>加到主畫面：Safari 下方 分享鍵 → 加入主畫面，就像 App 一樣打開。</li>
+    </ul>
+  </div>
+  <div class="row" style="margin-top:14px"><button class="big pri" data-close>知道了</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const KEY='templeRoute.v1';
+const TYPES=[
+  {k:'qi',n:'起駕',ch:'起',c:'#dc2626'},
+  {k:'miao',n:'宮廟',ch:'廟',c:'#9333ea'},
+  {k:'zhu',n:'駐駕',ch:'駐',c:'#ea580c'},
+  {k:'xiu',n:'休息',ch:'休',c:'#16a34a'},
+  {k:'shui',n:'補給',ch:'水',c:'#2563eb'},
+  {k:'ce',n:'廁所',ch:'廁',c:'#0d9488'},
+  {k:'zhuan',n:'轉彎',ch:'轉',c:'#475569'},
+  {k:'warn',n:'注意',ch:'!',c:'#ca8a04'},
+  {k:'hui',n:'回駕',ch:'回',c:'#7f1d1d'},
+  {k:'etc',n:'其他',ch:'●',c:'#57534e'}];
+const TYPE=k=>TYPES.find(t=>t.k===k)||TYPES[TYPES.length-1];
+
+/* ---------- 小工具 ---------- */
+function toast(t,ms){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',ms||2600)}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function hav(a,b){const R=6371000,r=Math.PI/180,dl=(b[0]-a[0])*r,dg=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function fmtD(m){return m<1000?Math.round(m)+' m':(m/1000).toFixed(m<10000?2:1)+' km'}
+function fmtT(s){s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0'):m+':'+String(x).padStart(2,'0')}
+function bearing(a,b){const r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return (Math.atan2(y,x)/r+360)%360}
+function show(id){$(id).classList.add('show')}
+function hide(id){$(id).classList.remove('show')}
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))e.target.closest('.sheet').classList.remove('show');else if(e.target.classList.contains('sheet'))e.target.classList.remove('show')});
+
+/* 折線編碼（Google polyline，精度 1e-5） */
+function encN(v){v=v<0?~(v<<1):v<<1;let s='';while(v>=0x20){s+=String.fromCharCode((0x20|(v&0x1f))+63);v>>=5}return s+String.fromCharCode(v+63)}
+function encPl(pts){let s='',pa=0,pb=0;for(const p of pts){const a=Math.round(p[0]*1e5),b=Math.round(p[1]*1e5);s+=encN(a-pa)+encN(b-pb);pa=a;pb=b}return s}
+function decPl(s){const out=[];let i=0,a=0,b=0;while(i<s.length){for(const k of[0,1]){let r=0,sh=0,c;do{c=s.charCodeAt(i++)-63;r|=(c&0x1f)<<sh;sh+=5}while(c>=0x20&&i<=s.length);const d=(r&1)?~(r>>1):r>>1;if(k===0)a+=d;else b+=d}out.push([a/1e5,b/1e5,0])}return out}
+/* 道格拉斯-普克簡化（公尺） */
+function simplify(pts,tol){if(pts.length<3)return pts.slice();const lat0=pts[0][0]*Math.PI/180,kx=111320*Math.cos(lat0),ky=110540;
+  const P=pts.map(p=>[p[1]*kx,p[0]*ky]),keep=new Uint8Array(pts.length);keep[0]=keep[pts.length-1]=1;const st=[[0,pts.length-1]];
+  while(st.length){const[s,e]=st.pop();let md=0,mi=-1;const[ax,ay]=P[s],[bx,by]=P[e],dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;
+    for(let i=s+1;i<e;i++){let t=L?((P[i][0]-ax)*dx+(P[i][1]-ay)*dy)/L:0;t=Math.max(0,Math.min(1,t));const qx=ax+t*dx-P[i][0],qy=ay+t*dy-P[i][1],d=qx*qx+qy*qy;if(d>md){md=d;mi=i}}
+    if(mi>0&&md>tol*tol){keep[mi]=1;st.push([s,mi],[mi,e])}}
+  return pts.filter((_,i)=>keep[i])}
+function b64u(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function unb64u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+async function zip(str){const u=new TextEncoder().encode(str);if(!window.CompressionStream)return 'j'+b64u(u);
+  const cs=new Blob([u]).stream().pipeThrough(new CompressionStream('deflate-raw'));return 'z'+b64u(new Uint8Array(await new Response(cs).arrayBuffer()))}
+async function unzip(s){const u=unb64u(s.slice(1));if(s[0]==='j')return new TextDecoder().decode(u);
+  const ds=new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return await new Response(ds).text()}
+
+/* ---------- 資料 ---------- */
+let db={cur:null,routes:{}};
+try{db=JSON.parse(localStorage.getItem(KEY))||db}catch(e){}
+let R=null;          // 目前路線
+let VIEW=false;      // 觀看分享模式
+function newRoute(name){const r={id:uid(),name:name||('路線 '+new Date().toLocaleDateString('zh-TW')),segs:[],marks:[],created:Date.now(),updated:Date.now()};db.routes[r.id]=r;db.cur=r.id;return r}
+let saveT=0;
+function save(now){if(VIEW)return;R.updated=Date.now();clearTimeout(saveT);const f=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('手機空間不足，路線存不進去！請先分享或下載 GPX')}};if(now)f();else saveT=setTimeout(f,1500)}
+const undoStack=[];
+function snap(){if(VIEW)return;undoStack.push(JSON.stringify({segs:R.segs,marks:R.marks}));if(undoStack.length>40)undoStack.shift()}
+function undo(){if(!undoStack.length){toast('沒有可以復原的動作');return}const s=JSON.parse(undoStack.pop());R.segs=s.segs;R.marks=s.marks;save(1);draw();toast('已復原')}
+function allPts(){return R.segs.reduce((a,s)=>a.concat(s),[])}
+function routeLen(){let d=0;for(const s of R.segs)for(let i=1;i<s.length;i++)d+=hav(s[i-1],s[i]);return d}
+function routeTime(){let t=0;for(const s of R.segs)if(s.length>1&&s[0][2]&&s[s.length-1][2])t+=s[s.length-1][2]-s[0][2];return t}
+
+/* ---------- 地圖 ---------- */
+const map=L.map('map',{zoomControl:false,attributionControl:true}).setView([22.9938,120.2045],15);
+const street=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:20,maxNativeZoom:19,attribution:'© OpenStreetMap'});
+const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:20,maxNativeZoom:19,attribution:'© Esri'});
+street.addTo(map);let isSat=false;
+$('#bLayer').onclick=()=>{isSat=!isSat;if(isSat){map.removeLayer(street);sat.addTo(map)}else{map.removeLayer(sat);street.addTo(map)}$('#layIc').textContent=isSat?'🗺':'🛰'};
+map.attributionControl.setPrefix(false);
+const gRoute=L.layerGroup().addTo(map),gArrow=L.layerGroup().addTo(map),gMark=L.layerGroup().addTo(map),gTmp=L.layerGroup().addTo(map);
+
+function mkIcon(m){const t=TYPE(m.type);return L.divIcon({className:'',iconSize:[34,34],iconAnchor:[17,17],popupAnchor:[0,-16],
+  html:`<div class="mk" style="background:${t.c}">${t.ch}</div>${m.name?`<div class="mk-lab">${esc(m.name)}</div>`:''}`})}
+function seIcon(txt,c){return L.divIcon({className:'',iconSize:[22,22],iconAnchor:[11,11],html:`<div class="se" style="background:${c}">${txt}</div>`})}
+
+function drawArrows(){gArrow.clearLayers();if(!R)return;const z=map.getZoom();if(z<14)return;
+  const step=z>=18?40:z>=17?70:z>=16?120:z>=15?220:400;
+  for(const s of R.segs){let acc=step/2;for(let i=1;i<s.length;i++){const d=hav(s[i-1],s[i]);if(!d)continue;let pos=0;
+    while(acc<=d){const f=acc/d;const p=[s[i-1][0]+(s[i][0]-s[i-1][0])*f,s[i-1][1]+(s[i][1]-s[i-1][1])*f];
+      const br=bearing(s[i-1],s[i]);gArrow.addLayer(L.marker(p,{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[18,18],iconAnchor:[9,9],html:`<div class="arrow" style="transform:rotate(${br-90}deg)">➤</div>`})}));acc+=step}
+    acc-=d}}}
+function draw(){gRoute.clearLayers();gMark.clearLayers();if(!R)return;
+  let prev=null;
+  R.segs.forEach(s=>{if(!s.length)return;const ll=s.map(p=>[p[0],p[1]]);
+    if(prev)gRoute.addLayer(L.polyline([prev,ll[0]],{color:'#7f1d1d',weight:4,dashArray:'6 8',opacity:.8,interactive:false}));
+    gRoute.addLayer(L.polyline(ll,{color:'#fff',weight:11,opacity:.9,interactive:false}));
+    gRoute.addLayer(L.polyline(ll,{color:'#dc2626',weight:6,opacity:1,interactive:false}));prev=ll[ll.length-1]});
+  const all=allPts();
+  if(all.length){gRoute.addLayer(L.marker(all[0],{icon:seIcon('起','#16a34a'),interactive:false}));if(all.length>1)gRoute.addLayer(L.marker(all[all.length-1],{icon:seIcon('終','#111'),interactive:false}))}
+  R.marks.forEach(m=>{const mk=L.marker([m.lat,m.lng],{icon:mkIcon(m),draggable:!VIEW&&mode==='main'});
+    const t=TYPE(m.type);
+    mk.bindPopup(()=>`<b>${esc(m.name||t.n)}</b><br><small>${t.n}</small>${m.note?'<br>'+esc(m.note):''}`+(VIEW?'':`<div class="pb"><button data-edit="${m.id}">修改</button><button class="del" data-del="${m.id}">刪除</button></div><small style="color:#888">要移動位置：按住標記拖曳</small>`));
+    mk.on('dragstart',()=>snap());
+    mk.on('dragend',e=>{const p=e.target.getLatLng();m.lat=p.lat;m.lng=p.lng;save(1);toast('標記已移動')});
+    gMark.addLayer(mk)});
+  drawArrows();stats()}
+map.on('zoomend',drawArrows);
+
+function stats(){$('#sDist').textContent=fmtD(R?routeLen():0);$('#sTime').textContent=fmtT(R?routeTime():0);$('#sMk').textContent=R?R.marks.length:0;
+  $('#tname').textContent=R?R.name:'廟會路線';$('#tsub').textContent=VIEW?'路線指引（只能看）':'點這裡改名字'}
+function fitRoute(){const b=L.latLngBounds([]);allPts().forEach(p=>b.extend([p[0],p[1]]));R.marks.forEach(m=>b.extend([m.lat,m.lng]));
+  if(b.isValid()){map.fitBounds(b,{paddingTopLeft:[20,90],paddingBottomRight:[70,250],maxZoom:18});return true}return false}
+$('#bFit').onclick=()=>{if(!fitRoute())toast('還沒有路線')};
+$('#bUndo').onclick=undo;
+
+/* ---------- 定位 ---------- */
+const geo={id:null,last:null,meMk:null,accC:null,follow:false,want:false};
+function geoNeed(){const need=rec.on||geo.want;if(need&&geo.id===null){
+    if(!navigator.geolocation){toast('這個瀏覽器不能定位');return}
+    geo.id=navigator.geolocation.watchPosition(onPos,onPosErr,{enableHighAccuracy:true,maximumAge:0,timeout:20000})}
+  else if(!need&&geo.id!==null){navigator.geolocation.clearWatch(geo.id);geo.id=null}}
+function onPosErr(e){if(e.code===1){toast('沒有定位權限。請到 設定→隱私權與安全性→定位服務→Safari 網站 開啟，再重新整理',6000);if(rec.on)recStop(true);geo.want=false;geoNeed();$('#bMe').classList.remove('on')}
+  else if(e.code===3){}else toast('暫時抓不到 GPS，請到空曠處')}
+function onPos(p){const c=p.coords,ll=[c.latitude,c.longitude];geo.last={ll,acc:c.accuracy,t:Date.now()};
+  $('#sAcc').textContent=Math.round(c.accuracy)+' m';$('#sAcc').style.color=c.accuracy<=15?'#15803d':c.accuracy<=35?'#ca8a04':'#dc2626';
+  if(!geo.meMk){geo.accC=L.circle(ll,{radius:c.accuracy,color:'#2563eb',weight:1,fillOpacity:.1,interactive:false}).addTo(map);
+    geo.meMk=L.marker(ll,{icon:L.divIcon({className:'',iconSize:[20,20],iconAnchor:[10,10],html:'<div class="me"></div>'}),interactive:false,zIndexOffset:1000}).addTo(map)}
+  else{geo.meMk.setLatLng(ll);geo.accC.setLatLng(ll).setRadius(c.accuracy)}
+  if(geo.follow)map.panTo(ll,{animate:true});
+  if(rec.on)recAdd(ll,c.accuracy);
+  if(VIEW)navInfo(ll)}
+function meToggle(followBtn){if(!geo.want||!geo.follow){geo.want=true;geo.follow=true;geoNeed();if(geo.last)map.setView(geo.last.ll,Math.max(map.getZoom(),17));toast('定位中…藍點是你');}
+  else{geo.follow=false;if(!rec.on){geo.want=false;geoNeed();if(geo.meMk){map.removeLayer(geo.meMk);map.removeLayer(geo.accC);geo.meMk=null}$('#nav').style.display='none'}}
+  $('#bMe').classList.toggle('on',geo.follow);$('#vFollow').textContent=geo.follow?'■ 停止跟隨':'◎ 跟著我走'}
+$('#bMe').onclick=()=>meToggle();$('#vFollow').onclick=()=>meToggle();
+map.on('dragstart',()=>{if(geo.follow){geo.follow=false;$('#bMe').classList.remove('on');$('#vFollow').textContent='◎ 跟著我走'}});
+
+/* ---------- 記錄 ---------- */
+const rec={on:false,newSeg:true,wake:null,lastAcc:null};
+async function wakeOn(){try{if('wakeLock' in navigator){rec.wake=await navigator.wakeLock.request('screen')}}catch(e){rec.wake=null}}
+function wakeOff(){try{rec.wake&&rec.wake.release()}catch(e){}rec.wake=null}
+function recStart(){if(VIEW)return;snap();rec.on=true;rec.newSeg=true;document.body.classList.add('recording');
+  $('#bRec').className='big stop';$('#bRec').textContent='■ 結束記錄';geo.follow=true;$('#bMe').classList.add('on');geoNeed();wakeOn();
+  if(geo.last)map.setView(geo.last.ll,Math.max(map.getZoom(),17));
+  toast('開始記錄！螢幕請保持亮著、不要切到別的 App',4000);setModeBtns()}
+function recStop(silent){rec.on=false;geo.follow=false;geo.want=false;$('#bMe').classList.remove('on');document.body.classList.remove('recording');$('#bRec').className='big go';$('#bRec').textContent='● 繼續記錄';
+  wakeOff();geoNeed();save(1);draw();setModeBtns();if(!silent)toast('已結束並存好。走錯的地方可以用 ✂️ 剪掉一段',4000)}
+function recAdd(ll,acc){if(acc>40)return;const t=Math.round(Date.now()/1000);
+  if(rec.newSeg||!R.segs.length){R.segs.push([[ll[0],ll[1],t]]);rec.newSeg=false;draw();save();return}
+  const s=R.segs[R.segs.length-1],last=s[s.length-1],d=hav(last,ll);
+  if(d<Math.max(4,acc*0.4))return;
+  if(d>150&&t-last[2]<10)return; // 跳太遠視為 GPS 飄
+  s.push([ll[0],ll[1],t]);
+  // 只重畫最後一段線：簡單起見整個重畫（點不多）
+  if(s.length%3===0)draw();else{stats()}
+  save()}
+$('#bRec').onclick=()=>{if(rec.on){if(confirm('要結束記錄嗎？（之後還可以按「繼續記錄」接著走）'))recStop()}else recStart()};
+setInterval(()=>{if(rec.on&&R.segs.length){const s=R.segs[R.segs.length-1];const t0=s[0]&&s[0][2];$('#sTime').textContent=fmtT(routeTime()-(s.length>1?(s[s.length-1][2]-t0):0)+(t0?Date.now()/1000-t0:0))}},1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(rec.on){rec.newSeg=true;save(1)}}
+  else if(rec.on){wakeOn();toast('剛剛中斷了一下，已接著記錄（中間用虛線連）',4000)}});
+window.addEventListener('pagehide',()=>save(1));
+
+/* ---------- 模式切換 ---------- */
+let mode='main';
+function setMode(m){mode=m;['Main','Place','Draw','Trim'].forEach(x=>$('#mode'+x).style.display=(m===x.toLowerCase()?'':'none'));
+  document.body.classList.toggle('placing',m==='place');gTmp.clearLayers();draw()}
+function setModeBtns(){['#bDraw','#bTrim','#bShare','#bLib'].forEach(s=>$(s).disabled=rec.on)}
+
+/* 標記 */
+let mkEdit=null,mkPos=null,mkType='miao';
+function buildTypes(){$('#types').innerHTML=TYPES.map(t=>`<button data-t="${t.k}" class="${t.k===mkType?'sel':''}"><i class="mk" style="background:${t.c};width:30px;height:30px;font-size:15px;border-width:2px">${t.ch}</i>${t.n}</button>`).join('')}
+$('#types').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;mkType=b.dataset.t;buildTypes()};
+$('#bMark').onclick=()=>{if(rec.on&&geo.last&&Date.now()-geo.last.t<30000){mkPos=geo.last.ll;openMk(null);return}setMode('place')};
+$('#pCancel').onclick=()=>setMode('main');
+$('#pCross').onclick=()=>{const c=map.getCenter();mkPos=[c.lat,c.lng];setMode('main');openMk(null)};
+$('#pMe').onclick=()=>{if(geo.last&&Date.now()-geo.last.t<60000){mkPos=geo.last.ll;setMode('main');openMk(null)}else{geo.want=true;geoNeed();toast('正在抓你的位置，幾秒後再按一次')}};
+function openMk(m){mkEdit=m;mkType=m?m.type:(mkType||'miao');$('#mkTitle').textContent=m?'修改標記':'加標記';$('#mkName').value=m?m.name:'';$('#mkNote').value=m?(m.note||''):'';buildTypes();show('#shMark')}
+$('#mkSave').onclick=()=>{snap();const name=$('#mkName').value.trim(),note=$('#mkNote').value.trim();
+  if(mkEdit){mkEdit.type=mkType;mkEdit.name=name;mkEdit.note=note}else R.marks.push({id:uid(),lat:mkPos[0],lng:mkPos[1],type:mkType,name,note});
+  hide('#shMark');save(1);draw();toast('標記已存')};
+document.addEventListener('click',e=>{const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]');
+  if(ed){map.closePopup();openMk(R.marks.find(m=>m.id===ed.dataset.edit))}
+  if(dl){if(confirm('刪除這個標記？')){snap();R.marks=R.marks.filter(m=>m.id!==dl.dataset.del);map.closePopup();save(1);draw()}}});
+
+/* 手動畫 */
+$('#bDraw').onclick=()=>{snap();setMode('draw');toast('點地圖加點')};
+$('#dDone').onclick=()=>{setMode('main');save(1)};
+$('#dBreak').onclick=()=>{drawBreak=true;toast('下一點會另起一段')};
+let drawBreak=false;
+$('#dUndo').onclick=()=>{const s=R.segs[R.segs.length-1];if(!s){return}s.pop();if(!s.length)R.segs.pop();save();draw()};
+
+/* 剪掉一段 */
+let trimA=null,trimB=null;
+function nearestVertex(latlng){let best=null,bd=1e9;const P=map.latLngToContainerPoint(latlng);
+  R.segs.forEach((s,si)=>s.forEach((p,pi)=>{const q=map.latLngToContainerPoint([p[0],p[1]]),d=P.distanceTo(q);if(d<bd){bd=d;best={si,pi}}}));
+  return bd<=45?best:null}
+function gIdx(v){let n=0;for(let i=0;i<v.si;i++)n+=R.segs[i].length;return n+v.pi}
+function trimPreview(){gTmp.clearLayers();const pts=allPts();
+  [trimA,trimB].forEach(v=>{if(v){const p=R.segs[v.si][v.pi];gTmp.addLayer(L.marker([p[0],p[1]],{icon:L.divIcon({className:'',iconSize:[22,22],iconAnchor:[11,11],html:'<div class="pick"></div>'}),interactive:false}))}});
+  if(trimA&&trimB){let a=gIdx(trimA),b=gIdx(trimB);if(a>b)[a,b]=[b,a];const cut=pts.slice(a,b+1).map(p=>[p[0],p[1]]);
+    gTmp.addLayer(L.polyline(cut,{color:'#111',weight:8,dashArray:'4 8',opacity:.9,interactive:false}));
+    let d=0;for(let i=1;i<cut.length;i++)d+=hav(cut[i-1],cut[i]);
+    $('#trimHint').innerHTML=`黑色虛線這段（約 <b>${fmtD(d)}</b>）會被刪掉，頭尾兩點直接接起來`;$('#tDo').disabled=false}
+  else if(trimA){$('#trimHint').innerHTML='再點<b>要剪的最後一個點</b>（回到正確路線的地方）';$('#tDo').disabled=true}
+  else{$('#trimHint').innerHTML='點路線上<b>要剪的第一個點</b>（繞錯路的開頭）';$('#tDo').disabled=true}}
+$('#bTrim').onclick=()=>{if(allPts().length<3){toast('路線點太少');return}trimA=trimB=null;setMode('trim');trimPreview()};
+$('#tCancel').onclick=()=>{trimA=trimB=null;setMode('main')};
+$('#tDo').onclick=()=>{let a=gIdx(trimA),b=gIdx(trimB);if(a>b)[a,b]=[b,a];snap();
+  // a 之前、b 之後保留，中間刪掉；a 和 b 直接接起來（跨段就併成一段）
+  const flat=[];R.segs.forEach((sg,si)=>sg.forEach(p=>flat.push({p,si})));
+  const ga=flat[a].si,gb=flat[b].si,segs=[];let cur=null,ck=null;
+  flat.forEach((o,i)=>{if(i>a&&i<b)return;const k=i<=a?o.si:(o.si===gb?ga:o.si);
+    if(k!==ck){if(cur)segs.push(cur);cur=[];ck=k}cur.push(o.p)});
+  if(cur)segs.push(cur);
+  R.segs=segs.filter(s=>s.length);trimA=trimB=null;save(1);setMode('main');toast('已剪掉。剪錯可以按右邊 ↶ 復原',4000)};
+
+map.on('click',e=>{if(VIEW)return;
+  if(mode==='draw'){const ll=[e.latlng.lat,e.latlng.lng,0];if(!R.segs.length||drawBreak){R.segs.push([ll]);drawBreak=false}else R.segs[R.segs.length-1].push(ll);save();draw()}
+  else if(mode==='trim'){const v=nearestVertex(e.latlng);if(!v){toast('請點在紅色路線上');return}
+    if(!trimA||trimB){trimA=v;trimB=null}else trimB=v;trimPreview()}});
+
+/* 路線庫 */
+function libRender(){const ids=Object.keys(db.routes).sort((a,b)=>db.routes[b].updated-db.routes[a].updated);
+  $('#lList').innerHTML=ids.map(id=>{const r=db.routes[id];let d=0;r.segs.forEach(s=>{for(let i=1;i<s.length;i++)d+=hav(s[i-1],s[i])});
+    return `<li><div class="t"><b>${id===db.cur?'▶ ':''}${esc(r.name)}</b><small>${fmtD(d)}・${r.marks.length} 個標記・${new Date(r.updated).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small></div>
+    <button class="sbtn ${id===db.cur?'':'pri'}" data-open="${id}">${id===db.cur?'使用中':'打開'}</button><button class="sbtn" data-rm="${id}">刪</button></li>`}).join('')}
+$('#bLib').onclick=()=>{libRender();show('#shLib')};
+$('#lList').onclick=e=>{const o=e.target.closest('[data-open]'),rm=e.target.closest('[data-rm]');
+  if(o){db.cur=o.dataset.open;R=db.routes[db.cur];undoStack.length=0;save(1);hide('#shLib');draw();fitRoute()}
+  if(rm){const r=db.routes[rm.dataset.rm];if(!confirm(`確定刪除「${r.name}」？刪了就救不回來。`))return;delete db.routes[r.id];
+    if(db.cur===r.id){const k=Object.keys(db.routes)[0];R=k?db.routes[k]:newRoute();db.cur=R.id;undoStack.length=0;draw()}save(1);libRender()}};
+$('#lNew').onclick=()=>{const n=prompt('新路線的名字','');if(n===null)return;R=newRoute(n.trim()||undefined);undoStack.length=0;save(1);hide('#shLib');draw();toast('新路線開好了，按 ● 開始記錄')};
+$('#lRen').onclick=$('#ttl').onclick=()=>{if(VIEW)return;const n=prompt('路線名字',R.name);if(n&&n.trim()){R.name=n.trim();save(1);stats();libRender()}};
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+function toGPX(r){const t=p=>p[2]?`<time>${new Date(p[2]*1000).toISOString()}</time>`:'';
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="廟會路線" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${esc(r.name)}</name></metadata>\n`+
+  r.marks.map(m=>`<wpt lat="${m.lat.toFixed(6)}" lon="${m.lng.toFixed(6)}"><name>${esc(m.name||TYPE(m.type).n)}</name><desc>${esc(m.note||'')}</desc><type>${esc(TYPE(m.type).n)}</type></wpt>`).join('\n')+
+  `\n<trk><name>${esc(r.name)}</name>\n`+r.segs.map(s=>'<trkseg>'+s.map(p=>`<trkpt lat="${p[0].toFixed(6)}" lon="${p[1].toFixed(6)}">${t(p)}</trkpt>`).join('')+'</trkseg>').join('\n')+'\n</trk>\n</gpx>'}
+function toGeo(r){return JSON.stringify({type:'FeatureCollection',name:r.name,features:[
+  {type:'Feature',properties:{name:r.name},geometry:{type:'MultiLineString',coordinates:r.segs.map(s=>s.map(p=>[+p[1].toFixed(6),+p[0].toFixed(6)]))}},
+  ...r.marks.map(m=>({type:'Feature',properties:{name:m.name,kind:TYPE(m.type).n,type:m.type,note:m.note||''},geometry:{type:'Point',coordinates:[+m.lng.toFixed(6),+m.lat.toFixed(6)]}}))]},null,1)}
+$('#lGpx').onclick=()=>download(R.name+'.gpx',toGPX(R),'application/gpx+xml');
+$('#lGeo').onclick=()=>download(R.name+'.geojson',toGeo(R),'application/geo+json');
+$('#lImp').onclick=()=>$('#fImp').click();
+$('#fImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;const txt=await f.text();e.target.value='';
+  try{const r=newRoute(f.name.replace(/\.(gpx|geojson|json)$/i,''));
+    if(/<gpx/i.test(txt)){const x=new DOMParser().parseFromString(txt,'application/xml');
+      const nm=x.querySelector('metadata>name,trk>name');if(nm&&nm.textContent.trim())r.name=nm.textContent.trim();
+      x.querySelectorAll('trkseg,rte').forEach(sg=>{const pts=[...sg.querySelectorAll('trkpt,rtept')].map(p=>{const tm=p.querySelector('time');return[+p.getAttribute('lat'),+p.getAttribute('lon'),tm?Math.round(Date.parse(tm.textContent)/1000)||0:0]});if(pts.length)r.segs.push(pts)});
+      x.querySelectorAll('wpt').forEach(w=>{const ty=(w.querySelector('type')||{}).textContent||'';const t=TYPES.find(t=>t.n===ty.trim());
+        r.marks.push({id:uid(),lat:+w.getAttribute('lat'),lng:+w.getAttribute('lon'),type:t?t.k:'etc',name:((w.querySelector('name')||{}).textContent||'').trim(),note:((w.querySelector('desc')||{}).textContent||'').trim()})})}
+    else{const g=JSON.parse(txt);const feats=g.type==='FeatureCollection'?g.features:[g];if(g.name)r.name=g.name;
+      feats.forEach(ft=>{const gm=ft.geometry||{},pr=ft.properties||{};
+        if(gm.type==='LineString')r.segs.push(gm.coordinates.map(c=>[c[1],c[0],0]));
+        else if(gm.type==='MultiLineString')gm.coordinates.forEach(l=>r.segs.push(l.map(c=>[c[1],c[0],0])));
+        else if(gm.type==='Point'){const t=TYPES.find(t=>t.k===pr.type||t.n===pr.kind);r.marks.push({id:uid(),lat:gm.coordinates[1],lng:gm.coordinates[0],type:t?t.k:'etc',name:pr.name||'',note:pr.note||''})}})}
+    if(!r.segs.length&&!r.marks.length)throw 0;
+    R=r;undoStack.length=0;save(1);hide('#shLib');draw();fitRoute();toast('匯入完成')}
+  catch(err){delete db.routes[db.cur];const k=Object.keys(db.routes)[0];if(k){db.cur=k;R=db.routes[k]}else{R=newRoute()}toast('這個檔案讀不懂，請用 GPX 或 GeoJSON')}};
+
+/* ---------- 分享 ---------- */
+async function shareLink(r){let tol=2,url='';const base=location.origin+location.pathname;
+  for(let k=0;k<8;k++){const o={v:1,n:r.name,s:r.segs.map(s=>encPl(simplify(s,tol))),m:r.marks.map(m=>[Math.round(m.lat*1e5)/1e5,Math.round(m.lng*1e5)/1e5,m.type,m.name||'',m.note||''])};
+    url=base+'#r='+await zip(JSON.stringify(o));if(url.length<=2300)break;tol*=1.6}
+  return {url,tol}}
+let lastUrl='';
+async function openShare(r){if(!allPts().length&&!r.marks.length){toast('還沒有路線可以分享');return}
+  const {url,tol}=await shareLink(r);lastUrl=url;$('#sLink').textContent=url;
+  $('#sInfo').textContent=`連結長度 ${url.length} 字`+(tol>2.1?`（路線已簡化到誤差約 ${Math.round(tol)} 公尺內，才放得進 QR 碼）`:'');
+  try{const q=qrcode(0,'L');q.addData(url);q.make();$('#qr').innerHTML=`<img alt="路線 QR 碼" src="${q.createDataURL(6,3)}">`}catch(e){$('#qr').innerHTML='<p class="hint">路線太長，QR 碼放不下，請用連結分享</p>'}
+  show('#shShare')}
+$('#bShare').onclick=()=>{save(1);openShare(R)};$('#vShare').onclick=()=>openShare(R);
+$('#sSend').onclick=async()=>{if(navigator.share){try{await navigator.share({title:R.name,text:`${R.name}（廟會路線，打開就能看路線和自己的位置）`,url:lastUrl})}catch(e){}}else $('#sCopy').click()};
+$('#sCopy').onclick=async()=>{try{await navigator.clipboard.writeText(lastUrl);toast('連結已複製')}catch(e){prompt('長按複製這個連結',lastUrl)}};
+
+/* ---------- 觀看模式 ---------- */
+let cum=null;
+function buildCum(){const pts=allPts();cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+hav(pts[i-1],pts[i]));return pts}
+function project(ll){const pts=allPts();if(pts.length<2)return null;if(!cum||cum.length!==pts.length)buildCum();
+  const kx=111320*Math.cos(ll[0]*Math.PI/180),ky=110540;let best={d:1e12,along:0};
+  for(let i=1;i<pts.length;i++){const ax=(pts[i-1][1]-ll[1])*kx,ay=(pts[i-1][0]-ll[0])*ky,bx=(pts[i][1]-ll[1])*kx,by=(pts[i][0]-ll[0])*ky,dx=bx-ax,dy=by-ay,L2=dx*dx+dy*dy;
+    let t=L2?-(ax*dx+ay*dy)/L2:0;t=Math.max(0,Math.min(1,t));const qx=ax+t*dx,qy=ay+t*dy,d=Math.hypot(qx,qy);
+    if(d<best.d)best={d,along:cum[i-1]+t*(cum[i]-cum[i-1])}}return best}
+function marksAlong(){return R.marks.map(m=>({m,a:(project([m.lat,m.lng])||{along:0}).along})).sort((x,y)=>x.a-y.a)}
+function navInfo(ll){const pr=project(ll);const el=$('#nav');if(!pr){el.style.display='none';return}
+  const total=cum[cum.length-1];let html='';
+  if(pr.d>60)html=`你離路線約 <b>${fmtD(pr.d)}</b>，請往紅線走`;
+  else{const nx=marksAlong().find(x=>x.a>pr.along+15);html=`在路線上・已走 <b>${fmtD(pr.along)}</b> / ${fmtD(total)}`+(nx?`<br>下一站：<b>${esc(nx.m.name||TYPE(nx.m.type).n)}</b>，還有約 ${fmtD(nx.a-pr.along)}`:'<br>快到終點了')}
+  el.innerHTML=html;el.style.display='block'}
+$('#vList').onclick=()=>{const items=marksAlong();
+  $('#vItems').innerHTML=items.length?items.map((x,i)=>{const t=TYPE(x.m.type);return `<li><i class="mk" style="background:${t.c};width:34px;height:34px;flex:none">${t.ch}</i><div class="t"><b>${i+1}. ${esc(x.m.name||t.n)}</b><small>${t.n}・從起點約 ${fmtD(x.a)}${x.m.note?'・'+esc(x.m.note):''}</small></div><button class="sbtn" data-go="${x.m.id}">看</button></li>`}).join(''):'<li>這條路線沒有標記站點</li>';
+  show('#shList')};
+$('#vItems').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;const m=R.marks.find(m=>m.id===b.dataset.go);hide('#shList');geo.follow=false;map.setView([m.lat,m.lng],18)};
+$('#vSave').onclick=()=>{const r=JSON.parse(JSON.stringify(R));r.id=uid();r.created=r.updated=Date.now();let d=JSON.parse(localStorage.getItem(KEY)||'null')||{cur:null,routes:{}};
+  d.routes[r.id]=r;d.cur=r.id;localStorage.setItem(KEY,JSON.stringify(d));toast('已存到你的路線，打開後可以修改',3000);setTimeout(()=>{location.href=location.pathname},1200)};
+
+/* ---------- 開始 ---------- */
+(async function init(){const h=location.hash;
+  if(h.startsWith('#r=')){try{const o=JSON.parse(await unzip(h.slice(3)));VIEW=true;document.body.classList.add('view');
+      R={id:'view',name:o.n||'廟會路線',segs:o.s.map(s=>decPl(s)),marks:(o.m||[]).map(a=>({id:uid(),lat:a[0],lng:a[1],type:a[2],name:a[3],note:a[4]})),created:0,updated:0}}
+    catch(e){alert('這個路線連結壞掉了或不完整，請請對方重新傳一次。');history.replaceState(null,'',location.pathname)}}
+  if(!VIEW){R=db.routes[db.cur]||Object.values(db.routes)[0]||newRoute();db.cur=R.id;save(1)}
+  draw();setMode('main');
+  if(!fitRoute()&&!VIEW){geo.want=true;geo.follow=true;$('#bMe').classList.add('on');geoNeed()}
+  if(VIEW){buildCum()}
+  else{if(R.segs.length)$('#bRec').textContent='● 繼續記錄'}
+  if(!VIEW&&!localStorage.getItem(KEY+'.help')){localStorage.setItem(KEY+'.help','1');show('#shHelp')}
+})();
+$('#bHelp').onclick=()=>show('#shHelp');
+</script>
+</body>
+</html>
