@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>奧創助理</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#07090c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="奧創">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="claude:search" content="手機網頁版的中文語音助理「奧創」。按紅色光球用講的問問題，它會用中文念出回答；能報時間、查天氣、念今天的標案、開 LINE 等 App、導航、記備忘、算數、擬郵件草稿、看照片解釋內容。接上免費 Gemini 金鑰就能回答任何問題。">
+<style>
+:root{--bg:#07090c;--panel:#10141a;--line:#232a33;--ink:#eef1f4;--mut:#8b96a3;--red:#ff3b30;--red2:#ff6a4d;--glow:rgba(255,40,30,.55)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "PingFang TC","Noto Sans TC",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red2);outline-offset:2px}
+header{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 6px}
+header h1{margin:0;font-size:22px;letter-spacing:.12em;flex:1;font-weight:800}
+header h1 small{font-size:12px;letter-spacing:.2em;color:var(--mut);font-weight:500;margin-left:6px}
+.ib{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:44px;min-width:44px;padding:0 12px}
+#stage{display:flex;flex-direction:column;align-items:center;padding:4px 0 6px;flex:none}
+#orb{position:relative;width:170px;height:170px;border-radius:50%;border:0;padding:0;background:none;touch-action:manipulation}
+#orb .core{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle at 50% 50%,#fff3ee 0 6%,#ff8a70 16%,#ff2d20 38%,#8c0008 66%,#2a0003 100%);box-shadow:0 0 40px 8px var(--glow),inset 0 0 30px rgba(0,0,0,.6);transition:transform .3s}
+#orb .ring{position:absolute;inset:4%;border-radius:50%;border:2px solid rgba(255,70,55,.55);box-shadow:0 0 18px rgba(255,40,30,.35)}
+#orb .spin{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(255,90,70,.9) 85%,transparent 100%);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63% 66%,transparent 67%);mask:radial-gradient(circle,transparent 62%,#000 63% 66%,transparent 67%);opacity:0}
+body.listening #orb .core{animation:pulse 1.1s ease-in-out infinite;box-shadow:0 0 60px 18px var(--glow),inset 0 0 30px rgba(0,0,0,.5)}
+body.listening #orb .ring{animation:ripple 1.4s ease-out infinite}
+body.thinking #orb .spin{opacity:1;animation:spin 1s linear infinite}
+body.speaking #orb .core{animation:talk .35s ease-in-out infinite alternate}
+@keyframes pulse{50%{transform:scale(1.08)}}
+@keyframes ripple{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.25);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes talk{to{transform:scale(1.05)}}
+@media (prefers-reduced-motion:reduce){#orb *{animation:none!important}}
+#status{margin-top:4px;color:var(--mut);font-size:15px;min-height:24px;text-align:center;padding:0 16px}
+#live{color:var(--ink);font-size:16px;text-align:center;padding:0 18px;min-height:0}
+#log{flex:1;overflow-y:auto;padding:6px 12px 10px;-webkit-overflow-scrolling:touch}
+.msg{max-width:88%;margin:8px 0;padding:10px 13px;border-radius:16px;white-space:pre-wrap;word-break:break-word}
+.me{margin-left:auto;background:#2a1013;border:1px solid #4a1a1e;border-bottom-right-radius:5px}
+.ai{background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}
+.ai .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.act{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:12px;background:#3a0d10;border:1px solid #7a1c20;color:#ffd9d4;text-decoration:none;font-weight:600;font-size:15px}
+.src{display:block;font-size:13px;color:var(--mut);margin-top:6px}
+.src a{color:#ff9a8a}
+.msg img{display:block;max-width:100%;max-height:220px;border-radius:10px;margin-bottom:6px}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:0 12px 8px;scrollbar-width:none;flex:none}
+#chips::-webkit-scrollbar{display:none}
+#chips button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;background:var(--panel);border:1px solid var(--line);font-size:15px}
+form#bar{display:flex;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#0a0d11;flex:none}
+#q{flex:1;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--panel);padding:0 12px;font-size:16px}
+#bar button{min-width:46px;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-size:20px}
+#bar #send{background:var(--red);border-color:var(--red);color:#fff;font-size:16px;font-weight:700;padding:0 14px}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:0;width:min(560px,94vw);max-height:88vh}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+.dlg{padding:18px;overflow-y:auto;max-height:88vh}
+.dlg h2{margin:0 0 10px;font-size:21px}
+.dlg h3{margin:16px 0 6px;font-size:17px}
+.dlg label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+.dlg input,.dlg select,.dlg textarea{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:8px 10px;font-size:16px}
+.dlg textarea{min-height:80px}
+.dlg .row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;border-top:1px solid var(--line);margin-top:10px;padding-top:6px;font-size:16px}
+.dlg .row input{width:26px;min-height:26px;accent-color:var(--red)}
+.dlg p,.dlg li{font-size:15px;color:#cfd5dc}
+.dlg ol,.dlg ul{padding-left:20px}
+.dlg a{color:#ff9a8a}
+.dlg .btns{display:flex;gap:10px;margin-top:16px;position:sticky;bottom:-18px;background:var(--panel);padding:10px 0 4px}
+.dlg .btns button{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:700}
+.dlg .btns .pri{background:var(--red);border-color:var(--red);color:#fff}
+.small{font-size:13px!important;color:var(--mut)!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>奧創<small>ULTRON</small></h1>
+  <button class="ib" id="helpBtn" type="button" aria-label="說明">說明</button>
+  <button class="ib" id="setBtn" type="button" aria-label="設定">設定</button>
+</header>
+
+<div id="stage">
+  <button id="orb" type="button" aria-label="按一下開始講話"><span class="ring"></span><span class="spin"></span><span class="core"></span></button>
+  <div id="status">按光球講話</div>
+  <div id="live" aria-live="polite"></div>
+</div>
+
+<div id="log" aria-live="polite"></div>
+
+<div id="chips">
+  <button type="button" data-q="今天標案">今天標案</button>
+  <button type="button" data-q="台南天氣">台南天氣</button>
+  <button type="button" data-q="現在幾點">現在幾點</button>
+  <button type="button" data-q="打開 LINE">打開 LINE</button>
+  <button type="button" data-photo="1">看照片</button>
+  <button type="button" data-q="我的備忘">我的備忘</button>
+  <button type="button" data-q="你會什麼">你會什麼</button>
+</div>
+
+<form id="bar" autocomplete="off">
+  <button type="button" id="camBtn" aria-label="看照片或截圖">📷</button>
+  <input id="q" type="text" enterkeyhint="send" placeholder="打字或按光球講話">
+  <button id="send" type="submit">送出</button>
+  <input id="file" type="file" accept="image/*" hidden>
+</form>
+
+<dialog id="setDlg"><form method="dialog" class="dlg" id="setForm">
+  <h2>設定</h2>
+  <p class="small">這些設定只存在這支手機上，不會傳到別的地方。</p>
+  <h3>大腦（回答問題用）</h3>
+  <label for="prov">AI 服務</label>
+  <select id="prov">
+    <option value="gemini">Google Gemini（免費金鑰，建議）</option>
+    <option value="openrouter">OpenRouter（免費模型）</option>
+    <option value="none">不用 AI（只用內建功能）</option>
+  </select>
+  <label for="key">金鑰</label>
+  <input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="貼上你的金鑰">
+  <p class="small">金鑰只存在這支手機，不要傳給任何人，也不要貼到聊天裡。怎麼拿金鑰，按上方「說明」。</p>
+  <label for="model">模型（留空用預設）</label>
+  <input id="model" type="text" autocapitalize="off" spellcheck="false" placeholder="例如 gemini-3.8-flash">
+  <div class="row"><span>回答前先上網查（Gemini 才有）</span><input id="web" type="checkbox"></div>
+  <h3>聲音</h3>
+  <div class="row"><span>用聲音念出回答</span><input id="voiceOn" type="checkbox"></div>
+  <div class="row"><span>連續對話（念完自動再聽）</span><input id="loop" type="checkbox"></div>
+  <label for="voice">說話的聲音</label>
+  <select id="voice"></select>
+  <label for="rate">說話速度</label>
+  <select id="rate"><option value="0.9">慢一點</option><option value="1">正常</option><option value="1.15">快一點</option><option value="1.3">很快</option></select>
+  <h3>關於你</h3>
+  <label for="city">天氣預設城市</label>
+  <input id="city" type="text" placeholder="台南">
+  <label for="about">想讓奧創知道的事（只存在這支手機）</label>
+  <textarea id="about" placeholder="例如：叫我老闆。我在台南做工程，常看區公所標案。"></textarea>
+  <div class="row"><span>清除對話紀錄</span><button type="button" id="clearBtn" class="ib">清除</button></div>
+  <div class="btns"><button value="cancel">取消</button><button class="pri" id="saveBtn" value="save">儲存</button></div>
+</form></dialog>
+
+<dialog id="helpDlg"><div class="dlg">
+  <h2>奧創能做什麼</h2>
+  <p>按紅色光球，用中文講；講完停一下，它就會回答並念出來。也可以在下面打字。開頭說不說「奧創」都可以。</p>
+  <h3>不用金鑰就能用</h3>
+  <ul>
+    <li>「現在幾點」「今天幾號」</li>
+    <li>「台南天氣」「明天高雄會下雨嗎」</li>
+    <li>「今天標案」「鑫富的標案」「展耀的標案」</li>
+    <li>「打開 LINE」「打開 YouTube」「打開蝦皮」</li>
+    <li>「導航到台南火車站」「打給 0912345678」</li>
+    <li>「記下 明天去五金行買水泥」「我的備忘」</li>
+    <li>「1250 乘 36 是多少」</li>
+    <li>「開獎」「估價單」</li>
+  </ul>
+  <h3>接上金鑰之後</h3>
+  <ul>
+    <li>什麼都能問，會先上網查再回答。</li>
+    <li>「寫信給 abc@gmail.com 說報價單明天寄」：幫你擬好郵件草稿，開郵件 App 給你看，你自己按傳送。它不會自己寄信。</li>
+    <li>按 📷 選一張照片或截圖，問「這是什麼錯誤」，它會看圖解釋。</li>
+    <li>「幫我做一個網頁，介紹我的工程行，有電話按鈕」：寫出整個網頁，可以打開看、說「網頁的背景改成黑色」繼續改、存成檔案。網頁先存在這支手機，還不會自動放上網站。</li>
+  </ul>
+  <h3>拿免費 Gemini 金鑰（約 2 分鐘）</h3>
+  <ol>
+    <li>用 Safari 打開 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>，用你的 Google 帳號登入。</li>
+    <li>按「Create API key」（建立 API 金鑰），複製那串字。</li>
+    <li>回來這裡按「設定」，貼到「金鑰」，按儲存。</li>
+  </ol>
+  <p class="small">不用綁信用卡。免費方案有每天次數上限，Google 也可能拿免費方案的對話來改進產品，機密的事不要講。</p>
+  <h3>加到主畫面</h3>
+  <p>在 Safari 按分享鈕，選「加入主畫面」，就會多一個紅色光球圖示。如果從主畫面打開後麥克風不能用，改用 Safari 打開這頁，或按鍵盤上的麥克風鍵講。</p>
+  <h3>做不到的事</h3>
+  <ul>
+    <li>iPhone 的網頁不能一直在背景聽，所以要按光球才會聽，不能隔空喊「奧創」就醒。</li>
+    <li>看不到你的通訊錄、行事曆和 LINE 訊息，也不能幫你按傳送或付錢。</li>
+    <li>手機沒網路時只能報時間和記備忘。</li>
+  </ul>
+  <div class="btns"><button class="pri" id="helpClose" type="button">知道了</button></div>
+</div></dialog>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const log = $('#log'), statusEl = $('#status'), live = $('#live'), qIn = $('#q');
+const LS = 'ultron.cfg', LH = 'ultron.hist', LN = 'ultron.notes', LP = 'ultron.pages';
+const DEF = {prov:'gemini', key:'', model:'', web:true, voiceOn:true, loop:false, voice:'', rate:'1', city:'台南', about:''};
+let cfg = Object.assign({}, DEF, load(LS, {}));
+let hist = load(LH, []);              // [{role:'user'|'model', text}]
+let notes = load(LN, []);             // [{t, text}]
+let pages = load(LP, []);             // [{t, title, html}] 奧創寫的網頁
+let rec = null, lastVia = 'text', speakingNow = false;
+
+function load(k, d){ try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch(e){ return d; } }
+function save(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function setState(s){ document.body.className = s || ''; statusEl.textContent = ({listening:'在聽，講完停一下', thinking:'想一下…', speaking:'說話中，按光球可以打斷'}[s]) || '按光球講話'; }
+
+/* ---------- 對話畫面 ---------- */
+function addMsg(who, text, opt){
+  opt = opt || {};
+  const d = document.createElement('div');
+  d.className = 'msg ' + (who === 'me' ? 'me' : 'ai');
+  let h = '';
+  if (opt.img) h += '<img alt="你傳的照片" src="' + opt.img + '">';
+  h += esc(text);
+  if (opt.acts && opt.acts.length){
+    h += '<div class="acts">' + opt.acts.map(a => a.btn
+      ? '<button type="button" class="act" data-act="' + esc(a.btn) + '">' + esc(a.label) + '</button>'
+      : '<a class="act" href="' + esc(a.href) + '"' + (/^https?:/.test(a.href) ? ' target="_blank" rel="noopener"' : '') + '>' + esc(a.label) + '</a>').join('') + '</div>';
+  }
+  if (opt.srcs && opt.srcs.length){
+    h += '<span class="src">來源：' + opt.srcs.slice(0,3).map(s => '<a href="' + esc(s.uri) + '" target="_blank" rel="noopener">' + esc(s.title || '網頁') + '</a>').join('、') + '</span>';
+  }
+  d.innerHTML = h;
+  log.appendChild(d);
+  log.scrollTop = log.scrollHeight;
+  return d;
+}
+log.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'settings') openSettings();
+  else if (a === 'help') $('#helpDlg').showModal();
+  else if (a === 'photo') $('#file').click();
+  else if (a === 'listen') listen();
+  else if (a === 'clearnotes'){ notes = []; save(LN, notes); reply('備忘都清掉了。'); }
+  else if (a.startsWith('view:') || a.startsWith('dl:')){
+    const p = pages[+a.split(':')[1]]; if (!p) return;
+    const url = URL.createObjectURL(new Blob([p.html], {type:'text/html'}));
+    if (a.startsWith('view:')) window.open(url, '_blank');
+    else { const l = document.createElement('a'); l.href = url; l.download = (p.title || '網頁').replace(/[\\/:*?"<>|]/g, '') + '.html'; document.body.appendChild(l); l.click(); l.remove(); }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  else if (a === 'pages'){ reply(pages.length ? '你的網頁：\n' + pages.map((p, i) => (i + 1) + '. ' + p.title).join('\n') : '還沒有做過網頁。', {acts: pages.map((p, i) => ({btn:'view:' + i, label:'看 ' + (i + 1)}))}); }
+});
+
+/* ---------- 說話 ---------- */
+let voices = [];
+function loadVoices(){
+  voices = (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter(v => /^zh/i.test(v.lang));
+  const sel = $('#voice');
+  sel.innerHTML = '<option value="">自動（台灣國語）</option>' + voices.map(v => '<option value="' + esc(v.voiceURI) + '">' + esc(v.name + '（' + v.lang + '）') + '</option>').join('');
+  sel.value = cfg.voice;
+}
+if (window.speechSynthesis){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function pickVoice(){
+  if (!voices.length) loadVoices();
+  return voices.find(v => v.voiceURI === cfg.voice) || voices.find(v => /zh[-_]TW/i.test(v.lang)) || voices.find(v => /zh/i.test(v.lang)) || null;
+}
+function cleanForSpeech(t){
+  return t.replace(/https?:\/\/\S+/g, '').replace(/[*#`>_|~]/g, '').replace(/\n+/g, '。').replace(/。{2,}/g, '。').trim();
+}
+function speak(text){
+  return new Promise(res => {
+    if (!cfg.voiceOn || !window.speechSynthesis || !text) return res();
+    speechSynthesis.cancel();
+    const t = cleanForSpeech(text);
+    const parts = t.match(/[^。！？!?；;\n]{1,120}[。！？!?；;]?/g) || [t];
+    const v = pickVoice();
+    let left = parts.length;
+    speakingNow = true; setState('speaking');
+    const done = () => { if (--left <= 0){ speakingNow = false; setState(''); res(); } };
+    parts.forEach(p => {
+      const u = new SpeechSynthesisUtterance(p);
+      u.lang = v ? v.lang : 'zh-TW'; if (v) u.voice = v;
+      u.rate = parseFloat(cfg.rate) || 1;
+      u.onend = done; u.onerror = done;
+      speechSynthesis.speak(u);
+    });
+  });
+}
+function hush(){ if (window.speechSynthesis) speechSynthesis.cancel(); speakingNow = false; setState(''); }
+// iPhone 要先在一次點擊裡發聲，之後才會念
+let unlocked = false;
+function unlock(){
+  if (unlocked || !window.speechSynthesis) return; unlocked = true;
+  const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u);
+}
+document.addEventListener('pointerdown', unlock, {once:true, capture:true});
+
+async function reply(text, opt){
+  addMsg('ai', text, opt);
+  hist.push({role:'model', text}); hist = hist.slice(-20); save(LH, hist);
+  await speak(text);
+  if (cfg.loop && lastVia === 'voice' && !(opt && opt.noLoop)) setTimeout(() => listen(true), 250);
+}
+
+/* ---------- 聽 ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function listen(auto){
+  if (speakingNow){ hush(); if (!auto) return; }
+  if (rec){ try { rec.stop(); } catch(e){} return; }
+  if (!SR){
+    statusEl.textContent = '這個瀏覽器不能直接聽，請按鍵盤上的麥克風講';
+    qIn.focus(); return;
+  }
+  const r = new SR();
+  r.lang = 'zh-TW'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+  let text = '';
+  r.onresult = e => {
+    let s = ''; for (let i = 0; i < e.results.length; i++) s += e.results[i][0].transcript;
+    text = s; live.textContent = s;
+  };
+  r.onerror = e => {
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed')
+      statusEl.textContent = '麥克風被擋住了：到 iPhone 設定 > Safari > 麥克風 改成允許，或打開「聽寫」';
+    else if (e.error === 'no-speech') statusEl.textContent = '沒聽到聲音，再按一次';
+  };
+  r.onend = () => {
+    rec = null; live.textContent = '';
+    if (!document.body.classList.contains('thinking')) setState('');
+    const t = text.trim();
+    if (t){ lastVia = 'voice'; handle(t); }
+    else if (auto) statusEl.textContent = '按光球講話';
+  };
+  try { r.start(); rec = r; setState('listening'); }
+  catch(e){ rec = null; setState(''); if (auto) statusEl.textContent = '按光球繼續講'; }
+}
+$('#orb').addEventListener('click', () => listen(false));
+
+/* ---------- 文字輸入、照片 ---------- */
+$('#bar').addEventListener('submit', e => {
+  e.preventDefault(); const t = qIn.value.trim(); if (!t) return;
+  qIn.value = ''; lastVia = 'text'; handle(t);
+});
+$('#chips').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.photo) return $('#file').click();
+  lastVia = 'text'; handle(b.dataset.q);
+});
+$('#camBtn').addEventListener('click', () => $('#file').click());
+$('#file').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+  const dataUrl = await shrink(f);
+  const ask = qIn.value.trim() || '這張圖在講什麼？如果是錯誤訊息，告訴我原因和怎麼處理。';
+  qIn.value = '';
+  addMsg('me', ask, {img: dataUrl});
+  lastVia = 'text';
+  if (!hasAI() || cfg.prov !== 'gemini'){
+    return reply('看照片要用 Gemini 金鑰。到設定選 Google Gemini、貼上金鑰就能用。', {acts:[{btn:'settings', label:'打開設定'}]});
+  }
+  await askAI(ask, dataUrl);
+});
+function shrink(file){
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const m = 1280, k = Math.min(1, m / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
+
+/* ---------- 主流程 ---------- */
+async function handle(raw){
+  hush();
+  let t = raw.replace(/^\s*(嘿|hey|哈囉|喂)?\s*(奧創|ultron|歐創|奧床)[\s，,。!！]*/i, '').trim();
+  addMsg('me', raw);
+  hist.push({role:'user', text: raw}); hist = hist.slice(-20); save(LH, hist);
+  if (!t) return reply('我在，你需要什麼？');
+  for (const fn of LOCAL){
+    let r; try { r = await fn(t); } catch(e){ r = {text:'這個我剛剛查失敗了：' + (e.message || e) + '。等一下再試一次。'}; }
+    if (r) return reply(r.text, r);
+  }
+  if (hasAI()) return askAI(t);
+  reply('這題要接上 AI 才答得出來。到設定貼一把免費的 Gemini 金鑰就行，教學在說明裡。', {acts:[{btn:'settings', label:'打開設定'}, {btn:'help', label:'怎麼拿金鑰'}]});
+}
+function hasAI(){ return cfg.prov !== 'none' && !!cfg.key; }
+
+/* ---------- 內建功能（不用 AI） ---------- */
+const WD = ['日','一','二','三','四','五','六'];
+function nowTW(){ return new Date(new Date().toLocaleString('en-US', {timeZone:'Asia/Taipei'})); }
+function hm(d){ const h = d.getHours(), m = d.getMinutes(); const p = h < 5 ? '凌晨' : h < 12 ? '早上' : h < 13 ? '中午' : h < 18 ? '下午' : '晚上'; return p + ' ' + ((h % 12) || 12) + ' 點' + (m ? ' ' + m + ' 分' : '整'); }
+
+const CITY = {'台南':[22.9997,120.2270],'高雄':[22.6273,120.3014],'台北':[25.0330,121.5654],'新北':[25.0120,121.4657],'台中':[24.1477,120.6736],'桃園':[24.9936,121.3010],'新竹':[24.8138,120.9675],'苗栗':[24.5602,120.8214],'彰化':[24.0809,120.5385],'南投':[23.9157,120.6869],'雲林':[23.7092,120.4313],'嘉義':[23.4801,120.4491],'屏東':[22.6690,120.4862],'宜蘭':[24.7021,121.7378],'花蓮':[23.9871,121.6015],'台東':[22.7583,121.1444],'基隆':[25.1276,121.7392],'澎湖':[23.5711,119.5793],'金門':[24.4321,118.3171],'仁武':[22.7016,120.3477],'旗山':[22.8885,120.4836],'美濃':[22.8977,120.5418],'甲仙':[23.0838,120.5877],'新營':[23.3101,120.3166],'永康':[23.0262,120.2571]};
+const WCODE = {0:'晴天',1:'大致晴朗',2:'多雲',3:'陰天',45:'有霧',48:'有霧',51:'毛毛雨',53:'毛毛雨',55:'毛毛雨',56:'凍雨',57:'凍雨',61:'小雨',63:'下雨',65:'大雨',66:'凍雨',67:'凍雨',71:'下雪',73:'下雪',75:'大雪',77:'下雪',80:'陣雨',81:'陣雨',82:'大陣雨',85:'陣雪',86:'陣雪',95:'雷雨',96:'雷雨夾冰雹',99:'強烈雷雨'};
+
+const APPS = [
+  [/line|賴/i, 'LINE', 'line://'],
+  [/youtube|油管|yt/i, 'YouTube', 'youtube://'],
+  [/蝦皮|shopee/i, '蝦皮', 'shopeetw://'],
+  [/臉書|facebook|fb/i, 'Facebook', 'fb://'],
+  [/instagram|ig/i, 'Instagram', 'instagram://'],
+  [/gmail|信箱|郵件|email/i, 'Gmail', 'googlegmail://'],
+  [/google\s*地圖|谷歌地圖/i, 'Google 地圖', 'comgooglemaps://'],
+  [/地圖/, '地圖', 'maps://'],
+  [/行事曆|日曆/, '行事曆', 'calshow://'],
+  [/照片|相簿/, '照片', 'photos-redirect://'],
+  [/音樂|music/i, '音樂', 'music://'],
+  [/捷徑/, '捷徑', 'shortcuts://'],
+  [/chrome/i, 'Chrome', 'googlechrome://'],
+  [/spotify/i, 'Spotify', 'spotify://'],
+  [/claude/i, 'Claude', 'claude://'],
+  [/chatgpt/i, 'ChatGPT', 'chatgpt://'],
+  [/計算機/, '計算機', ''],
+  [/相機|拍照/, '相機', ''],
+];
+
+const LOCAL = [
+  // 說明
+  t => /^(你會什麼|你能做什麼|能做什麼|說明|功能|怎麼用|help)/i.test(t) && {text:'我可以報時間、查天氣、念今天的標案、開 LINE 這些 App、導航、記備忘、算數。接上 Gemini 金鑰之後，什麼都能問，也能看照片、幫你擬郵件草稿。', acts:[{btn:'help', label:'看完整說明'}]},
+  // 打斷
+  t => /^(安靜|閉嘴|停|別說了|不用了|好了)$/.test(t) && {text:'好。', noLoop:true},
+  // 時間日期
+  t => {
+    if (!/(幾點|時間|幾號|日期|星期幾|禮拜幾|今天是)/.test(t) || t.length > 14) return null;
+    const d = nowTW();
+    if (/(幾點|時間)/.test(t)) return {text:'現在' + hm(d) + '。'};
+    return {text:'今天是 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日，星期' + WD[d.getDay()] + '，民國 ' + (d.getFullYear() - 1911) + ' 年。'};
+  },
+  // 天氣
+  async t => {
+    if (!/(天氣|下雨|會下雨|氣溫|溫度|幾度|冷不冷|熱不熱|帶傘)/.test(t)) return null;
+    const n = t.replace(/臺/g, '台');
+    let name = Object.keys(CITY).find(c => n.includes(c)) || (cfg.city || '台南').replace(/臺/g, '台');
+    let ll = CITY[name];
+    if (!ll){
+      const g = await (await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=zh&name=' + encodeURIComponent(name))).json();
+      if (!g.results || !g.results.length) return {text:'我找不到「' + name + '」在哪裡，換個城市名試試。'};
+      ll = [g.results[0].latitude, g.results[0].longitude];
+    }
+    const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + ll[0] + '&longitude=' + ll[1] + '&current=temperature_2m,apparent_temperature,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=3';
+    const w = await (await fetch(u)).json();
+    const day = /後天/.test(t) ? 2 : /明天|明日/.test(t) ? 1 : 0;
+    const D = w.daily, rain = D.precipitation_probability_max[day];
+    const lo = Math.round(D.temperature_2m_min[day]), hi = Math.round(D.temperature_2m_max[day]);
+    const desc = WCODE[D.weather_code[day]] || '天氣普通';
+    let s;
+    if (day === 0){
+      const c = w.current;
+      s = name + '現在 ' + Math.round(c.temperature_2m) + ' 度，' + (WCODE[c.weather_code] || '') + '，體感 ' + Math.round(c.apparent_temperature) + ' 度。今天 ' + lo + ' 到 ' + hi + ' 度，';
+    } else s = name + (day === 1 ? '明天' : '後天') + desc + '，' + lo + ' 到 ' + hi + ' 度，';
+    s += rain == null ? '降雨機率查不到。' : '降雨機率 ' + rain + '%' + (rain >= 60 ? '，記得帶傘。' : rain >= 30 ? '，可能會下，帶把傘比較保險。' : '，應該不太會下雨。');
+    return {text:s, srcs:[{uri:'https://open-meteo.com/', title:'Open-Meteo 天氣預報'}]};
+  },
+  // 標案
+  async t => {
+    if (!/(標案|招標|投標|開標)/.test(t)) return null;
+    const j = await (await fetch('../tenders/today.json', {cache:'no-store'})).json();
+    let items = j.items || [], firm = '';
+    if (/鑫富/.test(t)){ firm = '鑫富'; items = items.filter(i => (i.firms || []).includes('鑫富')); }
+    else if (/展耀/.test(t)){ firm = '展耀'; items = items.filter(i => (i.firms || []).includes('展耀')); }
+    const now = Date.now();
+    items = items.filter(i => !i.deadline_iso || Date.parse(i.deadline_iso) > now);
+    const nw = items.filter(i => i.new_today).length, soon = items.filter(i => i.closing_3days).length;
+    const top = items.slice().sort((a, b) => Date.parse(a.deadline_iso) - Date.parse(b.deadline_iso)).slice(0, 3);
+    let s = (firm ? firm + '能投的' : '') + '標案現在有 ' + items.length + ' 件還沒截止，今天新出現 ' + nw + ' 件，3 天內截止 ' + soon + ' 件。';
+    if (top.length) s += '\n最快截止的：\n' + top.map((i, k) => (k + 1) + '. ' + i.title + '（' + i.unit.replace(/^臺南市|^高雄市/, '') + '，' + i.budget_text + '，' + i.deadline + ' 截止）').join('\n');
+    s += '\n資料更新時間 ' + j.updated + '。';
+    const page = firm === '鑫富' ? '../tenders/xinfu/' : firm === '展耀' ? '../tenders/a/' : '../tenders/';
+    return {text:s, acts:[{href:page, label:'打開標案頁'}, {href:'../estimate/', label:'估價'}]};
+  },
+  // 開獎、估價
+  t => /(開獎|539|天天樂|樂透|彩券)/.test(t) && !/(怎麼|為什麼|機率)/.test(t) && {text:'開獎結果和分析在開獎頁。', acts:[{href:'../lotto/', label:'打開開獎分析'}]},
+  t => /^(估價|報價|估價單|報價單)/.test(t) && {text:'估價單在這裡。', acts:[{href:'../quote/', label:'估價單快算'}, {href:'../estimate/', label:'招標文件估價'}]},
+  // 導航
+  t => {
+    const m = t.match(/(?:導航|帶我去|怎麼去|開車去|騎車去|要去)(?:到)?\s*(.+)/); if (!m) return null;
+    const dest = m[1].replace(/[。！？!?]$/, '').trim(); if (!dest) return null;
+    return {text:'幫你開往「' + dest + '」的路線，選一個地圖 App。', acts:[
+      {href:'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(dest), label:'Google 地圖'},
+      {href:'maps://?daddr=' + encodeURIComponent(dest), label:'Apple 地圖'}]};
+  },
+  // 打電話
+  t => {
+    if (!/(打給|撥給|撥打|打電話)/.test(t)) return null;
+    const num = (t.match(/[\d\-\s]{6,}/) || [''])[0].replace(/[^\d]/g, '');
+    if (!num) return {text:'我看不到你的通訊錄，直接講號碼給我，例如「打給 0912345678」。'};
+    return {text:'按下面的按鈕撥 ' + num + '。', acts:[{href:'tel:' + num, label:'撥打 ' + num}]};
+  },
+  // 開 App
+  t => {
+    if (!/^(請)?(幫我)?(打開|開啟|開一下|啟動|開)/.test(t)) return null;
+    const a = APPS.find(x => x[0].test(t)); if (!a) return null;
+    if (!a[2]) return {text:'iPhone 不讓網頁直接打開' + a[1] + '，從控制中心或主畫面開比較快。'};
+    setTimeout(() => { location.href = a[2]; }, 600);
+    return {text:'打開' + a[1] + '。沒跳過去的話按下面的按鈕。', acts:[{href:a[2], label:'打開 ' + a[1]}], noLoop:true};
+  },
+  // 備忘
+  t => {
+    const m = t.match(/^(?:幫我)?(?:記下來?|記住|備忘|筆記|記一下)[：:，,\s]*(.+)/);
+    if (m && !/(有什麼|清單|列表|是什麼)$/.test(t)){
+      notes.push({t: Date.now(), text: m[1].trim()}); save(LN, notes);
+      return {text:'記下來了：' + m[1].trim()};
+    }
+    if (/^(我的)?(備忘|筆記)(有什麼|清單|列表)?$|記了什麼/.test(t)){
+      if (!notes.length) return {text:'目前沒有備忘。說「記下」加內容就能記。'};
+      return {text:'你的備忘：\n' + notes.map((n, i) => (i + 1) + '. ' + n.text).join('\n'), acts:[{btn:'clearnotes', label:'全部清除'}]};
+    }
+    return null;
+  },
+  // 計算
+  t => {
+    if (!/\d/.test(t) || !/(加|減|乘|除以|[+\-*/×÷x])/.test(t)) return null;
+    let e = t.replace(/(是)?(多少|等於幾|等於|是幾|幾)[？?]?$/, '').replace(/[？?=]/g, '')
+      .replace(/乘以|乘|×|x|X/g, '*').replace(/除以|÷/g, '/').replace(/加上?/g, '+').replace(/減去?|扣掉/g, '-')
+      .replace(/（/g, '(').replace(/）/g, ')').replace(/,/g, '').replace(/\s+/g, '');
+    if (!/^[\d+\-*/().]+$/.test(e) || !/[+\-*/]/.test(e)) return null;
+    let v; try { v = Function('"use strict";return (' + e + ')')(); } catch(_){ return null; }
+    if (typeof v !== 'number' || !isFinite(v)) return null;
+    const out = Math.round(v * 10000) / 10000;
+    return {text:e.replace(/\*/g, ' × ').replace(/\//g, ' ÷ ').replace(/\+/g, ' + ').replace(/-/g, ' − ') + ' = ' + out.toLocaleString('zh-TW')};
+  },
+  // 寫信（沒 AI 時）
+  t => {
+    if (hasAI() || !/(寫信|寄信|寫email|寫 email|寫郵件)/i.test(t)) return null;
+    const to = (t.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/) || [''])[0];
+    const body = t.replace(/.*?(說|內容|跟他說|告訴他)[：:，,\s]*/, '');
+    return {text:'我先把你的話放進郵件草稿，你看過再自己按傳送。', acts:[{href:'mailto:' + to + '?body=' + encodeURIComponent(body), label:'打開郵件草稿'}]};
+  },
+  t => /^(我的)?網頁(清單|列表)?$/.test(t) && {text: pages.length ? '你的網頁：\n' + pages.map((p, i) => (i + 1) + '. ' + p.title).join('\n') : '還沒有做過網頁。說「幫我做一個網頁…」就能做。', acts: pages.map((p, i) => ({btn:'view:' + i, label:'看 ' + (i + 1)}))},
+  // 看照片
+  t => /^(看|幫我看)(照片|螢幕|畫面|圖|截圖)/.test(t) && {text:'按下面的按鈕選一張照片或截圖，我來看。', acts:[{btn:'photo', label:'選照片'}], noLoop:true},
+];
+
+/* ---------- AI ---------- */
+function sysPrompt(){
+  const d = nowTW();
+  return '你是「奧創」，使用者手機上的中文語音助理。用台灣繁體中文、口語、簡短回答，大多兩三句講完，因為會被念出來。不要用 Markdown 符號、表格或表情符號；要列點就用「1. 2. 3.」。不知道或查不到就直說，不要編。你不能幫使用者傳訊息、寄信、付錢或下單；需要時就把要說的話擬好給他自己送。'
+    + '現在是台灣時間 ' + d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日 星期' + WD[d.getDay()] + ' ' + hm(d) + '。'
+    + (cfg.about ? '使用者跟你說過：' + cfg.about.slice(0, 600) : '');
+}
+const MAIL_RE = /(寫信|寄信|寫email|寫 email|寫郵件|擬.{0,6}信)/i;
+const WEB_RE = /(做|寫|設計|生成|弄|產生)(一個|個|一頁)?.{0,16}(網頁|網站|頁面|landing)/i;
+const WEB_EDIT_RE = /(網頁|頁面|網站).{0,6}(改|換|加|刪|修)|(改|換|加|刪|修).{0,12}(網頁|頁面|網站)/;
+
+async function makePage(text){
+  setState('thinking');
+  const last = pages[pages.length - 1];
+  const edit = last && WEB_EDIT_RE.test(text) && !WEB_RE.test(text.replace(/再/, ''));
+  let q = (edit ? '這是我上一個網頁的完整 HTML：\n```html\n' + last.html.slice(0, 60000) + '\n```\n請照我的要求修改，' : '請幫我做一個網頁，')
+    + '要求：' + text + '\n規則：回一個完整、單一檔案的 HTML（CSS 和 JavaScript 都寫在同一個檔案裡），用台灣繁體中文，手機上好看好按，不要用需要金鑰的服務。'
+    + '先用一句話說明你做了什麼，再把整個 HTML 放在 ```html 程式碼區塊裡。';
+  try {
+    const r = cfg.prov === 'openrouter' ? await callOpenRouter(q, null, 16000) : await callGemini(q, null, {maxTokens:32000, noWeb:true, noHist:true});
+    setState('');
+    const m = r.text.match(/```html\s*([\s\S]*?)```/i) || r.text.match(/(<!DOCTYPE html[\s\S]*<\/html>)/i);
+    if (!m) return reply('這次沒有做出完整的網頁，換個說法再試一次。');
+    const html = m[1].trim();
+    const title = ((html.match(/<title>([^<]*)<\/title>/i) || [])[1] || text.slice(0, 20)).trim();
+    const note = r.text.replace(/```[\s\S]*?```/g, '').trim().split('\n')[0].slice(0, 120);
+    pages.push({t: Date.now(), title, html}); pages = pages.slice(-10);
+    try { localStorage.setItem(LP, JSON.stringify(pages)); } catch(e){ pages = pages.slice(-3); save(LP, pages); }
+    const i = pages.length - 1;
+    return reply((edit ? '改好了：' : '網頁做好了：') + title + (note ? '\n' + note : '') + '\n要改哪裡直接講，例如「網頁的背景改成黑色」。', {acts:[{btn:'view:' + i, label:'打開看看'}, {btn:'dl:' + i, label:'存成檔案'}, {btn:'pages', label:'我的網頁'}]});
+  } catch(e){ setState(''); return aiFail(e); }
+}
+
+async function askAI(text, img){
+  if (!img && (WEB_RE.test(text) || (pages.length && WEB_EDIT_RE.test(text)))) return makePage(text);
+  setState('thinking');
+  const mail = !img && MAIL_RE.test(text);
+  let q = text;
+  if (mail) q += '\n\n（請只回這個格式，不要其他字：\n收件人：email 或留空\n主旨：…\n內文：…\n內文用我的口吻、禮貌、簡短。）';
+  try {
+    const r = cfg.prov === 'openrouter' ? await callOpenRouter(q, img) : await callGemini(q, img);
+    setState('');
+    if (mail){
+      const to = ((r.text.match(/收件人[：:]\s*([^\n]*)/) || [])[1] || (text.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/) || [''])[0]).trim();
+      const subj = ((r.text.match(/主旨[：:]\s*([^\n]*)/) || [])[1] || '').trim();
+      const body = ((r.text.match(/內文[：:]\s*([\s\S]*)/) || [])[1] || r.text).trim();
+      const addr = /@/.test(to) ? to : '';
+      return reply('草稿擬好了，你看過再自己按傳送：\n主旨：' + subj + '\n' + body, {acts:[{href:'mailto:' + encodeURIComponent(addr).replace('%40', '@') + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body), label:'打開郵件草稿'}]});
+    }
+    return reply(r.text || '我沒想出答案，換個問法試試。', {srcs:r.srcs});
+  } catch(e){ setState(''); return aiFail(e); }
+}
+function aiFail(e){
+  {
+    const msg = String(e.message || e);
+    if (/401|403|API key|API_KEY|invalid/i.test(msg)) return reply('金鑰好像不對，到設定重新貼一次。', {acts:[{btn:'settings', label:'打開設定'}]});
+    if (/429|quota|RESOURCE_EXHAUSTED|rate/i.test(msg)) return reply('今天的免費次數用完了，或問得太快。等一下再問，或明天再用。');
+    if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return reply('連不上 AI，看一下手機有沒有網路。');
+    return reply('AI 回答失敗：' + msg.slice(0, 160));
+  }
+}
+
+function aiHistory(n){
+  // 最近幾輪對話給 AI 參考（最後一則是這次的問題，另外加）
+  return hist.slice(0, -1).slice(-n);
+}
+
+async function callGemini(text, img, o){
+  o = o || {};
+  const models = [cfg.model, 'gemini-3.8-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite'].filter((m, i, a) => m && a.indexOf(m) === i);
+  const contents = [];
+  (o.noHist ? [] : aiHistory(10)).forEach(h => {
+    const role = h.role === 'user' ? 'user' : 'model';
+    if (contents.length && contents[contents.length - 1].role === role) contents[contents.length - 1].parts[0].text += '\n' + h.text;
+    else contents.push({role, parts:[{text:h.text}]});
+  });
+  while (contents.length && contents[0].role !== 'user') contents.shift();
+  const parts = [{text}];
+  if (img) parts.unshift({inline_data:{mime_type:'image/jpeg', data: img.split(',')[1]}});
+  if (contents.length && contents[contents.length - 1].role === 'user') contents.push({role:'model', parts:[{text:'好。'}]});
+  contents.push({role:'user', parts});
+  let lastErr;
+  for (const m of models){
+    for (const useWeb of (cfg.web && !img && !o.noWeb ? [true, false] : [false])){
+      const body = {systemInstruction:{parts:[{text:sysPrompt()}]}, contents, generationConfig:{temperature:0.6, maxOutputTokens:o.maxTokens || 1024}};
+      if (useWeb) body.tools = [{google_search:{}}];
+      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(m) + ':generateContent', {
+        method:'POST', headers:{'Content-Type':'application/json', 'x-goog-api-key':cfg.key}, body:JSON.stringify(body)});
+      const j = await res.json().catch(() => ({}));
+      if (res.ok){
+        const c = (j.candidates || [])[0] || {};
+        const t = ((c.content && c.content.parts) || []).map(p => p.text || '').join('').trim();
+        const srcs = ((c.groundingMetadata && c.groundingMetadata.groundingChunks) || []).map(g => g.web).filter(Boolean);
+        if (t) return {text:t, srcs};
+        lastErr = new Error('AI 沒有回答（' + (c.finishReason || '空白') + '）'); continue;
+      }
+      const em = (j.error && j.error.message) || ('HTTP ' + res.status);
+      lastErr = new Error(res.status + ' ' + em);
+      if (res.status === 401 || res.status === 403) throw lastErr;
+      if (res.status === 400 && /API key/i.test(em)) throw lastErr;
+      if (useWeb && res.status === 400) continue;     // 這個模型不能上網查，改不查
+      break;                                          // 換下一個模型
+    }
+  }
+  throw lastErr || new Error('沒有可用的模型');
+}
+
+async function callOpenRouter(text, img, maxTokens){
+  const model = cfg.model || 'nvidia/nemotron-3.5-lightning:free';
+  const messages = [{role:'system', content:sysPrompt()}];
+  aiHistory(10).forEach(h => messages.push({role: h.role === 'user' ? 'user' : 'assistant', content:h.text}));
+  messages.push({role:'user', content: img ? [{type:'text', text}, {type:'image_url', image_url:{url:img}}] : text});
+  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method:'POST', headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + cfg.key, 'X-Title':'Ultron web'},
+    body:JSON.stringify({model, messages, max_tokens:maxTokens || 1024, temperature:0.6})});
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(res.status + ' ' + ((j.error && j.error.message) || ''));
+  const t = (((j.choices || [])[0] || {}).message || {}).content || '';
+  return {text: String(t).replace(/<think>[\s\S]*?<\/think>/g, '').trim(), srcs:[]};
+}
+
+/* ---------- 設定 ---------- */
+function openSettings(){
+  $('#prov').value = cfg.prov; $('#key').value = cfg.key; $('#model').value = cfg.model;
+  $('#web').checked = cfg.web; $('#voiceOn').checked = cfg.voiceOn; $('#loop').checked = cfg.loop;
+  loadVoices(); $('#voice').value = cfg.voice; $('#rate').value = cfg.rate;
+  $('#city').value = cfg.city; $('#about').value = cfg.about;
+  $('#setDlg').showModal();
+}
+$('#setBtn').addEventListener('click', openSettings);
+$('#helpBtn').addEventListener('click', () => $('#helpDlg').showModal());
+$('#helpClose').addEventListener('click', () => $('#helpDlg').close());
+$('#setDlg').addEventListener('close', () => {
+  if ($('#setDlg').returnValue !== 'save') return;
+  cfg = {prov:$('#prov').value, key:$('#key').value.trim(), model:$('#model').value.trim(), web:$('#web').checked,
+    voiceOn:$('#voiceOn').checked, loop:$('#loop').checked, voice:$('#voice').value, rate:$('#rate').value,
+    city:$('#city').value.trim() || '台南', about:$('#about').value.trim()};
+  save(LS, cfg);
+  addMsg('ai', hasAI() ? '設定存好了，現在什麼都能問。' : '設定存好了。');
+});
+$('#clearBtn').addEventListener('click', () => { hist = []; save(LH, hist); log.innerHTML = ''; });
+
+/* ---------- 開場 ---------- */
+if (hist.length){
+  hist.slice(-8).forEach(h => addMsg(h.role === 'user' ? 'me' : 'ai', h.text));
+} else {
+  addMsg('ai', '我在，你需要什麼？\n按紅色光球用講的，或點下面的按鈕試試。' + (hasAI() ? '' : '\n想讓我回答任何問題，到設定貼一把免費的 Gemini 金鑰。'),
+    hasAI() ? {} : {acts:[{btn:'help', label:'怎麼拿金鑰'}, {btn:'settings', label:'打開設定'}]});
+}
+if (!SR) statusEl.textContent = '這個瀏覽器不能直接聽，請用鍵盤麥克風講';
+})();
+</script>
+</body>
+</html>
