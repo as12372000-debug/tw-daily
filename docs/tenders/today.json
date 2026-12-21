@@ -1,73 +1,9 @@
 {
- "updated": "2026-12-20 18:57",
- "count": 125,
- "new_today": 0,
- "closing_3days": 74,
+ "updated": "2026-12-21 09:18",
+ "count": 131,
+ "new_today": 10,
+ "closing_3days": 71,
  "items": [
-  {
-   "title": "高雄市小港區公所辦公廳舍清潔維護勞務委託案",
-   "unit": "高雄市小港區公所",
-   "job": "115085",
-   "budget": 468000,
-   "budget_text": "46.8萬",
-   "deadline": "115/12/21 08:15",
-   "deadline_iso": "2026-12-21T08:15:00+08:00",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": false,
-   "closing_3days": true,
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjM1MjY"
-  },
-  {
-   "title": "龍崎區116年度路燈委外巡查作業開口契約",
-   "unit": "臺南市龍崎區公所",
-   "job": "A445",
-   "budget": 443350,
-   "budget_text": "44.3萬",
-   "deadline": "115/12/21 09:00",
-   "deadline_iso": "2026-12-21T09:00:00+08:00",
-   "firms": [
-    "展耀"
-   ],
-   "needs": [],
-   "new_today": false,
-   "closing_3days": true,
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTg2MTg"
-  },
-  {
-   "title": "Danas-H-06-02-8-(114年7月丹娜絲颱風)桃源區復興里愛玉路旁大排護岸及溝底災害復建工程",
-   "unit": "高雄市桃源區公所",
-   "job": "115T075",
-   "budget": 4256982,
-   "budget_text": "425.7萬",
-   "deadline": "115/12/21 09:00",
-   "deadline_iso": "2026-12-21T09:00:00+08:00",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": false,
-   "closing_3days": true,
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTU3ODg"
-  },
-  {
-   "title": "(113年山陀兒颱風)桃源區桃源里雅尼7號產業道路災後復建工程",
-   "unit": "高雄市桃源區公所",
-   "job": "115T068",
-   "budget": 4277975,
-   "budget_text": "427.8萬",
-   "deadline": "115/12/21 09:00",
-   "deadline_iso": "2026-12-21T09:00:00+08:00",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": false,
-   "closing_3days": true,
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjMwMTc"
-  },
   {
    "title": "白河區116年行道樹修剪維護及植栽綠美化工作開口契約",
    "unit": "臺南市白河區公所",
@@ -311,23 +247,6 @@
    "new_today": false,
    "closing_3days": true,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjIyNDA"
-  },
-  {
-   "title": "116年度新市區行道樹、公園綠地 、植栽及環境維護整理 (開口契約)",
-   "unit": "臺南市新市區公所",
-   "job": "115120801",
-   "budget": 8945376,
-   "budget_text": "894.5萬",
-   "deadline": "115/12/21 17:30",
-   "deadline_iso": "2026-12-21T17:30:00+08:00",
-   "firms": [
-    "展耀",
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": false,
-   "closing_3days": true,
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTk5NTU"
   },
   {
    "title": "116年度高雄市永安區公園、綠地等公共區域環境清潔暨綠美化景觀植栽維護(開口契約)",
@@ -1218,7 +1137,7 @@
    ],
    "needs": [],
    "new_today": false,
-   "closing_3days": false,
+   "closing_3days": true,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjA0MTc"
   },
   {
@@ -1237,7 +1156,7 @@
     "電器承裝業"
    ],
    "new_today": false,
-   "closing_3days": false,
+   "closing_3days": true,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjcwMDA"
   },
   {
@@ -1417,6 +1336,23 @@
    "new_today": false,
    "closing_3days": false,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjY0Mjg"
+  },
+  {
+   "title": "116年度新市區行道樹、公園綠地 、植栽及環境維護整理 (開口契約)",
+   "unit": "臺南市新市區公所",
+   "job": "115120801",
+   "budget": 8945376,
+   "budget_text": "894.5萬",
+   "deadline": "115/12/28 17:30",
+   "deadline_iso": "2026-12-28T17:30:00+08:00",
+   "firms": [
+    "展耀",
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": false,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTk5NTU"
   },
   {
    "title": "新市區大社農地重劃區東大社段1232、1237、1238、1239地號農路及擋土牆改善工程(第一、二期)",
@@ -1732,6 +1668,38 @@
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjY1MjE"
   },
   {
+   "title": "116年度龍崎區道路二側影響行車安全及輸電線路竹木清理開口契約",
+   "unit": "臺南市龍崎區公所",
+   "job": "A449",
+   "budget": 478703,
+   "budget_text": "47.9萬",
+   "deadline": "115/12/29 09:00",
+   "deadline_iso": "2026-12-29T09:00:00+08:00",
+   "firms": [
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzMyMTg"
+  },
+  {
+   "title": "116年度龍崎區域排水疏濬清淤工程開口契約",
+   "unit": "臺南市龍崎區公所",
+   "job": "A450",
+   "budget": 478843,
+   "budget_text": "47.9萬",
+   "deadline": "115/12/29 09:00",
+   "deadline_iso": "2026-12-29T09:00:00+08:00",
+   "firms": [
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzMyOTY"
+  },
+  {
    "title": "北門區三光里蘆竹溝水溝改善工程(2)",
    "unit": "臺南市北門區公所",
    "job": "115121402",
@@ -1746,6 +1714,22 @@
    "new_today": false,
    "closing_3days": false,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjU3MzQ"
+  },
+  {
+   "title": "北門區北門里舊埕段892地號新設側溝工程",
+   "unit": "臺南市北門區公所",
+   "job": "115121802",
+   "budget": 869333,
+   "budget_text": "86.9萬",
+   "deadline": "115/12/29 09:15",
+   "deadline_iso": "2026-12-29T09:15:00+08:00",
+   "firms": [
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzMzMDQ"
   },
   {
    "title": "116年臺南市佳里區公所路燈維修改善及天然災害搶修搶險工程(開口契約)",
@@ -1980,6 +1964,54 @@
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MDUwMDQ"
   },
   {
+   "title": "116年度苓雅、前金、新興區等公園土木及遊具體健設施維護改善及緊急搶修工程（開口契約)",
+   "unit": "高雄市政府工務局公園處",
+   "job": "11605CA035",
+   "budget": 8316918,
+   "budget_text": "831.7萬",
+   "deadline": "116/01/04 17:00",
+   "deadline_iso": "2027-01-04T17:00:00+08:00",
+   "firms": [
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzI3Mjg"
+  },
+  {
+   "title": "116年度左營、楠梓區等公園土木及遊具體健設施維護改善及緊急搶修工程（開口契約)",
+   "unit": "高雄市政府工務局公園處",
+   "job": "11605CA034",
+   "budget": 8316918,
+   "budget_text": "831.7萬",
+   "deadline": "116/01/04 17:00",
+   "deadline_iso": "2027-01-04T17:00:00+08:00",
+   "firms": [
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzMxNDk"
+  },
+  {
+   "title": "六龜區西勢坑段280地號護岸災修工程",
+   "unit": "高雄市六龜區公所",
+   "job": "115A002",
+   "budget": 3132000,
+   "budget_text": "313.2萬",
+   "deadline": "116/01/04 17:00",
+   "deadline_iso": "2027-01-04T17:00:00+08:00",
+   "firms": [
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzMyNjY"
+  },
+  {
    "title": "116年度西港區台19線環境清潔維護開口契約",
    "unit": "臺南市西港區公所",
    "job": "115-065",
@@ -1995,6 +2027,70 @@
    "new_today": false,
    "closing_3days": false,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzAzODc"
+  },
+  {
+   "title": "116年曾文溪以北市管區域排水布袋蓮、水芙蓉及空心菜清除及巡查維護工程",
+   "unit": "臺南市政府水利局",
+   "job": "wat115165",
+   "budget": 4480000,
+   "budget_text": "448.0萬",
+   "deadline": "116/01/05 09:00",
+   "deadline_iso": "2027-01-05T09:00:00+08:00",
+   "firms": [
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzI4MjQ"
+  },
+  {
+   "title": "下林農地重劃區東西十六擋土牆(南側)改善工程及新營農地重劃區北路6-5擋土牆(第二期)改善工程",
+   "unit": "臺南市鹽水區公所",
+   "job": "1151218",
+   "budget": 3570415,
+   "budget_text": "357.0萬",
+   "deadline": "116/01/05 09:00",
+   "deadline_iso": "2027-01-05T09:00:00+08:00",
+   "firms": [
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzM0MDA"
+  },
+  {
+   "title": "116至118年度臺南市曾文溪南排水設施維護改善工程開口契約-第1標",
+   "unit": "臺南市政府水利局",
+   "job": "wat115164",
+   "budget": 3330000,
+   "budget_text": "333.0萬",
+   "deadline": "116/01/05 09:00",
+   "deadline_iso": "2027-01-05T09:00:00+08:00",
+   "firms": [
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzM1NDY"
+  },
+  {
+   "title": "關廟區116年度路面維護改善工程(瀝青混凝土工程)開口契約",
+   "unit": "臺南市關廟區公所",
+   "job": "115121801",
+   "budget": 1385278,
+   "budget_text": "138.5萬",
+   "deadline": "116/01/05 12:00",
+   "deadline_iso": "2027-01-05T12:00:00+08:00",
+   "firms": [
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzM3MjM"
   },
   {
    "title": "116年度鳳山區綠園道清潔維護及緊急搶修工作(開口契約)",
