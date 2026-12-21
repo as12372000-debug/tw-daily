@@ -128,7 +128,11 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   </select>
   <label for="gkey">免費備用：Gemini 金鑰</label>
   <input id="gkey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza 開頭">
-  <p class="small">有 Claude 金鑰就用 Claude；Claude 沒回應或額度用完，改用免費的 Gemini。只放 Gemini 金鑰也能用，完全免費。金鑰只存在這支手機，不要傳給任何人，也不要貼到聊天裡。</p>
+  <label for="qkey">免費備用：Groq 金鑰</label>
+  <input id="qkey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gsk_ 開頭">
+  <label for="okey">免費備用：OpenRouter 金鑰</label>
+  <input id="okey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-or- 開頭">
+  <p class="small">照順序用：Claude → Gemini → Groq → OpenRouter。前一個沒回應或額度用完，就自動換下一個。沒填的就跳過，只填免費的也能用。金鑰只存在這支手機，不要傳給任何人，也不要貼到聊天裡。</p>
   <label for="model">Gemini 模型（留空用預設）</label>
   <input id="model" type="text" autocapitalize="off" spellcheck="false" placeholder="例如 gemini-3.8-flash">
   <div class="row"><span>回答前先上網查</span><input id="web" type="checkbox"></div>
@@ -197,6 +201,12 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
     <li>回來這裡按「設定」，貼到「Gemini 金鑰」，按儲存。</li>
   </ol>
   <p class="small">不用綁信用卡。免費方案有每天次數上限，Google 也可能拿免費方案的對話來改進產品，機密的事不要講。</p>
+  <h3>再加兩個免費備用（可以不加）</h3>
+  <ol>
+    <li><b>Groq：</b>打開 <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a>，登入後按 Create API Key，複製 gsk_ 開頭的字，貼到設定的「Groq 金鑰」。免費，每個模型每天大約 100 次。</li>
+    <li><b>OpenRouter：</b>打開 <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>，登入後按 Create Key，複製 sk-or- 開頭的字，貼到設定的「OpenRouter 金鑰」。只用免費模型，每天 50 次，不用儲值。</li>
+  </ol>
+  <p class="small">這兩家只能回答文字，看照片還是用 Claude 或 Gemini。</p>
   <h3>加到主畫面</h3>
   <p>在 Safari 按分享鈕，選「加入主畫面」，就會多一個奧創圖示。如果從主畫面打開後麥克風不能用，改用 Safari 打開這頁，或按鍵盤上的麥克風鍵講。</p>
   <h3>做不到的事</h3>
@@ -214,7 +224,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 const $ = s => document.querySelector(s);
 const log = $('#log'), statusEl = $('#status'), live = $('#live'), qIn = $('#q');
 const LS = 'ultron.cfg', LH = 'ultron.hist', LN = 'ultron.notes', LP = 'ultron.pages';
-const DEF = {claudeKey:'', claudeModel:'claude-opus-5-5', geminiKey:'', model:'', web:true, voiceOn:true, loop:false, voice:'', rate:'1', city:'台南', about:'', theme:''};
+const DEF = {claudeKey:'', claudeModel:'claude-opus-5-5', geminiKey:'', groqKey:'', orKey:'', model:'', web:true, voiceOn:true, loop:false, voice:'', rate:'1', city:'台南', about:'', theme:''};
 let cfg = Object.assign({}, DEF, load(LS, {}));
 let hist = load(LH, []);              // [{role:'user'|'model', text}]
 let notes = load(LN, []);             // [{t, text}]
@@ -463,7 +473,7 @@ $('#file').addEventListener('change', async e => {
   qIn.value = '';
   addMsg('me', ask, {img: dataUrl});
   lastVia = 'text';
-  if (!hasAI()){
+  if (!cfg.claudeKey && !cfg.geminiKey){
     return reply('看照片要接上 AI。到設定貼上 Claude 或免費的 Gemini 金鑰就能用。', {acts:[{btn:'settings', label:'打開設定'}]});
   }
   await askAI(ask, dataUrl);
@@ -495,7 +505,7 @@ async function handle(raw){
   if (hasAI()) return askAI(t);
   reply('這題要接上 AI 才答得出來。到設定貼上 Claude 金鑰，或免費的 Gemini 金鑰，教學在說明裡。', {acts:[{btn:'settings', label:'打開設定'}, {btn:'help', label:'怎麼拿金鑰'}]});
 }
-function hasAI(){ return !!(cfg.claudeKey || cfg.geminiKey); }
+function hasAI(){ return !!(cfg.claudeKey || cfg.geminiKey || cfg.groqKey || cfg.orKey); }
 
 /* ---------- 內建功能（不用 AI） ---------- */
 const WD = ['日','一','二','三','四','五','六'];
@@ -789,24 +799,53 @@ async function callClaude(text, img, o){
   return {text: out, srcs: cited.length ? cited : found.slice(0, 3)};
 }
 
-// 有 Claude 金鑰就用 Claude；失敗時有 Gemini 金鑰就改用免費 Gemini
+// 免費備用：Groq、OpenRouter（都是 OpenAI 相容格式，只能回文字）
+async function callOAI(url, key, models, text, o){
+  o = o || {};
+  const messages = [{role:'system', content: sysPrompt()}];
+  (o.noHist ? [] : aiHistory(10)).forEach(h => messages.push({role: h.role === 'user' ? 'user' : 'assistant', content: h.text}));
+  messages.push({role:'user', content: text});
+  let lastErr;
+  for (const model of models){
+    const res = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + key},
+      body: JSON.stringify({model, messages, max_tokens: Math.min(o.maxTokens || 2048, 16000), temperature: 0.6})});
+    const j = await res.json().catch(() => ({}));
+    if (res.ok){
+      const t = String((((j.choices || [])[0] || {}).message || {}).content || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+      if (t) return {text: t, srcs: []};
+      lastErr = new Error('沒有回答'); continue;
+    }
+    lastErr = new Error(res.status + ' ' + ((j.error && (j.error.message || j.error)) || ''));
+    if (res.status === 401 || res.status === 403) throw lastErr;     // 金鑰錯就不用再試別的模型
+  }
+  throw lastErr || new Error('沒有可用的模型');
+}
+
+// 照順序試：Claude → Gemini → Groq → OpenRouter；有填金鑰的才用，前一個失敗就換下一個
 async function brain(text, img, o){
-  if (cfg.claudeKey){
-    try { return await callClaude(text, img, o); }
-    catch(e){
-      if (!cfg.geminiKey || e.refusal) throw e;
-      const r = await callGemini(text, img, o);
-      r.note = '（這次 Claude 沒回應，改用免費 Gemini 回答）';
+  const chain = [];
+  if (cfg.claudeKey) chain.push(['Claude', () => callClaude(text, img, o)]);
+  if (cfg.geminiKey) chain.push(['Gemini', () => callGemini(text, img, o)]);
+  if (!img && cfg.groqKey) chain.push(['Groq', () => callOAI('https://api.groq.com/openai/v1/chat/completions', cfg.groqKey, ['qwen/qwen3.8-27b', 'openai/gpt-oss-120b'], text, o)]);
+  if (!img && cfg.orKey) chain.push(['OpenRouter', () => callOAI('https://openrouter.ai/api/v1/chat/completions', cfg.orKey, ['nvidia/nemotron-3.5-lightning:free', 'openrouter/free'], text, o)]);
+  if (!chain.length) throw new Error(img ? '看照片要 Claude 或 Gemini 金鑰' : '沒有金鑰');
+  let firstErr;
+  for (let i = 0; i < chain.length; i++){
+    try {
+      const r = await chain[i][1]();
+      if (i > 0) r.note = '（' + chain.slice(0, i).map(c => c[0]).join('、') + ' 這次沒回應，改用免費的 ' + chain[i][0] + ' 回答）';
       return r;
+    } catch(e){
+      if (e.refusal) throw e;
+      firstErr = firstErr || e;
     }
   }
-  if (cfg.geminiKey) return callGemini(text, img, o);
-  throw new Error('沒有金鑰');
+  throw firstErr;
 }
 
 /* ---------- 設定 ---------- */
 function openSettings(){
-  $('#ckey').value = cfg.claudeKey; $('#cmodel').value = cfg.claudeModel || 'claude-opus-5-5'; $('#gkey').value = cfg.geminiKey; $('#model').value = cfg.model;
+  $('#ckey').value = cfg.claudeKey; $('#cmodel').value = cfg.claudeModel || 'claude-opus-5-5'; $('#gkey').value = cfg.geminiKey; $('#qkey').value = cfg.groqKey || ''; $('#okey').value = cfg.orKey || ''; $('#model').value = cfg.model;
   $('#web').checked = cfg.web; $('#voiceOn').checked = cfg.voiceOn; $('#loop').checked = cfg.loop;
   loadVoices(); $('#voice').value = cfg.voice; $('#rate').value = cfg.rate;
   $('#city').value = cfg.city; $('#about').value = cfg.about; $('#theme').value = cfg.theme || '';
@@ -817,7 +856,7 @@ $('#helpBtn').addEventListener('click', () => $('#helpDlg').showModal());
 $('#helpClose').addEventListener('click', () => $('#helpDlg').close());
 $('#setDlg').addEventListener('close', () => {
   if ($('#setDlg').returnValue !== 'save') return;
-  cfg = {claudeKey:$('#ckey').value.trim(), claudeModel:$('#cmodel').value, geminiKey:$('#gkey').value.trim(), model:$('#model').value.trim(), web:$('#web').checked,
+  cfg = {claudeKey:$('#ckey').value.trim(), claudeModel:$('#cmodel').value, geminiKey:$('#gkey').value.trim(), groqKey:$('#qkey').value.trim(), orKey:$('#okey').value.trim(), model:$('#model').value.trim(), web:$('#web').checked,
     voiceOn:$('#voiceOn').checked, loop:$('#loop').checked, voice:$('#voice').value, rate:$('#rate').value,
     city:$('#city').value.trim() || '台南', about:$('#about').value.trim(), theme:$('#theme').value};
   save(LS, cfg); applyTheme();
