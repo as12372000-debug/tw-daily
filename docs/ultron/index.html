@@ -13,43 +13,38 @@
 <meta name="apple-mobile-web-app-title" content="奧創">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<meta name="claude:search" content="手機網頁版的中文語音助理「奧創」。按紅色光球用講的問問題，它會用中文念出回答；能報時間、查天氣、念今天的標案、開 LINE 等 App、導航、記備忘、算數、擬郵件草稿、看照片解釋內容。接上 Claude 金鑰（或免費 Gemini 金鑰當備用）就能回答任何問題，還能幫忙寫網頁。">
+<meta name="claude:search" content="手機網頁版的中文語音助理「奧創」。按一下畫面上的鳥群用講的問問題，它會用中文念出回答；能報時間、查天氣、念今天的標案、開 LINE 等 App、導航、記備忘、算數、擬郵件草稿、看照片解釋內容。接上 Claude 金鑰（或免費 Gemini 金鑰當備用）就能回答任何問題，還能幫忙寫網頁。">
 <style>
-:root{--bg:#07090c;--panel:#10141a;--line:#232a33;--ink:#eef1f4;--mut:#8b96a3;--red:#ff3b30;--red2:#ff6a4d;--glow:rgba(255,40,30,.55)}
+:root{--bg:#07090c;--panel:#10141a;--line:#232a33;--ink:#eef1f4;--mut:#8b96a3;--acc:#8fd8ff;--acc2:#d4f0ff;--accRGB:143 216 255;--onacc:#05121a}
+:root[data-theme=titan]{--acc:#e6ebf2;--acc2:#ffffff;--accRGB:230 235 242;--onacc:#0b0f14}
+:root[data-theme=gold]{--acc:#e7c47f;--acc2:#f6e2b6;--accRGB:231 196 127;--onacc:#1a1306}
+:root[data-theme=ember]{--acc:#ff7a5c;--acc2:#ffc2b3;--accRGB:255 122 92;--onacc:#1d0804}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "PingFang TC","Noto Sans TC",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--red2);outline-offset:2px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 header{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 6px}
 header h1{margin:0;font-size:22px;letter-spacing:.12em;flex:1;font-weight:800}
 header h1 small{font-size:12px;letter-spacing:.2em;color:var(--mut);font-weight:500;margin-left:6px}
 .ib{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:44px;min-width:44px;padding:0 12px}
-#stage{display:flex;flex-direction:column;align-items:center;padding:4px 0 6px;flex:none}
-#orb{position:relative;width:170px;height:170px;border-radius:50%;border:0;padding:0;background:none;touch-action:manipulation}
-#orb .core{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle at 50% 50%,#fff3ee 0 6%,#ff8a70 16%,#ff2d20 38%,#8c0008 66%,#2a0003 100%);box-shadow:0 0 40px 8px var(--glow),inset 0 0 30px rgba(0,0,0,.6);transition:transform .3s}
-#orb .ring{position:absolute;inset:4%;border-radius:50%;border:2px solid rgba(255,70,55,.55);box-shadow:0 0 18px rgba(255,40,30,.35)}
-#orb .spin{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(255,90,70,.9) 85%,transparent 100%);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63% 66%,transparent 67%);mask:radial-gradient(circle,transparent 62%,#000 63% 66%,transparent 67%);opacity:0}
-body.listening #orb .core{animation:pulse 1.1s ease-in-out infinite;box-shadow:0 0 60px 18px var(--glow),inset 0 0 30px rgba(0,0,0,.5)}
-body.listening #orb .ring{animation:ripple 1.4s ease-out infinite}
-body.thinking #orb .spin{opacity:1;animation:spin 1s linear infinite}
-body.speaking #orb .core{animation:talk .35s ease-in-out infinite alternate}
-@keyframes pulse{50%{transform:scale(1.08)}}
-@keyframes ripple{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.25);opacity:0}}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes talk{to{transform:scale(1.05)}}
-@media (prefers-reduced-motion:reduce){#orb *{animation:none!important}}
+#stage{display:flex;flex-direction:column;align-items:center;padding:6px 0 6px;flex:none}
+#orb{position:relative;width:min(80vw,320px);height:200px;border-radius:32px;border:0;padding:0;background:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:transform .12s}
+#orb canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#orb .mic{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;stroke:var(--acc);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.5;transition:opacity .3s;pointer-events:none}
+body.listening #orb .mic,body.thinking #orb .mic,body.speaking #orb .mic{opacity:0}
+#orb:active{transform:scale(.98)}
 #status{margin-top:4px;color:var(--mut);font-size:15px;min-height:24px;text-align:center;padding:0 16px}
 #live{color:var(--ink);font-size:16px;text-align:center;padding:0 18px;min-height:0}
 #log{flex:1;overflow-y:auto;padding:6px 12px 10px;-webkit-overflow-scrolling:touch}
 .msg{max-width:88%;margin:8px 0;padding:10px 13px;border-radius:16px;white-space:pre-wrap;word-break:break-word}
-.me{margin-left:auto;background:#2a1013;border:1px solid #4a1a1e;border-bottom-right-radius:5px}
+.me{margin-left:auto;background:rgb(var(--accRGB) / .10);border:1px solid rgb(var(--accRGB) / .25);border-bottom-right-radius:5px}
 .ai{background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}
 .ai .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.act{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:12px;background:#3a0d10;border:1px solid #7a1c20;color:#ffd9d4;text-decoration:none;font-weight:600;font-size:15px}
+.act{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:12px;background:rgb(var(--accRGB) / .10);border:1px solid rgb(var(--accRGB) / .40);color:var(--acc2);text-decoration:none;font-weight:600;font-size:15px}
 .src{display:block;font-size:13px;color:var(--mut);margin-top:6px}
-.src a{color:#ff9a8a}
+.src a{color:var(--acc)}
 .msg img{display:block;max-width:100%;max-height:220px;border-radius:10px;margin-bottom:6px}
 #chips{display:flex;gap:8px;overflow-x:auto;padding:0 12px 8px;scrollbar-width:none;flex:none}
 #chips::-webkit-scrollbar{display:none}
@@ -57,7 +52,7 @@ body.speaking #orb .core{animation:talk .35s ease-in-out infinite alternate}
 form#bar{display:flex;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#0a0d11;flex:none}
 #q{flex:1;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--panel);padding:0 12px;font-size:16px}
 #bar button{min-width:46px;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-size:20px}
-#bar #send{background:var(--red);border-color:var(--red);color:#fff;font-size:16px;font-weight:700;padding:0 14px}
+#bar #send{background:var(--acc);border-color:var(--acc);color:var(--onacc);font-size:16px;font-weight:700;padding:0 16px}
 dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:0;width:min(560px,94vw);max-height:88vh}
 dialog::backdrop{background:rgba(0,0,0,.65)}
 .dlg{padding:18px;overflow-y:auto;max-height:88vh}
@@ -67,13 +62,13 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 .dlg input,.dlg select,.dlg textarea{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:8px 10px;font-size:16px}
 .dlg textarea{min-height:80px}
 .dlg .row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;border-top:1px solid var(--line);margin-top:10px;padding-top:6px;font-size:16px}
-.dlg .row input{width:26px;min-height:26px;accent-color:var(--red)}
+.dlg .row input{width:26px;min-height:26px;accent-color:var(--acc)}
 .dlg p,.dlg li{font-size:15px;color:#cfd5dc}
 .dlg ol,.dlg ul{padding-left:20px}
-.dlg a{color:#ff9a8a}
+.dlg a{color:var(--acc)}
 .dlg .btns{display:flex;gap:10px;margin-top:16px;position:sticky;bottom:-18px;background:var(--panel);padding:10px 0 4px}
 .dlg .btns button{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-weight:700}
-.dlg .btns .pri{background:var(--red);border-color:var(--red);color:#fff}
+.dlg .btns .pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .small{font-size:13px!important;color:var(--mut)!important}
 </style>
 </head>
@@ -85,8 +80,8 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 </header>
 
 <div id="stage">
-  <button id="orb" type="button" aria-label="按一下開始講話"><span class="ring"></span><span class="spin"></span><span class="core"></span></button>
-  <div id="status">按光球講話</div>
+  <button id="orb" type="button" aria-label="按一下開始講話"><canvas id="flock"></canvas><svg class="mic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+  <div id="status">按一下鳥群說話</div>
   <div id="live" aria-live="polite"></div>
 </div>
 
@@ -104,7 +99,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 
 <form id="bar" autocomplete="off">
   <button type="button" id="camBtn" aria-label="看照片或截圖">📷</button>
-  <input id="q" type="text" enterkeyhint="send" placeholder="打字或按光球講話">
+  <input id="q" type="text" enterkeyhint="send" placeholder="打字，或按上面的鳥群講話">
   <button id="send" type="submit">送出</button>
   <input id="file" type="file" accept="image/*" hidden>
 </form>
@@ -127,6 +122,9 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   <label for="model">Gemini 模型（留空用預設）</label>
   <input id="model" type="text" autocapitalize="off" spellcheck="false" placeholder="例如 gemini-3.8-flash">
   <div class="row"><span>回答前先上網查</span><input id="web" type="checkbox"></div>
+  <h3>外觀</h3>
+  <label for="theme">鳥群顏色</label>
+  <select id="theme"><option value="">冰藍（預設）</option><option value="titan">鈦白</option><option value="gold">香檳金</option><option value="ember">暗紅</option></select>
   <h3>聲音</h3>
   <div class="row"><span>用聲音念出回答</span><input id="voiceOn" type="checkbox"></div>
   <div class="row"><span>連續對話（念完自動再聽）</span><input id="loop" type="checkbox"></div>
@@ -145,7 +143,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 
 <dialog id="helpDlg"><div class="dlg">
   <h2>奧創能做什麼</h2>
-  <p>按紅色光球，用中文講；講完停一下，它就會回答並念出來。也可以在下面打字。開頭說不說「奧創」都可以。</p>
+  <p>按一下上面那群鳥，用中文講；講完停一下，它就會回答並念出來。也可以在下面打字。開頭說不說「奧創」都可以。</p>
   <h3>不用金鑰就能用</h3>
   <ul>
     <li>「現在幾點」「今天幾號」</li>
@@ -180,10 +178,10 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   </ol>
   <p class="small">不用綁信用卡。免費方案有每天次數上限，Google 也可能拿免費方案的對話來改進產品，機密的事不要講。</p>
   <h3>加到主畫面</h3>
-  <p>在 Safari 按分享鈕，選「加入主畫面」，就會多一個紅色光球圖示。如果從主畫面打開後麥克風不能用，改用 Safari 打開這頁，或按鍵盤上的麥克風鍵講。</p>
+  <p>在 Safari 按分享鈕，選「加入主畫面」，就會多一個奧創圖示。如果從主畫面打開後麥克風不能用，改用 Safari 打開這頁，或按鍵盤上的麥克風鍵講。</p>
   <h3>做不到的事</h3>
   <ul>
-    <li>iPhone 的網頁不能一直在背景聽，所以要按光球才會聽，不能隔空喊「奧創」就醒。</li>
+    <li>iPhone 的網頁不能一直在背景聽，所以要按鳥群才會聽，不能隔空喊「奧創」就醒。</li>
     <li>看不到你的通訊錄、行事曆和 LINE 訊息，也不能幫你按傳送或付錢。</li>
     <li>手機沒網路時只能報時間和記備忘。</li>
   </ul>
@@ -196,17 +194,19 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 const $ = s => document.querySelector(s);
 const log = $('#log'), statusEl = $('#status'), live = $('#live'), qIn = $('#q');
 const LS = 'ultron.cfg', LH = 'ultron.hist', LN = 'ultron.notes', LP = 'ultron.pages';
-const DEF = {claudeKey:'', claudeModel:'claude-opus-5-5', geminiKey:'', model:'', web:true, voiceOn:true, loop:false, voice:'', rate:'1', city:'台南', about:''};
+const DEF = {claudeKey:'', claudeModel:'claude-opus-5-5', geminiKey:'', model:'', web:true, voiceOn:true, loop:false, voice:'', rate:'1', city:'台南', about:'', theme:''};
 let cfg = Object.assign({}, DEF, load(LS, {}));
 let hist = load(LH, []);              // [{role:'user'|'model', text}]
 let notes = load(LN, []);             // [{t, text}]
 let pages = load(LP, []);             // [{t, title, html}] 奧創寫的網頁
 let rec = null, lastVia = 'text', speakingNow = false;
+function applyTheme(){ if (cfg.theme) document.documentElement.dataset.theme = cfg.theme; else delete document.documentElement.dataset.theme; }
+applyTheme();
 
 function load(k, d){ try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch(e){ return d; } }
 function save(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function setState(s){ document.body.className = s || ''; statusEl.textContent = ({listening:'在聽，講完停一下', thinking:'想一下…', speaking:'說話中，按光球可以打斷'}[s]) || '按光球講話'; }
+function setState(s){ document.body.className = s || ''; statusEl.textContent = ({listening:'在聽，講完停一下', thinking:'想一下…', speaking:'說話中，按鳥群可以打斷'}[s]) || '按一下鳥群說話'; }
 
 /* ---------- 對話畫面 ---------- */
 function addMsg(who, text, opt){
@@ -298,6 +298,83 @@ async function reply(text, opt){
   if (cfg.loop && lastVia === 'voice' && !(opt && opt.noLoop)) setTimeout(() => listen(true), 250);
 }
 
+/* ---------- 鳥群（按鈕動畫） ---------- */
+(function flock(){
+  const cv = $('#flock'), ctx = cv.getContext && cv.getContext('2d');
+  if (!ctx) return;
+  const N = 180, B = [];
+  let W = 0, H = 0, rgb = '143,216,255', t = Math.random() * 100, last = 0, running = true;
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size(){
+    const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = r.width || 300; H = r.height || 200; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function color(){ const v = getComputedStyle(document.documentElement).getPropertyValue('--accRGB').trim(); if (v) rgb = v.split(/\s+/).join(','); }
+  size(); color();
+  for (let i = 0; i < N; i++){ const a = Math.random() * 6.283, r = 10 + Math.random() * 50; B.push({x: W / 2 + Math.cos(a) * r, y: H / 2 + Math.sin(a) * r * 0.6, vx: Math.cos(a + 1.6), vy: Math.sin(a + 1.6), lag: Math.random(), k: 0.5 + Math.random()}); }
+  window.addEventListener('resize', size);
+  new MutationObserver(color).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+  document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running){ last = 0; requestAnimationFrame(step); } });
+  // 各狀態的飛法：平常鬆散慢飛；在聽時收緊加速；想的時候旋轉；說話時一縮一放
+  const MODE = {
+    '':        {speed:1.7, coh:0.0012, ali:0.09, sep:0.035, pull:0.0011, swirl:0.010, spread:0.62, jit:0.10},
+    listening: {speed:2.8, coh:0.0030, ali:0.10, sep:0.040, pull:0.0032, swirl:0.020, spread:0.30, jit:0.06},
+    thinking:  {speed:2.4, coh:0.0020, ali:0.10, sep:0.035, pull:0.0024, swirl:0.050, spread:0.22, jit:0.05},
+    speaking:  {speed:2.2, coh:0.0025, ali:0.09, sep:0.040, pull:0.0022, swirl:0.020, spread:0.40, jit:0.07}
+  };
+  const P = Object.assign({}, MODE['']);
+  function step(now){
+    if (!running) return;
+    const dt = last ? Math.min(2.5, (now - last) / 16.7) : 1; last = now;
+    t += 0.014 * dt * (reduce ? 0.4 : 1);
+    const st = (document.body.className.match(/listening|thinking|speaking/) || [''])[0], M = MODE[st];
+    for (const k in M) P[k] += (M[k] - P[k]) * 0.05;   // 狀態之間慢慢變化
+    const cx = W / 2, cy = H / 2, rx = W * 0.5, ry = H * 0.5;
+    // 不規則的帶頭點：幾個不同頻率的波疊在一起，路線永遠不重複
+    const sp = P.spread * (st === 'speaking' ? 1 + 0.35 * Math.sin(now / 160) : 1);
+    // 每隻鳥跟著同一條路線、但落後不同時間，鳥群就會拉長、分叉又合起來
+    const lead = u => [cx + rx * sp * (Math.sin(u * 1.3) + 0.6 * Math.sin(u * 2.71 + 1.1) + 0.35 * Math.cos(u * 4.37)) / 1.95,
+                       cy + ry * sp * (Math.cos(u * 1.07) + 0.6 * Math.sin(u * 3.19 + 0.4) + 0.35 * Math.sin(u * 5.03)) / 1.95];
+    const LT = []; for (let g = 0; g < 16; g++) LT.push(lead(t - g * 0.1));
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = 'rgba(0,0,0,' + (reduce ? 0.6 : 0.28) + ')'; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.strokeStyle = 'rgba(' + rgb + ',' + (st ? 0.95 : 0.75) + ')';
+    ctx.lineWidth = 1.3; ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let i = 0; i < N; i++){
+      const b = B[i];
+      let ax = 0, ay = 0, mx = 0, my = 0, sx = 0, sy = 0, n = 0;
+      for (let j = 0; j < N; j++){
+        if (i === j) continue;
+        const o = B[j], dx = o.x - b.x, dy = o.y - b.y, d2 = dx * dx + dy * dy;
+        if (d2 < 484){
+          ax += o.vx; ay += o.vy; mx += o.x; my += o.y; n++;
+          if (d2 < 20){ sx -= dx / (d2 + 1) * 8; sy -= dy / (d2 + 1) * 8; }
+        }
+      }
+      let fx = 0, fy = 0;
+      if (n){ fx += (ax / n - b.vx) * P.ali + (mx / n - b.x) * P.coh; fy += (ay / n - b.vy) * P.ali + (my / n - b.y) * P.coh; }
+      const L = LT[Math.min(15, Math.floor(b.lag * 16))];
+      fx += sx * P.sep + (L[0] - b.x) * P.pull * b.k; fy += sy * P.sep + (L[1] - b.y) * P.pull * b.k;
+      const ox = b.x - cx, oy = b.y - cy;                        // 繞著中心盤旋
+      fx += -oy / (rx + 1) * P.swirl * 6; fy += ox / (ry + 1) * P.swirl * 6;
+      const ex = ox / (rx * 0.92), ey = oy / (ry * 0.88), e = ex * ex + ey * ey;   // 不要飛出框
+      if (e > 1){ fx -= ox * 0.016 * (e - 1); fy -= oy * 0.016 * (e - 1); }
+      fx += (Math.random() - 0.5) * P.jit; fy += (Math.random() - 0.5) * P.jit;   // 每隻鳥一點點亂飛
+      b.vx += fx * dt; b.vy += fy * dt;
+      const v = Math.hypot(b.vx, b.vy) || 1, vmax = P.speed, vmin = P.speed * 0.45;
+      if (v > vmax){ b.vx *= vmax / v; b.vy *= vmax / v; } else if (v < vmin){ b.vx *= vmin / v; b.vy *= vmin / v; }
+      b.x += b.vx * dt; b.y += b.vy * dt;
+      ctx.moveTo(b.x, b.y); ctx.lineTo(b.x - b.vx * 2.2, b.y - b.vy * 2.2);
+    }
+    ctx.stroke();
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+})();
+
 /* ---------- 聽 ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 function listen(auto){
@@ -324,10 +401,10 @@ function listen(auto){
     if (!document.body.classList.contains('thinking')) setState('');
     const t = text.trim();
     if (t){ lastVia = 'voice'; handle(t); }
-    else if (auto) statusEl.textContent = '按光球講話';
+    else if (auto) statusEl.textContent = '按一下鳥群說話';
   };
   try { r.start(); rec = r; setState('listening'); }
-  catch(e){ rec = null; setState(''); if (auto) statusEl.textContent = '按光球繼續講'; }
+  catch(e){ rec = null; setState(''); if (auto) statusEl.textContent = '按鳥群繼續講'; }
 }
 $('#orb').addEventListener('click', () => listen(false));
 
@@ -695,7 +772,7 @@ function openSettings(){
   $('#ckey').value = cfg.claudeKey; $('#cmodel').value = cfg.claudeModel || 'claude-opus-5-5'; $('#gkey').value = cfg.geminiKey; $('#model').value = cfg.model;
   $('#web').checked = cfg.web; $('#voiceOn').checked = cfg.voiceOn; $('#loop').checked = cfg.loop;
   loadVoices(); $('#voice').value = cfg.voice; $('#rate').value = cfg.rate;
-  $('#city').value = cfg.city; $('#about').value = cfg.about;
+  $('#city').value = cfg.city; $('#about').value = cfg.about; $('#theme').value = cfg.theme || '';
   $('#setDlg').showModal();
 }
 $('#setBtn').addEventListener('click', openSettings);
@@ -705,8 +782,8 @@ $('#setDlg').addEventListener('close', () => {
   if ($('#setDlg').returnValue !== 'save') return;
   cfg = {claudeKey:$('#ckey').value.trim(), claudeModel:$('#cmodel').value, geminiKey:$('#gkey').value.trim(), model:$('#model').value.trim(), web:$('#web').checked,
     voiceOn:$('#voiceOn').checked, loop:$('#loop').checked, voice:$('#voice').value, rate:$('#rate').value,
-    city:$('#city').value.trim() || '台南', about:$('#about').value.trim()};
-  save(LS, cfg);
+    city:$('#city').value.trim() || '台南', about:$('#about').value.trim(), theme:$('#theme').value};
+  save(LS, cfg); applyTheme();
   addMsg('ai', hasAI() ? '設定存好了，現在什麼都能問。' : '設定存好了。');
 });
 $('#clearBtn').addEventListener('click', () => { hist = []; save(LH, hist); log.innerHTML = ''; });
@@ -715,7 +792,7 @@ $('#clearBtn').addEventListener('click', () => { hist = []; save(LH, hist); log.
 if (hist.length){
   hist.slice(-8).forEach(h => addMsg(h.role === 'user' ? 'me' : 'ai', h.text));
 } else {
-  addMsg('ai', '我在，你需要什麼？\n按紅色光球用講的，或點下面的按鈕試試。' + (hasAI() ? '' : '\n想讓我回答任何問題，到設定貼上 Claude 金鑰，或免費的 Gemini 金鑰。'),
+  addMsg('ai', '我在，你需要什麼？\n按一下上面的鳥群用講的，或點下面的按鈕試試。' + (hasAI() ? '' : '\n想讓我回答任何問題，到設定貼上 Claude 金鑰，或免費的 Gemini 金鑰。'),
     hasAI() ? {} : {acts:[{btn:'help', label:'怎麼拿金鑰'}, {btn:'settings', label:'打開設定'}]});
 }
 if (!SR) statusEl.textContent = '這個瀏覽器不能直接聽，請用鍵盤麥克風講';
