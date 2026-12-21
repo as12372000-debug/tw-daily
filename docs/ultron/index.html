@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="奧創">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<meta name="claude:search" content="手機網頁版的中文語音助理「奧創」。按紅色光球用講的問問題，它會用中文念出回答；能報時間、查天氣、念今天的標案、開 LINE 等 App、導航、記備忘、算數、擬郵件草稿、看照片解釋內容。接上免費 Gemini 金鑰就能回答任何問題。">
+<meta name="claude:search" content="手機網頁版的中文語音助理「奧創」。按紅色光球用講的問問題，它會用中文念出回答；能報時間、查天氣、念今天的標案、開 LINE 等 App、導航、記備忘、算數、擬郵件草稿、看照片解釋內容。接上 Claude 金鑰（或免費 Gemini 金鑰當備用）就能回答任何問題，還能幫忙寫網頁。">
 <style>
 :root{--bg:#07090c;--panel:#10141a;--line:#232a33;--ink:#eef1f4;--mut:#8b96a3;--red:#ff3b30;--red2:#ff6a4d;--glow:rgba(255,40,30,.55)}
 *{box-sizing:border-box;min-width:0}
@@ -113,18 +113,20 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   <h2>設定</h2>
   <p class="small">這些設定只存在這支手機上，不會傳到別的地方。</p>
   <h3>大腦（回答問題用）</h3>
-  <label for="prov">AI 服務</label>
-  <select id="prov">
-    <option value="gemini">Google Gemini（免費金鑰，建議）</option>
-    <option value="openrouter">OpenRouter（免費模型）</option>
-    <option value="none">不用 AI（只用內建功能）</option>
+  <label for="ckey">Claude 金鑰（主要大腦）</label>
+  <input id="ckey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant- 開頭">
+  <label for="cmodel">Claude 模型</label>
+  <select id="cmodel">
+    <option value="claude-opus-5-5">Claude Opus 5.5（最聰明，預設）</option>
+    <option value="claude-sonnet-5-5">Claude Sonnet 5.5（快一點）</option>
+    <option value="claude-haiku-5-5">Claude Haiku 5.5（最便宜）</option>
   </select>
-  <label for="key">金鑰</label>
-  <input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="貼上你的金鑰">
-  <p class="small">金鑰只存在這支手機，不要傳給任何人，也不要貼到聊天裡。怎麼拿金鑰，按上方「說明」。</p>
-  <label for="model">模型（留空用預設）</label>
+  <label for="gkey">免費備用：Gemini 金鑰</label>
+  <input id="gkey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza 開頭">
+  <p class="small">有 Claude 金鑰就用 Claude；Claude 沒回應或額度用完，改用免費的 Gemini。只放 Gemini 金鑰也能用，完全免費。金鑰只存在這支手機，不要傳給任何人，也不要貼到聊天裡。</p>
+  <label for="model">Gemini 模型（留空用預設）</label>
   <input id="model" type="text" autocapitalize="off" spellcheck="false" placeholder="例如 gemini-3.8-flash">
-  <div class="row"><span>回答前先上網查（Gemini 才有）</span><input id="web" type="checkbox"></div>
+  <div class="row"><span>回答前先上網查</span><input id="web" type="checkbox"></div>
   <h3>聲音</h3>
   <div class="row"><span>用聲音念出回答</span><input id="voiceOn" type="checkbox"></div>
   <div class="row"><span>連續對話（念完自動再聽）</span><input id="loop" type="checkbox"></div>
@@ -160,13 +162,21 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
     <li>什麼都能問，會先上網查再回答。</li>
     <li>「寫信給 abc@gmail.com 說報價單明天寄」：幫你擬好郵件草稿，開郵件 App 給你看，你自己按傳送。它不會自己寄信。</li>
     <li>按 📷 選一張照片或截圖，問「這是什麼錯誤」，它會看圖解釋。</li>
-    <li>「幫我做一個網頁，介紹我的工程行，有電話按鈕」：寫出整個網頁，可以打開看、說「網頁的背景改成黑色」繼續改、存成檔案。網頁先存在這支手機，還不會自動放上網站。</li>
+    <li>「幫我做一個網頁，介紹我的工程行，有電話按鈕」：寫出整個網頁，可以打開看、說「網頁的背景改成黑色」繼續改、存成檔案。網頁先存在這支手機，之後可以再加「放上我的網站」。</li>
   </ul>
-  <h3>拿免費 Gemini 金鑰（約 2 分鐘）</h3>
+  <h3>接上 Claude（主要大腦，要另外付費）</h3>
+  <ol>
+    <li>用 Safari 打開 <a href="https://platform.claude.com/" target="_blank" rel="noopener">platform.claude.com</a>，註冊開發者帳號。這跟你平常用的 Claude 訂閱是分開的帳號，用量另外算錢，要先儲值。</li>
+    <li>到 Billing（帳單）儲值，建議同時設每月花費上限。</li>
+    <li>到 API Keys 按 Create Key，複製那串 sk-ant- 開頭的字。</li>
+    <li>回來這裡按「設定」，貼到「Claude 金鑰」，按儲存。</li>
+  </ol>
+  <p class="small">Max、Ultra、Team 方案每月有送 API 額度，可以在 claude.ai 的 設定 > 帳單 綁到開發者帳號；Pro 方案沒有。想省錢就把模型換成 Claude Haiku 5.5。</p>
+  <h3>拿免費 Gemini 金鑰（備用，約 2 分鐘）</h3>
   <ol>
     <li>用 Safari 打開 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>，用你的 Google 帳號登入。</li>
-    <li>按「Create API key」（建立 API 金鑰），複製那串字。</li>
-    <li>回來這裡按「設定」，貼到「金鑰」，按儲存。</li>
+    <li>按「Create API key」（建立 API 金鑰），複製那串 AIza 開頭的字。</li>
+    <li>回來這裡按「設定」，貼到「Gemini 金鑰」，按儲存。</li>
   </ol>
   <p class="small">不用綁信用卡。免費方案有每天次數上限，Google 也可能拿免費方案的對話來改進產品，機密的事不要講。</p>
   <h3>加到主畫面</h3>
@@ -186,7 +196,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 const $ = s => document.querySelector(s);
 const log = $('#log'), statusEl = $('#status'), live = $('#live'), qIn = $('#q');
 const LS = 'ultron.cfg', LH = 'ultron.hist', LN = 'ultron.notes', LP = 'ultron.pages';
-const DEF = {prov:'gemini', key:'', model:'', web:true, voiceOn:true, loop:false, voice:'', rate:'1', city:'台南', about:''};
+const DEF = {claudeKey:'', claudeModel:'claude-opus-5-5', geminiKey:'', model:'', web:true, voiceOn:true, loop:false, voice:'', rate:'1', city:'台南', about:''};
 let cfg = Object.assign({}, DEF, load(LS, {}));
 let hist = load(LH, []);              // [{role:'user'|'model', text}]
 let notes = load(LN, []);             // [{t, text}]
@@ -339,8 +349,8 @@ $('#file').addEventListener('change', async e => {
   qIn.value = '';
   addMsg('me', ask, {img: dataUrl});
   lastVia = 'text';
-  if (!hasAI() || cfg.prov !== 'gemini'){
-    return reply('看照片要用 Gemini 金鑰。到設定選 Google Gemini、貼上金鑰就能用。', {acts:[{btn:'settings', label:'打開設定'}]});
+  if (!hasAI()){
+    return reply('看照片要接上 AI。到設定貼上 Claude 或免費的 Gemini 金鑰就能用。', {acts:[{btn:'settings', label:'打開設定'}]});
   }
   await askAI(ask, dataUrl);
 });
@@ -369,9 +379,9 @@ async function handle(raw){
     if (r) return reply(r.text, r);
   }
   if (hasAI()) return askAI(t);
-  reply('這題要接上 AI 才答得出來。到設定貼一把免費的 Gemini 金鑰就行，教學在說明裡。', {acts:[{btn:'settings', label:'打開設定'}, {btn:'help', label:'怎麼拿金鑰'}]});
+  reply('這題要接上 AI 才答得出來。到設定貼上 Claude 金鑰，或免費的 Gemini 金鑰，教學在說明裡。', {acts:[{btn:'settings', label:'打開設定'}, {btn:'help', label:'怎麼拿金鑰'}]});
 }
-function hasAI(){ return cfg.prov !== 'none' && !!cfg.key; }
+function hasAI(){ return !!(cfg.claudeKey || cfg.geminiKey); }
 
 /* ---------- 內建功能（不用 AI） ---------- */
 const WD = ['日','一','二','三','四','五','六'];
@@ -404,7 +414,7 @@ const APPS = [
 
 const LOCAL = [
   // 說明
-  t => /^(你會什麼|你能做什麼|能做什麼|說明|功能|怎麼用|help)/i.test(t) && {text:'我可以報時間、查天氣、念今天的標案、開 LINE 這些 App、導航、記備忘、算數。接上 Gemini 金鑰之後，什麼都能問，也能看照片、幫你擬郵件草稿。', acts:[{btn:'help', label:'看完整說明'}]},
+  t => /^(你會什麼|你能做什麼|能做什麼|說明|功能|怎麼用|help)/i.test(t) && {text:'我可以報時間、查天氣、念今天的標案、開 LINE 這些 App、導航、記備忘、算數。接上 Claude 或 Gemini 金鑰之後，什麼都能問，也能看照片、擬郵件草稿、幫你做網頁。', acts:[{btn:'help', label:'看完整說明'}]},
   // 打斷
   t => /^(安靜|閉嘴|停|別說了|不用了|好了)$/.test(t) && {text:'好。', noLoop:true},
   // 時間日期
@@ -538,7 +548,7 @@ async function makePage(text){
     + '要求：' + text + '\n規則：回一個完整、單一檔案的 HTML（CSS 和 JavaScript 都寫在同一個檔案裡），用台灣繁體中文，手機上好看好按，不要用需要金鑰的服務。'
     + '先用一句話說明你做了什麼，再把整個 HTML 放在 ```html 程式碼區塊裡。';
   try {
-    const r = cfg.prov === 'openrouter' ? await callOpenRouter(q, null, 16000) : await callGemini(q, null, {maxTokens:32000, noWeb:true, noHist:true});
+    const r = await brain(q, null, {maxTokens:32000, noWeb:true, noHist:true, effort:'medium'});
     setState('');
     const m = r.text.match(/```html\s*([\s\S]*?)```/i) || r.text.match(/(<!DOCTYPE html[\s\S]*<\/html>)/i);
     if (!m) return reply('這次沒有做出完整的網頁，換個說法再試一次。');
@@ -559,7 +569,7 @@ async function askAI(text, img){
   let q = text;
   if (mail) q += '\n\n（請只回這個格式，不要其他字：\n收件人：email 或留空\n主旨：…\n內文：…\n內文用我的口吻、禮貌、簡短。）';
   try {
-    const r = cfg.prov === 'openrouter' ? await callOpenRouter(q, img) : await callGemini(q, img);
+    const r = await brain(q, img);
     setState('');
     if (mail){
       const to = ((r.text.match(/收件人[：:]\s*([^\n]*)/) || [])[1] || (text.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/) || [''])[0]).trim();
@@ -568,13 +578,15 @@ async function askAI(text, img){
       const addr = /@/.test(to) ? to : '';
       return reply('草稿擬好了，你看過再自己按傳送：\n主旨：' + subj + '\n' + body, {acts:[{href:'mailto:' + encodeURIComponent(addr).replace('%40', '@') + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body), label:'打開郵件草稿'}]});
     }
-    return reply(r.text || '我沒想出答案，換個問法試試。', {srcs:r.srcs});
+    return reply((r.text || '我沒想出答案，換個問法試試。') + (r.note ? '\n' + r.note : ''), {srcs:r.srcs});
   } catch(e){ setState(''); return aiFail(e); }
 }
 function aiFail(e){
   {
     const msg = String(e.message || e);
-    if (/401|403|API key|API_KEY|invalid/i.test(msg)) return reply('金鑰好像不對，到設定重新貼一次。', {acts:[{btn:'settings', label:'打開設定'}]});
+    if (/refusal|不回答/.test(msg)) return reply('這題 Claude 不回答，換個問法試試。');
+    if (/credit balance|billing|402/i.test(msg)) return reply('Claude 帳戶的額度用完了，要到 platform.claude.com 儲值。放一把免費 Gemini 金鑰當備用，就不會停。', {acts:[{btn:'settings', label:'打開設定'}]});
+    if (/401|403|API key|API_KEY|invalid|authentication/i.test(msg)) return reply('金鑰好像不對，到設定重新貼一次。', {acts:[{btn:'settings', label:'打開設定'}]});
     if (/429|quota|RESOURCE_EXHAUSTED|rate/i.test(msg)) return reply('今天的免費次數用完了，或問得太快。等一下再問，或明天再用。');
     if (/Failed to fetch|NetworkError|Load failed/i.test(msg)) return reply('連不上 AI，看一下手機有沒有網路。');
     return reply('AI 回答失敗：' + msg.slice(0, 160));
@@ -606,7 +618,7 @@ async function callGemini(text, img, o){
       const body = {systemInstruction:{parts:[{text:sysPrompt()}]}, contents, generationConfig:{temperature:0.6, maxOutputTokens:o.maxTokens || 1024}};
       if (useWeb) body.tools = [{google_search:{}}];
       const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(m) + ':generateContent', {
-        method:'POST', headers:{'Content-Type':'application/json', 'x-goog-api-key':cfg.key}, body:JSON.stringify(body)});
+        method:'POST', headers:{'Content-Type':'application/json', 'x-goog-api-key':cfg.geminiKey}, body:JSON.stringify(body)});
       const j = await res.json().catch(() => ({}));
       if (res.ok){
         const c = (j.candidates || [])[0] || {};
@@ -626,23 +638,61 @@ async function callGemini(text, img, o){
   throw lastErr || new Error('沒有可用的模型');
 }
 
-async function callOpenRouter(text, img, maxTokens){
-  const model = cfg.model || 'nvidia/nemotron-3.5-lightning:free';
-  const messages = [{role:'system', content:sysPrompt()}];
-  aiHistory(10).forEach(h => messages.push({role: h.role === 'user' ? 'user' : 'assistant', content:h.text}));
-  messages.push({role:'user', content: img ? [{type:'text', text}, {type:'image_url', image_url:{url:img}}] : text});
-  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method:'POST', headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + cfg.key, 'X-Title':'Ultron web'},
-    body:JSON.stringify({model, messages, max_tokens:maxTokens || 1024, temperature:0.6})});
-  const j = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(res.status + ' ' + ((j.error && j.error.message) || ''));
-  const t = (((j.choices || [])[0] || {}).message || {}).content || '';
-  return {text: String(t).replace(/<think>[\s\S]*?<\/think>/g, '').trim(), srcs:[]};
+// 主要大腦：Claude（官方 SDK，直接從這支手機連 Anthropic，金鑰不經過別的地方）
+let Anthropic = null;
+async function callClaude(text, img, o){
+  o = o || {};
+  if (!Anthropic) Anthropic = (await import('./anthropic-sdk.js')).default;
+  const client = new Anthropic({apiKey: cfg.claudeKey, dangerouslyAllowBrowser: true, maxRetries: 1});
+  const model = cfg.claudeModel || 'claude-opus-5-5';
+  const messages = [];
+  (o.noHist ? [] : aiHistory(10)).forEach(h => {
+    const role = h.role === 'user' ? 'user' : 'assistant';
+    if (messages.length && messages[messages.length - 1].role === role) messages[messages.length - 1].content += '\n' + h.text;
+    else messages.push({role, content: h.text});
+  });
+  while (messages.length && messages[0].role !== 'user') messages.shift();
+  if (messages.length && messages[messages.length - 1].role === 'user') messages.push({role:'assistant', content:'好。'});
+  messages.push({role:'user', content: img
+    ? [{type:'image', source:{type:'base64', media_type:'image/jpeg', data: img.split(',')[1]}}, {type:'text', text}]
+    : text});
+  const params = {model, max_tokens: o.maxTokens || 16000, system: sysPrompt(), messages, output_config:{effort: o.effort || 'low'}};
+  if (cfg.web && !o.noWeb) params.tools = [{type:'web_search_20260318', name:'web_search', max_uses:3}];
+  if (!/haiku/.test(model)){ params.betas = ['server-side-fallback-2026-07-01']; params.fallbacks = 'default'; }
+  let msg;
+  for (let i = 0; i < 4; i++){
+    msg = await client.beta.messages.stream(params).finalMessage();
+    if (msg.stop_reason !== 'pause_turn') break;     // 上網查太久會暫停，原樣送回讓它接著做
+    params.messages = params.messages.concat([{role:'assistant', content: msg.content}]);
+  }
+  if (msg.stop_reason === 'refusal'){ const e = new Error('refusal：Claude 不回答這題'); e.refusal = true; throw e; }
+  const out = msg.content.filter(b => b.type === 'text').map(b => b.text).join('').trim();
+  const cited = [], found = [];
+  msg.content.forEach(b => {
+    (b.citations || []).forEach(c => { if (c.url && !cited.some(x => x.uri === c.url)) cited.push({uri:c.url, title:c.title}); });
+    if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) b.content.forEach(r => { if (r.url) found.push({uri:r.url, title:r.title}); });
+  });
+  return {text: out, srcs: cited.length ? cited : found.slice(0, 3)};
+}
+
+// 有 Claude 金鑰就用 Claude；失敗時有 Gemini 金鑰就改用免費 Gemini
+async function brain(text, img, o){
+  if (cfg.claudeKey){
+    try { return await callClaude(text, img, o); }
+    catch(e){
+      if (!cfg.geminiKey || e.refusal) throw e;
+      const r = await callGemini(text, img, o);
+      r.note = '（這次 Claude 沒回應，改用免費 Gemini 回答）';
+      return r;
+    }
+  }
+  if (cfg.geminiKey) return callGemini(text, img, o);
+  throw new Error('沒有金鑰');
 }
 
 /* ---------- 設定 ---------- */
 function openSettings(){
-  $('#prov').value = cfg.prov; $('#key').value = cfg.key; $('#model').value = cfg.model;
+  $('#ckey').value = cfg.claudeKey; $('#cmodel').value = cfg.claudeModel || 'claude-opus-5-5'; $('#gkey').value = cfg.geminiKey; $('#model').value = cfg.model;
   $('#web').checked = cfg.web; $('#voiceOn').checked = cfg.voiceOn; $('#loop').checked = cfg.loop;
   loadVoices(); $('#voice').value = cfg.voice; $('#rate').value = cfg.rate;
   $('#city').value = cfg.city; $('#about').value = cfg.about;
@@ -653,7 +703,7 @@ $('#helpBtn').addEventListener('click', () => $('#helpDlg').showModal());
 $('#helpClose').addEventListener('click', () => $('#helpDlg').close());
 $('#setDlg').addEventListener('close', () => {
   if ($('#setDlg').returnValue !== 'save') return;
-  cfg = {prov:$('#prov').value, key:$('#key').value.trim(), model:$('#model').value.trim(), web:$('#web').checked,
+  cfg = {claudeKey:$('#ckey').value.trim(), claudeModel:$('#cmodel').value, geminiKey:$('#gkey').value.trim(), model:$('#model').value.trim(), web:$('#web').checked,
     voiceOn:$('#voiceOn').checked, loop:$('#loop').checked, voice:$('#voice').value, rate:$('#rate').value,
     city:$('#city').value.trim() || '台南', about:$('#about').value.trim()};
   save(LS, cfg);
@@ -665,7 +715,7 @@ $('#clearBtn').addEventListener('click', () => { hist = []; save(LH, hist); log.
 if (hist.length){
   hist.slice(-8).forEach(h => addMsg(h.role === 'user' ? 'me' : 'ai', h.text));
 } else {
-  addMsg('ai', '我在，你需要什麼？\n按紅色光球用講的，或點下面的按鈕試試。' + (hasAI() ? '' : '\n想讓我回答任何問題，到設定貼一把免費的 Gemini 金鑰。'),
+  addMsg('ai', '我在，你需要什麼？\n按紅色光球用講的，或點下面的按鈕試試。' + (hasAI() ? '' : '\n想讓我回答任何問題，到設定貼上 Claude 金鑰，或免費的 Gemini 金鑰。'),
     hasAI() ? {} : {acts:[{btn:'help', label:'怎麼拿金鑰'}, {btn:'settings', label:'打開設定'}]});
 }
 if (!SR) statusEl.textContent = '這個瀏覽器不能直接聽，請用鍵盤麥克風講';
