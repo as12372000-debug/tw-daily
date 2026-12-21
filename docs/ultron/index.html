@@ -19,6 +19,16 @@
 :root[data-theme=titan]{--acc:#e6ebf2;--acc2:#ffffff;--accRGB:230 235 242;--onacc:#0b0f14}
 :root[data-theme=gold]{--acc:#e7c47f;--acc2:#f6e2b6;--accRGB:231 196 127;--onacc:#1a1306}
 :root[data-theme=ember]{--acc:#ff7a5c;--acc2:#ffc2b3;--accRGB:255 122 92;--onacc:#1d0804}
+:root[data-theme=jade]{--acc:#6ee7a8;--acc2:#c8f7dd;--accRGB:110 231 168;--onacc:#04170d}
+:root[data-theme=teal]{--acc:#5fd6d9;--acc2:#c3f2f3;--accRGB:95 214 217;--onacc:#031516}
+:root[data-theme=violet]{--acc:#b9a2ff;--acc2:#e3d9ff;--accRGB:185 162 255;--onacc:#120a26}
+:root[data-theme=sakura]{--acc:#ff9fc8;--acc2:#ffd9ea;--accRGB:255 159 200;--onacc:#25081a}
+:root[data-theme=amber]{--acc:#ffb85c;--acc2:#ffe0b5;--accRGB:255 184 92;--onacc:#221302}
+:root[data-theme=lime]{--acc:#c6f25a;--acc2:#ebffc0;--accRGB:198 242 90;--onacc:#151d02}
+:root[data-theme=rainbow]{--acc:#c8b6ff;--acc2:#ece5ff;--accRGB:200 182 255;--onacc:#140b2a}
+:root[data-theme=aurora]{--acc:#7ff0c8;--acc2:#d2fff0;--accRGB:127 240 200;--onacc:#03170f}
+:root[data-theme=sunset]{--acc:#ff9a7a;--acc2:#ffd6c8;--accRGB:255 154 122;--onacc:#230b04}
+:root[data-theme=ocean]{--acc:#6fb8ff;--acc2:#cfe6ff;--accRGB:111 184 255;--onacc:#03101f}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "PingFang TC","Noto Sans TC",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent}
@@ -124,7 +134,17 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
   <div class="row"><span>回答前先上網查</span><input id="web" type="checkbox"></div>
   <h3>外觀</h3>
   <label for="theme">鳥群顏色</label>
-  <select id="theme"><option value="">冰藍（預設）</option><option value="titan">鈦白</option><option value="gold">香檳金</option><option value="ember">暗紅</option></select>
+  <select id="theme">
+    <optgroup label="單色">
+      <option value="">冰藍（預設）</option><option value="titan">鈦白</option><option value="gold">香檳金</option>
+      <option value="ember">暗紅</option><option value="jade">翡翠綠</option><option value="teal">湖水綠</option>
+      <option value="violet">紫羅蘭</option><option value="sakura">櫻花粉</option><option value="amber">琥珀橘</option><option value="lime">螢光綠</option>
+    </optgroup>
+    <optgroup label="多色（每隻鳥顏色不同）">
+      <option value="rainbow">彩虹（顏色會慢慢流動）</option><option value="aurora">極光（綠、青、紫）</option>
+      <option value="sunset">夕陽（橘、粉、紫）</option><option value="ocean">深海（藍、青、白）</option>
+    </optgroup>
+  </select>
   <h3>聲音</h3>
   <div class="row"><span>用聲音念出回答</span><input id="voiceOn" type="checkbox"></div>
   <div class="row"><span>連續對話（念完自動再聽）</span><input id="loop" type="checkbox"></div>
@@ -310,7 +330,18 @@ async function reply(text, opt){
     W = r.width || 300; H = r.height || 200; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
-  function color(){ const v = getComputedStyle(document.documentElement).getPropertyValue('--accRGB').trim(); if (v) rgb = v.split(/\s+/).join(','); }
+  // 多色主題：每隻鳥分到一種顏色（[色相, 飽和度, 亮度]），彩虹會隨時間流動
+  const PAL = {
+    rainbow: {hues:[0, 45, 100, 170, 215, 275], s:90, l:68, drift:true},
+    aurora:  {hues:[140, 160, 180, 200, 265, 290], s:85, l:66},
+    sunset:  {hues:[15, 30, 42, 335, 315, 285], s:92, l:68},
+    ocean:   {hues:[195, 205, 215, 185, 225, 200], s:85, l:[70, 62, 76, 66, 80, 92]}
+  };
+  let pal = null;
+  function color(){
+    const v = getComputedStyle(document.documentElement).getPropertyValue('--accRGB').trim(); if (v) rgb = v.split(/\s+/).join(',');
+    pal = PAL[document.documentElement.dataset.theme] || null;
+  }
   size(); color();
   for (let i = 0; i < N; i++){ const a = Math.random() * 6.283, r = 10 + Math.random() * 50; B.push({x: W / 2 + Math.cos(a) * r, y: H / 2 + Math.sin(a) * r * 0.6, vx: Math.cos(a + 1.6), vy: Math.sin(a + 1.6), lag: Math.random(), k: 0.5 + Math.random()}); }
   window.addEventListener('resize', size);
@@ -340,9 +371,7 @@ async function reply(text, opt){
     ctx.globalCompositeOperation = 'destination-out';
     ctx.fillStyle = 'rgba(0,0,0,' + (reduce ? 0.6 : 0.28) + ')'; ctx.fillRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'source-over';
-    ctx.strokeStyle = 'rgba(' + rgb + ',' + (st ? 0.95 : 0.75) + ')';
     ctx.lineWidth = 1.3; ctx.lineCap = 'round';
-    ctx.beginPath();
     for (let i = 0; i < N; i++){
       const b = B[i];
       let ax = 0, ay = 0, mx = 0, my = 0, sx = 0, sy = 0, n = 0;
@@ -367,9 +396,17 @@ async function reply(text, opt){
       const v = Math.hypot(b.vx, b.vy) || 1, vmax = P.speed, vmin = P.speed * 0.45;
       if (v > vmax){ b.vx *= vmax / v; b.vy *= vmax / v; } else if (v < vmin){ b.vx *= vmin / v; b.vy *= vmin / v; }
       b.x += b.vx * dt; b.y += b.vy * dt;
-      ctx.moveTo(b.x, b.y); ctx.lineTo(b.x - b.vx * 2.2, b.y - b.vy * 2.2);
     }
-    ctx.stroke();
+    const alpha = st ? 0.95 : 0.78, K = pal ? pal.hues.length : 1;
+    for (let k = 0; k < K; k++){
+      if (pal){
+        const h = (pal.hues[k] + (pal.drift ? t * 40 : 0)) % 360, l = Array.isArray(pal.l) ? pal.l[k] : pal.l;
+        ctx.strokeStyle = 'hsla(' + h.toFixed(0) + ',' + pal.s + '%,' + l + '%,' + alpha + ')';
+      } else ctx.strokeStyle = 'rgba(' + rgb + ',' + alpha + ')';
+      ctx.beginPath();
+      for (let i = k; i < N; i += K){ const b = B[i]; ctx.moveTo(b.x, b.y); ctx.lineTo(b.x - b.vx * 2.2, b.y - b.vy * 2.2); }
+      ctx.stroke();
+    }
     requestAnimationFrame(step);
   }
   requestAnimationFrame(step);
