@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>小龍蝦</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#120a09">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="小龍蝦">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#120a09;--panel:#1d1210;--line:#3a2420;--ink:#f6eeec;--mut:#a8918c;--acc:#ff6a4d;--acc2:#ffb3a3;--ok:#7fe0a3;--bad:#ff8f8f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "PingFang TC","Noto Sans TC",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--acc2)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+header{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:21px;flex:1;font-weight:800;letter-spacing:.06em;display:flex;align-items:center;gap:8px}
+#dot{width:10px;height:10px;border-radius:50%;background:var(--mut);flex:none}
+#dot.ok{background:var(--ok)}#dot.bad{background:var(--bad)}
+.ib{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:44px;min-width:44px;padding:0 12px}
+#log{flex:1;overflow-y:auto;padding:10px 12px;-webkit-overflow-scrolling:touch}
+.msg{max-width:90%;margin:8px 0;padding:10px 13px;border-radius:16px;white-space:pre-wrap;word-break:break-word}
+.me{margin-left:auto;background:rgba(255,106,77,.12);border:1px solid rgba(255,106,77,.35);border-bottom-right-radius:5px}
+.ai{background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}
+.ai.err{border-color:rgba(255,143,143,.5);color:var(--bad)}
+.ai pre{white-space:pre-wrap;background:#0c0606;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px;overflow-x:auto}
+.ai code{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
+.tools{display:flex;gap:8px;margin-top:6px}
+.tools button{background:none;border:1px solid var(--line);border-radius:10px;min-height:36px;padding:0 10px;color:var(--mut);font-size:14px}
+.typing::after{content:"▍";animation:blink 1s steps(1) infinite;color:var(--acc)}
+@keyframes blink{50%{opacity:0}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.card h2{margin:0 0 6px;font-size:18px}
+.card p{margin:6px 0;color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--acc);background:var(--acc);color:#1a0703;font-weight:700;text-decoration:none}
+.btn.ghost{background:none;color:var(--acc2);border-color:var(--line)}
+#bar{display:flex;gap:8px;align-items:flex-end;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+#q{flex:1;resize:none;max-height:140px;min-height:44px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);line-height:1.4}
+#send{background:var(--acc);border-color:var(--acc);color:#1a0703;font-weight:800}
+#mic.on{background:var(--acc);color:#1a0703}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);padding:16px;width:min(94vw,460px)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{margin:0 0 10px;font-size:19px}
+label{display:block;margin:12px 0 4px;color:var(--mut);font-size:15px}
+.f{width:100%;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.hint{font-size:13px;color:var(--mut);margin:4px 0 0}
+#testOut{margin-top:10px;font-size:15px;white-space:pre-wrap}
+.chk{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--ink)}
+.chk input{width:22px;height:22px}
+</style>
+</head>
+<body>
+<header>
+  <h1><span id="dot" aria-hidden="true"></span>小龍蝦</h1>
+  <button class="ib" id="newBtn" aria-label="新對話">新對話</button>
+  <button class="ib" id="setBtn" aria-label="設定">設定</button>
+</header>
+<main id="log" aria-live="polite"></main>
+<div id="bar">
+  <button class="ib" id="mic" aria-label="用講的">🎤</button>
+  <textarea id="q" rows="1" placeholder="跟小龍蝦說…" enterkeyhint="send"></textarea>
+  <button class="ib" id="send" aria-label="送出">送出</button>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog" id="setForm">
+    <h2>連線設定</h2>
+    <label for="fUrl">主機網址</label>
+    <input class="f" id="fUrl" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://xxxx.up.railway.app">
+    <p class="hint">架好主機後拿到的網址，不用加 /v1。</p>
+    <label for="fTok">金鑰（OPENCLAW_GATEWAY_TOKEN）</label>
+    <input class="f" id="fTok" type="password" autocapitalize="off" autocomplete="off" spellcheck="false">
+    <p class="hint">只存在這支手機的瀏覽器裡，不會傳到別的地方。</p>
+    <label for="fAgent">代理</label>
+    <select class="f" id="fAgent"><option value="openclaw">預設（openclaw）</option></select>
+    <label class="chk"><input type="checkbox" id="fSpeak">回答念出來</label>
+    <div class="row">
+      <button type="button" class="btn ghost" id="testBtn">測試連線</button>
+      <button type="submit" class="btn" id="saveBtn" value="save">儲存</button>
+    </div>
+    <div id="testOut"></div>
+    <p class="hint" style="margin-top:14px"><a href="setup.html">還沒有主機？看架設步驟</a></p>
+  </form>
+</dialog>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const K_CFG = "claw.cfg", K_CONV = "claw.conv";
+function load(k, d){ try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch(e){ return d; } }
+function save(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+let cfg = Object.assign({ url: "", token: "", agent: "openclaw", speak: false }, load(K_CFG, {}));
+let conv = load(K_CONV, null);
+if (!conv || !conv.id) conv = newConv();
+function newConv(){ return { id: "iphone-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8), msgs: [] }; }
+function saveConv(){ conv.msgs = conv.msgs.slice(-200); save(K_CONV, conv); }
+
+function normUrl(u){
+  u = (u || "").trim();
+  if (!u) return "";
+  if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+  u = u.replace(/\/+$/, "").replace(/\/v1$/i, "").replace(/\/+$/, "");
+  return u;
+}
+
+// ---------- 畫面 ----------
+const log = $("#log");
+function esc(s){ return s.replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c])); }
+function fmt(t){
+  const parts = String(t).split(/```[a-zA-Z0-9_-]*\n?/);
+  return parts.map((p, i) => {
+    if (i % 2) return "<pre><code>" + esc(p.replace(/\n$/, "")) + "</code></pre>";
+    return esc(p)
+      .replace(/`([^`\n]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>")
+      .replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]」）。，])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  }).join("");
+}
+function bubble(role, text, opts = {}){
+  const d = document.createElement("div");
+  d.className = "msg " + (role === "me" ? "me" : "ai") + (opts.err ? " err" : "");
+  if (role === "me") d.textContent = text; else d.innerHTML = fmt(text);
+  log.appendChild(d);
+  if (role === "ai" && !opts.err && text) addTools(d, text);
+  scrollDown();
+  return d;
+}
+function addTools(d, text){
+  const t = document.createElement("div"); t.className = "tools";
+  const c = document.createElement("button"); c.textContent = "複製";
+  c.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(text).then(() => { c.textContent = "已複製"; setTimeout(() => c.textContent = "複製", 1500); }); };
+  const s = document.createElement("button"); s.textContent = "念出來";
+  s.onclick = () => speak(text, true);
+  t.append(c, s); d.appendChild(t);
+}
+function scrollDown(){ log.scrollTop = log.scrollHeight; }
+function card(html){ const d = document.createElement("div"); d.className = "card"; d.innerHTML = html; log.appendChild(d); return d; }
+
+function render(){
+  log.innerHTML = "";
+  if (!cfg.url || !cfg.token){
+    card('<h2>還沒接上小龍蝦</h2><p>小龍蝦（OpenClaw）要住在一台一直開著的主機上。先照步驟架好主機，再按「設定」貼上網址和金鑰。</p><div class="row"><a class="btn" href="setup.html">看架設步驟</a><button class="btn ghost" onclick="openSet()">我已經有主機</button></div>');
+  } else if (!conv.msgs.length){
+    card('<h2>可以開始了</h2><p>直接打字，或按 🎤 用講的。同一段對話小龍蝦會記得前面說過的話；按「新對話」重新開始。</p>');
+  }
+  for (const m of conv.msgs) bubble(m.r, m.t, { err: m.err });
+}
+
+// ---------- 連線 ----------
+let busy = null;
+async function send(text){
+  text = (text || "").trim();
+  if (!text || busy) return;
+  if (!cfg.url || !cfg.token){ openSet(); return; }
+  hush();
+  if (!conv.msgs.length) log.innerHTML = "";
+  conv.msgs.push({ r: "me", t: text }); saveConv();
+  bubble("me", text);
+  $("#q").value = ""; grow();
+  const d = bubble("ai", ""); d.classList.add("typing");
+  const ctrl = new AbortController(); busy = ctrl; setBusy(true);
+  let out = "", errMsg = "";
+  try {
+    const r = await fetch(cfg.url + "/v1/chat/completions", {
+      method: "POST", signal: ctrl.signal,
+      headers: { "Authorization": "Bearer " + cfg.token, "Content-Type": "application/json" },
+      body: JSON.stringify({ model: cfg.agent || "openclaw", stream: true, user: conv.id, messages: [{ role: "user", content: text }] })
+    });
+    if (!r.ok){ errMsg = await httpErr(r); }
+    else {
+      setDot("ok");
+      const rd = r.body.getReader(), dec = new TextDecoder();
+      let buf = "";
+      for (;;){
+        const { value, done } = await rd.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let i;
+        while ((i = buf.indexOf("\n")) >= 0){
+          const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+          if (!line.startsWith("data:")) continue;
+          const p = line.slice(5).trim();
+          if (p === "[DONE]") continue;
+          let j; try { j = JSON.parse(p); } catch(e){ continue; }
+          if (j.error){ errMsg = streamErr(j.error); continue; }
+          const c = j.choices && j.choices[0];
+          const piece = c && (c.delta ? c.delta.content : (c.message && c.message.content));
+          if (piece){ out += piece; d.innerHTML = fmt(out); scrollDown(); }
+        }
+      }
+    }
+  } catch(e){
+    if (e.name === "AbortError") errMsg = out ? "" : "已停止。";
+    else { errMsg = "連不到主機。可能是主機還在開機（第一次要幾分鐘）、網址打錯，或主機沒裝好。\n先打開主機網址看看：" + cfg.url; setDot("bad"); }
+  }
+  d.classList.remove("typing");
+  busy = null; setBusy(false);
+  if (out){
+    d.innerHTML = fmt(out); addTools(d, out);
+    conv.msgs.push({ r: "ai", t: out });
+    speak(out);
+  }
+  if (errMsg){
+    if (out){ const e2 = bubble("ai", errMsg, { err: true }); }
+    else { d.classList.add("err"); d.innerHTML = fmt(errMsg); }
+    conv.msgs.push({ r: "ai", t: errMsg, err: true });
+  }
+  saveConv(); scrollDown();
+}
+async function httpErr(r){
+  let body = ""; try { body = (await r.text()).slice(0, 300); } catch(e){}
+  setDot("bad");
+  if (r.status === 401 || r.status === 403) return "金鑰不對。到「設定」重新貼上主機的 OPENCLAW_GATEWAY_TOKEN。";
+  if (r.status === 404) return "主機找不到聊天入口。確認網址是主機的根網址，而且主機是照架設步驟裝的（有開聊天入口和轉接）。";
+  if (r.status === 502 || r.status === 503) return "小龍蝦還在開機，等一兩分鐘再傳一次。";
+  if (r.status === 429) return "太多請求了，或模型的免費額度用完，等一下再試。";
+  return "主機回了錯誤（" + r.status + "）" + (body ? "：\n" + body : "");
+}
+function streamErr(e){
+  const m = (e && e.message) || String(e);
+  let tip = "";
+  if (/api key|apikey|api_key|unauthorized|permission/i.test(m)) tip = "\n（看起來是模型金鑰的問題：檢查主機變數 GEMINI_API_KEY。）";
+  else if (/quota|rate|429|exhausted/i.test(m)) tip = "\n（模型額度用完或太頻繁，等一下再試。）";
+  return "小龍蝦回報錯誤：" + m + tip;
+}
+function setBusy(b){
+  const s = $("#send");
+  s.textContent = b ? "停止" : "送出";
+  s.setAttribute("aria-label", b ? "停止" : "送出");
+}
+function setDot(k){ $("#dot").className = k || ""; }
+
+// ---------- 設定 ----------
+const dlg = $("#dlg");
+function openSet(){
+  $("#fUrl").value = cfg.url; $("#fTok").value = cfg.token; $("#fSpeak").checked = !!cfg.speak;
+  const sel = $("#fAgent");
+  if (![...sel.options].some((o) => o.value === cfg.agent)){ const o = new Option(cfg.agent, cfg.agent); sel.add(o); }
+  sel.value = cfg.agent || "openclaw";
+  $("#testOut").textContent = "";
+  dlg.showModal();
+}
+window.openSet = openSet;
+function readForm(){
+  return { url: normUrl($("#fUrl").value), token: $("#fTok").value.trim(), agent: $("#fAgent").value || "openclaw", speak: $("#fSpeak").checked };
+}
+$("#setForm").addEventListener("submit", () => {
+  cfg = readForm(); save(K_CFG, cfg); render();
+});
+$("#testBtn").onclick = async () => {
+  const f = readForm(), out = $("#testOut");
+  if (!f.url || !f.token){ out.textContent = "網址和金鑰都要填。"; return; }
+  out.textContent = "測試中…";
+  try {
+    const r = await fetch(f.url + "/v1/models", { headers: { "Authorization": "Bearer " + f.token } });
+    if (!r.ok){ out.textContent = "✗ " + (await httpErr(r)); return; }
+    const j = await r.json();
+    const ids = (j.data || []).map((m) => m.id);
+    const sel = $("#fAgent"), cur = sel.value;
+    sel.innerHTML = "";
+    for (const id of ids.length ? ids : ["openclaw"]) sel.add(new Option(id === "openclaw" ? "預設（openclaw）" : id, id));
+    sel.value = ids.includes(cur) ? cur : "openclaw";
+    setDot("ok");
+    out.textContent = "✓ 連上了。可用的代理：" + (ids.join("、") || "openclaw") + "\n按「儲存」就能開始聊。";
+  } catch(e){
+    setDot("bad");
+    out.textContent = "✗ 連不到。可能主機還在開機、網址打錯，或主機沒裝轉接（別的網站不能直接連 OpenClaw）。";
+  }
+};
+
+// ---------- 輸入 ----------
+const q = $("#q");
+function grow(){ q.style.height = "auto"; q.style.height = Math.min(140, q.scrollHeight) + "px"; }
+q.addEventListener("input", grow);
+q.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); send(q.value); } });
+$("#send").onclick = () => { if (busy){ busy.abort(); return; } send(q.value); };
+$("#newBtn").onclick = () => {
+  if (busy) busy.abort();
+  if (conv.msgs.length && !confirm("開新對話？小龍蝦會從頭開始，這段畫面也會清掉。")) return;
+  conv = newConv(); saveConv(); render();
+};
+$("#setBtn").onclick = openSet;
+
+// ---------- 語音 ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+$("#mic").onclick = () => {
+  if (!SR){ alert("這個瀏覽器不支援網頁語音輸入，可以改用鍵盤上的麥克風。"); return; }
+  if (rec){ rec.stop(); return; }
+  unlockVoice();
+  rec = new SR(); rec.lang = "zh-TW"; rec.interimResults = true; rec.continuous = false;
+  let final = "";
+  rec.onresult = (e) => {
+    let txt = "";
+    for (let i = 0; i < e.results.length; i++){ txt += e.results[i][0].transcript; if (e.results[i].isFinal) final = txt; }
+    q.value = txt; grow();
+  };
+  rec.onerror = (e) => { if (e.error === "not-allowed") alert("要允許麥克風才能用講的。"); };
+  rec.onend = () => { $("#mic").classList.remove("on"); rec = null; const t = (final || q.value).trim(); if (t) send(t); };
+  $("#mic").classList.add("on");
+  try { rec.start(); } catch(e){ rec = null; $("#mic").classList.remove("on"); }
+};
+let unlocked = false;
+function unlockVoice(){
+  if (unlocked || !window.speechSynthesis) return; unlocked = true;
+  try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch(e){}
+}
+document.addEventListener("touchend", unlockVoice, { once: true });
+function pickVoice(){
+  const v = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  return v.find((x) => /zh[-_]TW/i.test(x.lang)) || v.find((x) => /^zh/i.test(x.lang)) || null;
+}
+function speak(text, force){
+  if (!window.speechSynthesis || (!cfg.speak && !force)) return;
+  speechSynthesis.cancel();
+  const t = String(text).replace(/```[\s\S]*?```/g, "（程式碼略過）").replace(/https?:\/\/\S+/g, "（連結）").replace(/[*#`>_]/g, "");
+  const chunks = t.match(/[^。！？!?\n]+[。！？!?\n]?/g) || [t];
+  const v = pickVoice();
+  for (const c of chunks){
+    if (!c.trim()) continue;
+    const u = new SpeechSynthesisUtterance(c); u.lang = "zh-TW"; if (v) u.voice = v; u.rate = 1.05;
+    speechSynthesis.speak(u);
+  }
+}
+function hush(){ if (window.speechSynthesis) speechSynthesis.cancel(); }
+
+render();
+grow();
+</script>
+</body>
+</html>

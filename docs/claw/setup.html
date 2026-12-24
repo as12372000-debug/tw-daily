@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>小龍蝦架設步驟</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#120a09">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#120a09;--panel:#1d1210;--line:#3a2420;--ink:#f6eeec;--mut:#a8918c;--acc:#ff6a4d;--acc2:#ffb3a3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "PingFang TC","Noto Sans TC",system-ui,sans-serif;padding:calc(12px + env(safe-area-inset-top)) 14px calc(30px + env(safe-area-inset-bottom))}
+main{max-width:640px;margin:0 auto}
+a{color:var(--acc2)}
+h1{font-size:24px;margin:6px 0 4px}
+h2{font-size:19px;margin:0 0 6px;display:flex;gap:10px;align-items:center}
+h2 .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#1a0703;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:800}
+.sum{color:var(--mut);margin:0 0 14px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+ol,ul{padding-left:22px;margin:6px 0}
+li{margin:4px 0}
+code{font-family:ui-monospace,Menlo,monospace;background:#0c0606;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.9em;word-break:break-all}
+.cp{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.cp code{flex:1;padding:8px 10px;font-size:15px}
+button,.btn{font:inherit;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--acc2);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.main{background:var(--acc);border-color:var(--acc);color:#1a0703;font-weight:800}
+.note{color:var(--mut);font-size:15px}
+.warn{border-color:rgba(255,106,77,.5)}
+pre{white-space:pre-wrap;word-break:break-all;background:#0c0606;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;max-height:260px;overflow:auto}
+details summary{cursor:pointer;color:var(--acc2);min-height:40px;display:flex;align-items:center}
+</style>
+</head>
+<body>
+<main>
+<p><a href="./">← 回小龍蝦</a></p>
+<h1>小龍蝦架設步驟（全程用 iPhone）</h1>
+<p class="sum">小龍蝦（OpenClaw）要住在一台一直開著的主機上。兩種放法選一種，網頁兩種都能接。</p>
+<div class="cp"><a class="btn main" href="#home">A. 放自己的電腦（省錢）</a><a class="btn" href="#cloud">B. 放雲端 Railway</a></div>
+
+<h1 id="home" style="margin-top:22px">A. 放自己的 Windows 電腦</h1>
+<p class="sum">不用付主機費，只多一點電費。電腦要一直開著、不能睡覺。顯卡用不到：小龍蝦的大腦用雲端的 Gemini。這段要在電腦上做，大約 20 分鐘。</p>
+
+<section>
+<h2><span class="n">1</span>電腦先準備好</h2>
+<ol>
+<li>裝 <a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a>，選 <b>LTS</b> 版，一路按下一步。</li>
+<li>設定 → 系統 → 電源 → 睡眠改成 <b>永不</b>。</li>
+<li>Windows Update 和內建的 Windows 安全性（防毒）保持開著。</li>
+<li>準備好 Gemini 金鑰（見下面 B 的第 2 步，奧創那把可以共用）。</li>
+</ol>
+</section>
+
+<section>
+<h2><span class="n">2</span>一鍵安裝小龍蝦</h2>
+<p>在電腦按開始 → 搜尋 <b>PowerShell</b> → 打開（不用系統管理員），貼上這一行按 Enter：</p>
+<div class="cp"><code id="ps">[Net.ServicePointManager]::SecurityProtocol='Tls12'; iwr https://as12372000-debug.github.io/tw-daily/claw/home/claw-setup.ps1 -OutFile $env:TEMP\claw-setup.ps1; powershell -ExecutionPolicy Bypass -File $env:TEMP\claw-setup.ps1</code><button data-copy="ps">複製</button></div>
+<p class="note">它會：裝小龍蝦、問你 Gemini 金鑰、自動產生小龍蝦金鑰、設好開機自動啟動。最後畫面上會印出一串 <code>claw_</code> 開頭的金鑰，抄下來（手機網頁要用）。之後要更新小龍蝦，再貼同一行就好。</p>
+</section>
+
+<section>
+<h2><span class="n">3</span>用 Tailscale 讓手機連進來</h2>
+<p>Tailscale 是免費的加密通道，只有你登入的裝置連得到，路由器不用開任何埠。</p>
+<ol>
+<li>電腦裝 <a href="https://tailscale.com/download" target="_blank" rel="noopener">Tailscale</a> 並登入。</li>
+<li>iPhone 在 App Store 裝 <b>Tailscale</b>，用同一個帳號登入，把連線打開。</li>
+<li>電腦的 PowerShell 貼上：</li>
+</ol>
+<div class="cp"><code id="ts">tailscale serve --bg 7860</code><button data-copy="ts">複製</button></div>
+<p class="note">第一次可能會給你一個網址叫你開啟 HTTPS，照它按就好。完成後會顯示像 <code>https://你的電腦.xxxx.ts.net</code> 的網址，這就是主機網址。</p>
+</section>
+
+<section>
+<h2><span class="n">4</span>接上網頁</h2>
+<p>手機打開 <a href="./">小龍蝦網頁</a> → 設定 → 主機網址貼 <code>https://…ts.net</code> 那串、金鑰貼 <code>claw_</code> 那串 → 測試連線 → 儲存。手機的 Tailscale 要開著才連得到。</p>
+</section>
+
+<section class="warn">
+<h2><span class="n">🔒</span>這台電腦的安全設定</h2>
+<ul>
+<li><b>不對外開門：</b>小龍蝦只聽電腦自己（127.0.0.1），外面只能經 Tailscale 進來；路由器不要設轉發。</li>
+<li><b>金鑰：</b>48 碼亂碼，沒金鑰的連線一律擋掉；轉接只放行聊天入口和你的網站。</li>
+<li><b>安全模式（預設開）：</b>小龍蝦不能在這台電腦下指令、不能讀寫檔案，只能聊天、上網查資料、記事。真的要放開，跟我說，我教你改。</li>
+<li><b>平常：</b>保持 Windows Update 和防毒開著；用你平常的帳號跑，不要用系統管理員；每個月重貼第 2 步那行更新一次。</li>
+<li><b>重開機後：</b>要登入 Windows，小龍蝦才會自己啟動。</li>
+<li><b>金鑰外流時：</b>PowerShell 貼 <code>[Environment]::SetEnvironmentVariable("OPENCLAW_GATEWAY_TOKEN",$null,"User")</code>，再重貼第 2 步那行，會換一組新的。</li>
+</ul>
+</section>
+
+<h1 id="cloud" style="margin-top:22px">B. 放雲端 Railway</h1>
+<p class="sum">電腦不想一直開著就用這個。程式直接從你的 tw-daily 拿，全程手機就能做，大約 15 分鐘。</p>
+
+<section class="warn">
+<h2>先知道花費</h2>
+<ul>
+<li><b>Railway 主機：</b>Hobby 方案每月 5 美元，含 5 美元用量。小龍蝦大約吃 0.5 GB 記憶體，估計每月總共 5–8 美元，實際看用量。要綁信用卡，這步你自己來。</li>
+<li><b>AI 大腦：</b>用 Google Gemini 的免費金鑰就能跑，有每日額度上限。免費版的對話內容 Google 可能拿去改進產品。</li>
+</ul>
+</section>
+
+<section>
+<h2><span class="n">1</span>準備一組自己的金鑰</h2>
+<p>這組亂碼是你的小龍蝦密碼，誰拿到誰就能用你的小龍蝦。按下面產生一組，先複製存到備忘錄。</p>
+<div class="cp"><code id="tok">（按產生）</code></div>
+<div class="cp"><button id="genBtn" class="btn main">產生金鑰</button><button data-copy="tok">複製</button></div>
+</section>
+
+<section>
+<h2><span class="n">2</span>拿 Gemini 金鑰</h2>
+<p>奧創已經在用的 Gemini 金鑰可以直接共用。沒有的話：</p>
+<ol>
+<li>打開 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio 的金鑰頁</a>，用 Google 帳號登入。</li>
+<li>按 <b>Create API key</b>，複製那串 <code>AIza…</code> 開頭的字。</li>
+</ol>
+</section>
+
+<section>
+<h2><span class="n">3</span>開 Railway 並連上 GitHub</h2>
+<ol>
+<li>打開 <a href="https://railway.com" target="_blank" rel="noopener">railway.com</a>，按 <b>Login</b> → <b>GitHub</b>，用你放 tw-daily 的 GitHub 帳號登入。</li>
+<li>選 <b>Hobby</b> 方案並綁卡。</li>
+<li>按 <b>New Project</b> → <b>Deploy from GitHub repo</b>。第一次會要你授權 Railway 讀 GitHub，可以只勾 <code>tw-daily</code>。</li>
+<li>選 <b>tw-daily</b>。它會先建一個服務，第一次可能失敗，沒關係，下一步設好就會重來。</li>
+</ol>
+</section>
+
+<section>
+<h2><span class="n">4</span>告訴 Railway 小龍蝦在哪個資料夾</h2>
+<p>點剛建好的服務 → <b>Settings</b>：</p>
+<ul>
+<li><b>Root Directory</b> 填：</li>
+</ul>
+<div class="cp"><code id="root">/docs/claw/space</code><button data-copy="root">複製</button></div>
+<ul>
+<li><b>Watch Paths</b> 填（不填的話，每天台股日報更新都會讓小龍蝦重開）：</li>
+</ul>
+<div class="cp"><code id="watch">/docs/claw/space/**</code><button data-copy="watch">複製</button></div>
+</section>
+
+<section>
+<h2><span class="n">5</span>放金鑰（Variables）</h2>
+<p>同一個服務 → <b>Variables</b> → <b>New Variable</b>，一個一個加：</p>
+<div class="cp"><code id="v1">OPENCLAW_GATEWAY_TOKEN</code><button data-copy="v1">複製名稱</button></div>
+<p class="note">值 = 第 1 步產生的金鑰</p>
+<div class="cp"><code id="v2">GEMINI_API_KEY</code><button data-copy="v2">複製名稱</button></div>
+<p class="note">值 = 第 2 步的 Gemini 金鑰</p>
+<div class="cp"><code id="v3">PORT</code><button data-copy="v3">複製名稱</button></div>
+<p class="note">值 = <code>7860</code></p>
+<p class="note">加完按上方的 <b>Deploy</b>（或 Apply changes）。第一次建置大約 3–5 分鐘，看到綠色的 <b>Active</b> 就好了。</p>
+</section>
+
+<section>
+<h2><span class="n">6</span>拿主機網址</h2>
+<ol>
+<li>Settings → <b>Networking</b> → <b>Generate Domain</b>，埠號填 <code>7860</code>。</li>
+<li>會得到像 <code>https://xxxx.up.railway.app</code> 的網址，複製起來。用 Safari 打開它，看到「小龍蝦在線上」就對了。</li>
+</ol>
+</section>
+
+<section>
+<h2><span class="n">7</span>接上網頁</h2>
+<ol>
+<li>回到 <a href="./">小龍蝦網頁</a> → <b>設定</b>。</li>
+<li>主機網址貼第 6 步的網址，金鑰貼第 1 步的金鑰。</li>
+<li>按 <b>測試連線</b>，出現「✓ 連上了」再按 <b>儲存</b>。</li>
+<li>Safari 下方分享鍵 → <b>加入主畫面</b>，以後像 App 一樣點開。</li>
+</ol>
+</section>
+
+<section>
+<h2><span class="n">+</span>選用：讓小龍蝦重開也記得</h2>
+<p>沒做這步也能用，只是 Railway 每次重新部署，小龍蝦的記憶和對話會清空。</p>
+<ol>
+<li>專案畫面空白處長按或按 <b>+</b> → <b>Volume</b>，掛到這個服務，路徑填 <code>/data</code>。</li>
+<li>Variables 再加 <code>OPENCLAW_STATE_DIR</code>，值 <code>/data/openclaw</code>。</li>
+</ol>
+<p class="note">硬碟會多一點點費用（每 GB 每月約 0.15 美元）。</p>
+</section>
+
+<section>
+<h2><span class="n">?</span>出問題時</h2>
+<ul>
+<li><b>測試連線說連不到：</b>先用 Safari 開主機網址。沒看到「小龍蝦在線上」，就到 Railway 的 <b>Deployments</b> 看最新一筆有沒有紅字，截圖給我。</li>
+<li><b>說金鑰不對：</b>網頁設定的金鑰要跟 Railway 的 <code>OPENCLAW_GATEWAY_TOKEN</code> 一模一樣。</li>
+<li><b>小龍蝦回報「API key」錯誤：</b>Gemini 金鑰不對或過期，換掉 <code>GEMINI_API_KEY</code>。</li>
+<li><b>想換大腦：</b>Variables 加 <code>MODEL</code>，例如 <code>google/gemini-3.1-pro-preview</code>；換成別家要再放那家的金鑰。</li>
+<li><b>金鑰外流：</b>回第 1 步產生新的，換掉 Railway 和網頁兩邊。</li>
+</ul>
+</section>
+
+<details>
+<summary>給已經有自己 OpenClaw 主機的人（技術細節）</summary>
+<p class="note">網頁走 OpenClaw 的 OpenAI 相容入口 <code>/v1/chat/completions</code>（預設關閉），而且 OpenClaw 不讓別的網站直接連，所以前面要加一個轉接。下面是這包主機用的三個檔案，放在 tw-daily 的 <code>docs/claw/space/</code>。</p>
+<p><b>Dockerfile</b></p><pre data-src="space/Dockerfile">載入中…</pre>
+<p><b>start.sh</b>（開機時寫設定）</p><pre data-src="space/start.sh">載入中…</pre>
+<p><b>proxy.mjs</b>（轉接，只放行你的網站）</p><pre data-src="space/proxy.mjs">載入中…</pre>
+</details>
+</main>
+<script>
+function gen(){
+  const a = new Uint8Array(24); crypto.getRandomValues(a);
+  return "claw_" + Array.from(a, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+document.getElementById("genBtn").onclick = () => { document.getElementById("tok").textContent = gen(); };
+document.querySelectorAll("[data-copy]").forEach((b) => {
+  b.onclick = () => {
+    const t = document.getElementById(b.dataset.copy).textContent.trim();
+    if (!t || t.startsWith("（")) return;
+    navigator.clipboard.writeText(t).then(() => { const o = b.textContent; b.textContent = "已複製"; setTimeout(() => b.textContent = o, 1500); });
+  };
+});
+document.querySelectorAll("pre[data-src]").forEach((p) => {
+  fetch(p.dataset.src).then((r) => r.ok ? r.text() : Promise.reject()).then((t) => p.textContent = t).catch(() => p.textContent = "讀不到檔案");
+});
+</script>
+</body>
+</html>
