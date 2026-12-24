@@ -318,7 +318,7 @@ def write_today(data):
             "deadline": r["deadline"], "deadline_iso": r["dl"],
             "firms": [CFG["firms"][k]["label"] for k in sorted(r["firms"])],
             "needs": r.get("needs") or [], "new_today": bool(r["new"]),
-            "closing_3days": bool(r["dl"]) and r["dl"] < soon_cut, "url": r["url"],
+            "closing_3days": bool(r["dl"]) and r["dl"] < soon_cut, "url": r.get("url") or "",
         })
     out = {"updated": data["updated"], "count": len(items),
            "new_today": sum(i["new_today"] for i in items),
@@ -331,8 +331,8 @@ def write_today(data):
         tags = [t for t, on in (("今天新", i["new_today"]), ("3天內截止", i["closing_3days"])) if on]
         if i["needs"]:
             tags.append("需：" + "、".join(i["needs"]))
-        lines.append("｜".join([i["title"], i["unit"], i["budget_text"], i["deadline"] or "看公告",
-                                "、".join(i["firms"]), "、".join(tags) or "-", i["url"]]))
+        lines.append("｜".join(str(x or "-") for x in [i["title"], i["unit"], i["budget_text"], i["deadline"] or "看公告",
+                                "、".join(i["firms"]), "、".join(tags), i["url"]]))
     (OUT.parent / "today.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
