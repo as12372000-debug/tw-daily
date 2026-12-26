@@ -1,5 +1,5 @@
-區公所標案今日清單（2026-12-26 11:24 更新）
-可投未截止 121 件；今天新出現 0 件；3 天內截止 59 件
+區公所標案今日清單（2026-12-26 19:49 更新）
+可投未截止 121 件；今天新出現 0 件；3 天內截止 65 件
 欄位：名稱｜機關｜預算｜截止｜可投公司｜標記｜公告連結
 
 116年桃源區公共區域環境清潔維護(開口契約)｜高雄市桃源區公所｜300.0萬｜115/12/28 09:00｜鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjI4OTY
@@ -61,12 +61,12 @@ Danas-H-06-02-8-(114年7月丹娜絲颱風)那瑪夏區達悟芒段護岸災後�
 116年臺南市37區公園照明及弱電系統修繕等工程(開口契約)｜臺南市政府工務局｜950.0萬｜115/12/29 10:00｜展耀｜3天內截止、需：電器承裝業｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzE2Mjg
 116年度臺南市人行道及路口安全改善工程開口契約｜臺南市政府工務局｜436.5萬｜115/12/29 10:00｜鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzI0NDY
 府平公園廁所增設工程｜臺南市政府工務局｜260.9萬｜115/12/29 10:00｜鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mjg3Njg
-關廟區五甲里五慧街72巷道路排水改善工程｜臺南市關廟區公所｜43.5萬｜115/12/29 12:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzY0OTc
-116年度美濃區路面坑洞修補等道路維護工程（開口契約）｜高雄市美濃區公所｜190.9萬｜115/12/29 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mjg0NjE
-彌陀區南寮路光華二巷路面改善工程｜高雄市彌陀區公所｜100.4萬｜115/12/29 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzIxNzY
-115年度馬頭山劃設國家自然公園可行性評估及先期規劃｜高雄市政府工務局公園處｜500.0萬｜115/12/29 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjAyODI
-大內區石湖里舊北勢洲橋引道噴漿補強工程｜臺南市大內區公所｜131.4萬｜115/12/29 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzQ0MTE
-116年度林園區林內等里道路及附屬設施修繕工程開口契約｜高雄市林園區公所｜149.1萬｜115/12/29 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzU0ODI
+關廟區五甲里五慧街72巷道路排水改善工程｜臺南市關廟區公所｜43.5萬｜115/12/29 12:00｜鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzY0OTc
+116年度美濃區路面坑洞修補等道路維護工程（開口契約）｜高雄市美濃區公所｜190.9萬｜115/12/29 17:00｜鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mjg0NjE
+彌陀區南寮路光華二巷路面改善工程｜高雄市彌陀區公所｜100.4萬｜115/12/29 17:00｜鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzIxNzY
+115年度馬頭山劃設國家自然公園可行性評估及先期規劃｜高雄市政府工務局公園處｜500.0萬｜115/12/29 17:00｜鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjAyODI
+大內區石湖里舊北勢洲橋引道噴漿補強工程｜臺南市大內區公所｜131.4萬｜115/12/29 17:00｜鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzQ0MTE
+116年度林園區林內等里道路及附屬設施修繕工程開口契約｜高雄市林園區公所｜149.1萬｜115/12/29 17:00｜鑫富｜3天內截止｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzU0ODI
 瑪雅部落道路災後復建工程｜高雄市那瑪夏區公所｜609.9萬｜115/12/30 09:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjY1NzA
 大寮區內坑段552地號周遭水利設施改善工程｜高雄市政府水利局｜105.8萬｜115/12/30 09:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzU0ODE
 115年度那瑪夏區部落安全環境建設及原民地區農路修繕工程｜高雄市那瑪夏區公所｜518.6萬｜115/12/30 09:30｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjY2NjE
