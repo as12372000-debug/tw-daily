@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-26 19:49",
+ "updated": "2026-12-27 09:33",
  "count": 121,
  "new_today": 0,
- "closing_3days": 65,
+ "closing_3days": 69,
  "items": [
   {
    "title": "116年桃源區公共區域環境清潔維護(開口契約)",
@@ -1077,7 +1077,7 @@
    ],
    "needs": [],
    "new_today": false,
-   "closing_3days": false,
+   "closing_3days": true,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjY1NzA"
   },
   {
@@ -1093,7 +1093,7 @@
    ],
    "needs": [],
    "new_today": false,
-   "closing_3days": false,
+   "closing_3days": true,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzU0ODE"
   },
   {
@@ -1109,7 +1109,7 @@
    ],
    "needs": [],
    "new_today": false,
-   "closing_3days": false,
+   "closing_3days": true,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjY2NjE"
   },
   {
@@ -1125,7 +1125,7 @@
    ],
    "needs": [],
    "new_today": false,
-   "closing_3days": false,
+   "closing_3days": true,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzQ2MTI"
   },
   {
