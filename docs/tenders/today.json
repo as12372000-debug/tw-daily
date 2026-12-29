@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-29 12:14",
- "count": 75,
- "new_today": 8,
+ "updated": "2026-12-29 12:58",
+ "count": 74,
+ "new_today": 7,
  "closing_3days": 12,
  "items": [
   {
@@ -1050,6 +1050,22 @@
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDE0OTg"
   },
   {
+   "title": "116至118年度臺南市曾文溪南排水設施維護改善工程開口契約-第2標",
+   "unit": "臺南市政府水利局",
+   "job": "wat115185",
+   "budget": 3330000,
+   "budget_text": "333.0萬",
+   "deadline": "116/01/12 09:00",
+   "deadline_iso": "2027-01-12T09:00:00+08:00",
+   "firms": [
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDE2OTQ"
+  },
+  {
    "title": "116年度五金清潔用品等財物採購案(開口契約)",
    "unit": "臺南市政府工務局",
    "job": "31151208",
@@ -1065,6 +1081,22 @@
    "new_today": false,
    "closing_3days": false,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mzk4NjQ"
+  },
+  {
+   "title": "東區EB-13-6m道路工程(中段)(裕農路771巷)暨東區東寧路272巷口（接續東寧路口側）拓寬工程",
+   "unit": "臺南市政府工務局",
+   "job": "111512082",
+   "budget": 4568538,
+   "budget_text": "456.9萬",
+   "deadline": "116/01/12 10:00",
+   "deadline_iso": "2027-01-12T10:00:00+08:00",
+   "firms": [
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDEwODE"
   },
   {
    "title": "116年度鳳山區綠園道清潔維護及緊急搶修工作(開口契約)",
@@ -1117,38 +1149,6 @@
    "url": "https://web.pcc.gov.tw/prkms/tender/common/noticeDate/redirectPublic?ds=20261218&fn=FAS-2-70022091.xml"
   },
   {
-   "title": "東區EB-13-6m道路工程(中段)(裕農路771巷)暨東區東寧路272巷口（接續東寧路口側）拓寬工程",
-   "unit": "臺南市政府工務局",
-   "job": "111512082",
-   "budget": null,
-   "budget_text": "金額未公開",
-   "deadline": null,
-   "deadline_iso": "",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": true,
-   "closing_3days": false,
-   "url": ""
-  },
-  {
-   "title": "燕巢區金山里埤底巷千秋寮段一小段287地號野溪護岸損壞災害復建工程等2件",
-   "unit": "高雄市燕巢區公所",
-   "job": "A1151229",
-   "budget": null,
-   "budget_text": "金額未公開",
-   "deadline": null,
-   "deadline_iso": "",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": true,
-   "closing_3days": false,
-   "url": ""
-  },
-  {
    "title": "燕巢區竹仔橋下游中小排水渠道坍塌災害復建工程等6件",
    "unit": "高雄市燕巢區公所",
    "job": "A1151228",
@@ -1185,22 +1185,6 @@
    "title": "116年度高雄市區道路鋪面修繕及緊急搶修工程1標",
    "unit": "高雄市政府工務局道路養護工程處",
    "job": "11603CA013",
-   "budget": null,
-   "budget_text": "金額未公開",
-   "deadline": null,
-   "deadline_iso": "",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": true,
-   "closing_3days": false,
-   "url": ""
-  },
-  {
-   "title": "116至118年度臺南市曾文溪南排水設施維護改善工程開口契約-第2標",
-   "unit": "臺南市政府水利局",
-   "job": "wat115185",
    "budget": null,
    "budget_text": "金額未公開",
    "deadline": null,
