@@ -1,89 +1,9 @@
 {
- "updated": "2026-12-29 12:58",
- "count": 74,
- "new_today": 7,
- "closing_3days": 12,
+ "updated": "2026-12-29 21:46",
+ "count": 68,
+ "new_today": 6,
+ "closing_3days": 7,
  "items": [
-  {
-   "title": "116年度美濃區路面坑洞修補等道路維護工程（開口契約）",
-   "unit": "高雄市美濃區公所",
-   "job": "115-12-14-1",
-   "budget": 1909370,
-   "budget_text": "190.9萬",
-   "deadline": "115/12/29 17:00",
-   "deadline_iso": "2026-12-29T17:00:00+08:00",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": false,
-   "closing_3days": true,
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mjg0NjE"
-  },
-  {
-   "title": "彌陀區南寮路光華二巷路面改善工程",
-   "unit": "高雄市彌陀區公所",
-   "job": "115-011",
-   "budget": 1003832,
-   "budget_text": "100.4萬",
-   "deadline": "115/12/29 17:00",
-   "deadline_iso": "2026-12-29T17:00:00+08:00",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": false,
-   "closing_3days": true,
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzIxNzY"
-  },
-  {
-   "title": "115年度馬頭山劃設國家自然公園可行性評估及先期規劃",
-   "unit": "高雄市政府工務局公園處",
-   "job": "11608SB002",
-   "budget": 5000000,
-   "budget_text": "500.0萬",
-   "deadline": "115/12/29 17:00",
-   "deadline_iso": "2026-12-29T17:00:00+08:00",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": false,
-   "closing_3days": true,
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjAyODI"
-  },
-  {
-   "title": "大內區石湖里舊北勢洲橋引道噴漿補強工程",
-   "unit": "臺南市大內區公所",
-   "job": "115066",
-   "budget": 1314308,
-   "budget_text": "131.4萬",
-   "deadline": "115/12/29 17:00",
-   "deadline_iso": "2026-12-29T17:00:00+08:00",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": false,
-   "closing_3days": true,
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzQ0MTE"
-  },
-  {
-   "title": "116年度林園區林內等里道路及附屬設施修繕工程開口契約",
-   "unit": "高雄市林園區公所",
-   "job": "116-B-01",
-   "budget": 1491015,
-   "budget_text": "149.1萬",
-   "deadline": "115/12/29 17:00",
-   "deadline_iso": "2026-12-29T17:00:00+08:00",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": false,
-   "closing_3days": true,
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzU0ODI"
-  },
   {
    "title": "瑪雅部落道路災後復建工程",
    "unit": "高雄市那瑪夏區公所",
@@ -1147,22 +1067,6 @@
    "new_today": false,
    "closing_3days": false,
    "url": "https://web.pcc.gov.tw/prkms/tender/common/noticeDate/redirectPublic?ds=20261218&fn=FAS-2-70022091.xml"
-  },
-  {
-   "title": "燕巢區竹仔橋下游中小排水渠道坍塌災害復建工程等6件",
-   "unit": "高雄市燕巢區公所",
-   "job": "A1151228",
-   "budget": null,
-   "budget_text": "金額未公開",
-   "deadline": null,
-   "deadline_iso": "",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": true,
-   "closing_3days": false,
-   "url": ""
   },
   {
    "title": "116年度安定區路燈維修及搶修搶險改善工程(開口契約)",
