@@ -1,45 +1,9 @@
 {
- "updated": "2026-12-30 11:44",
- "count": 77,
+ "updated": "2026-12-30 20:59",
+ "count": 75,
  "new_today": 13,
- "closing_3days": 2,
+ "closing_3days": 0,
  "items": [
-  {
-   "title": "116年度橋頭區等公園清潔維護及植栽管理(含災後搶修)工作(開口契約)",
-   "unit": "高雄市政府工務局公園處",
-   "job": "11607SB007",
-   "budget": 15000000,
-   "budget_text": "1,500.0萬",
-   "deadline": "115/12/30 17:00",
-   "deadline_iso": "2026-12-30T17:00:00+08:00",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [
-    "廢棄物清除許可"
-   ],
-   "new_today": false,
-   "closing_3days": true,
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MDUwMTc"
-  },
-  {
-   "title": "116年度岡山區等公園清潔維護及植栽管理(含災後搶修)工作(開口契約)",
-   "unit": "高雄市政府工務局公園處",
-   "job": "11607SB008",
-   "budget": 15000000,
-   "budget_text": "1,500.0萬",
-   "deadline": "115/12/30 17:00",
-   "deadline_iso": "2026-12-30T17:00:00+08:00",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [
-    "廢棄物清除許可"
-   ],
-   "new_today": false,
-   "closing_3days": true,
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MDUwMDQ"
-  },
   {
    "title": "116年度苓雅、前金、新興區等公園土木及遊具體健設施維護改善及緊急搶修工程（開口契約)",
    "unit": "高雄市政府工務局公園處",
