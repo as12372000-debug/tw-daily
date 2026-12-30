@@ -1,0 +1,35 @@
+name: 台股選股網頁
+
+on:
+  schedule:
+    # 台北週一到五 07:30（美股收盤後）；GitHub 排程常延遲，07:55 再補一次，跑過就自動跳過
+    - cron: "30 23 * * 0-4"
+    - cron: "55 23 * * 0-4"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stock-ai
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python stock_ai.py
+        env:
+          NTFY_TOPIC_STOCK: ${{ secrets.NTFY_TOPIC_STOCK }}
+          STOCK_ACCOUNT: ${{ secrets.STOCK_ACCOUNT }}
+      - name: save
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          for p in data/stock_ai data/tpex docs/stock-ai; do if [ -e "$p" ]; then git add "$p"; fi; done
+          git diff --cached --quiet || (git commit -m "stock-ai" && git pull --rebase && git push)

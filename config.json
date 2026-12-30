@@ -112,5 +112,26 @@
     ],
     "top": 10,
     "min_value_e8": 0.5
+  },
+  "stock_ai": {
+    "price_band": [
+      5,
+      20
+    ],
+    "min_avg_lots": 1000,
+    "vol_mult": 2.0,
+    "top_n": 5,
+    "rr_min": 3,
+    "weak_sox_pct": -2,
+    "risk": {
+      "risk_per_trade_pct": 1,
+      "max_position_pct": 20,
+      "daily_max_loss_pct": 2,
+      "max_positions": 3,
+      "max_corr": 0.7,
+      "thin_lots": 3000,
+      "max_liquidity_pct": 1
+    },
+    "_說明": "全部用免費公開資料、不用 AI；帳戶金額放 GitHub Secret STOCK_ACCOUNT，不寫在這裡"
   }
 }

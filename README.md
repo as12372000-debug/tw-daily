@@ -79,3 +79,20 @@ Actions → 台股每日報告 → Run workflow；再到 美股晨報 → Run wo
 - 漲是紅色、跌是綠色（台股慣例）
 - GitHub 的排程偶爾會延遲 10–30 分鐘
 - 篩選結果只是條件比對，不是買賣建議
+
+## 台股選股網頁（stock_ai.py，只分析不下單，不用任何 AI）
+
+每個交易日台北 07:30（美股收盤後）自動跑，07:55 補跑一次；網址 `https://你的帳號.github.io/tw-daily/stock-ai/`。
+- 掃描上市＋上櫃、5–20 元、日均量 ≥ 1,000 張的個股和 ETF，挑 3–5 檔（爆量、跳空、急漲、RSI＋MACD 同向，只看偏多）
+- 每檔算支撐壓力、進場區（等回到 5 日線，不追高）、停損、目標、報酬風險比；不到 1:3 直接剔除
+- 新聞：台灣＋美國的公開 RSS 標題和公開資訊觀測站重大訊息，關鍵字粗分正負面；熱度＝兩天新聞數
+- 風控：每筆最多虧 1%、單筆不超過 20%、相關性太高和量太小會標出來
+- 最上面先列今天的股（代號、名稱、進場、停損、目標、理由），下面才是各角色
+- 同時產生 `today.txt`、`today.json`，給股市交易員頻道的 Claude 讀，寫最後判斷
+- 數字都在 `config.json` 的 `stock_ai`
+
+要設的 Secrets（Settings → Secrets and variables → Actions → New repository secret）：
+- `NTFY_TOPIC_STOCK`：自己取一個難猜的主題名，ntfy App 訂閱同一個名字（沒設就不推播，網頁照常更新）
+- `STOCK_ACCOUNT`：短線帳戶台幣金額，例如 100000（沒設就只顯示百分比、不算張數；網頁不會顯示這個數字）
+
+第一次：Actions → 台股選股網頁 → Run workflow。離線測試：`python test_stock_ai.py`
