@@ -162,6 +162,41 @@ def sma(xs, k):
     return sum(xs[-k:]) / k if len(xs) >= k else None
 
 
+def indicators(closes):
+    """布林通道、KD（只有收盤價，用收盤價近似）、技術分數 0–100。
+    技術分數的配分參考 kevin801221/stock-strategies-only（MIT）的做法：均線、布林、KD、MACD 各 25 分；程式是自己寫的。"""
+    px = closes[-1]
+    out = dict(tech=0, parts={})
+    m20, m60 = sma(closes, 20), sma(closes, 60)
+    pts = 25 if (m20 and m60 and px > m20 > m60) else 12 if (m20 and px > m20) else 0
+    out["parts"]["均線"] = pts
+    if len(closes) >= 20:
+        w = closes[-20:]
+        sd = (sum((x - m20) ** 2 for x in w) / 20) ** 0.5
+        up, lo = m20 + 2 * sd, m20 - 2 * sd
+        out.update(boll_up=round(up, 2), boll_mid=round(m20, 2), boll_lo=round(lo, 2))
+        rebound = len(closes) >= 2 and px > closes[-2]
+        b = 25 if (lo and px <= lo * 1.03 and rebound) else 10 if px < m20 else 5 if px <= up else 0
+        out["parts"]["布林"] = b
+        out["boll_pos"] = "超過上緣（短線漲多）" if px > up else "跌到下緣附近" if px <= lo * 1.03 else "在通道中間"
+    if len(closes) >= 9:
+        k = d = 50.0
+        for i in range(8, len(closes)):
+            w = closes[i - 8:i + 1]
+            hi, lo9 = max(w), min(w)
+            rsv = 50 if hi == lo9 else (closes[i] - lo9) / (hi - lo9) * 100
+            k = k * 2 / 3 + rsv / 3
+            d = d * 2 / 3 + k / 3
+        out.update(kd_k=round(k, 1), kd_d=round(d, 1))
+        out["parts"]["KD"] = 25 if (k > d and k < 80) else 10 if k > d else 0
+    mh = macd_hist(closes)
+    if mh:
+        out["parts"]["MACD"] = 25 if (mh[1] > 0 and mh[1] >= mh[0]) else 15 if mh[1] > 0 else 0
+    out["tech"] = sum(out["parts"].values())
+    out["tech_max"] = 25 * len(out["parts"])
+    return out
+
+
 def tick(price):
     return 0.01 if price < 10 else 0.05 if price < 50 else 0.1 if price < 100 else 0.5
 
@@ -217,12 +252,13 @@ def scan(today, hist, sc):
         if pct < 0:  # 只找偏多的機會；下跌的爆量不列
             continue
         if score >= 3 and (vr >= sc.get("vol_mult", 2.0) or aligned):
-            out.append(dict(code=code, name=p["name"], market=p.get("market", ""), close=p["close"], pct=round(pct, 2),
+            ind = indicators(closes)
+            out.append(dict(ind=ind, code=code, name=p["name"], market=p.get("market", ""), close=p["close"], pct=round(pct, 2),
                             vol=round(p["vol"]), avg_vol=round(avgv), vol_ratio=round(vr, 2), gap=round(gap, 2),
                             rsi=None if r is None else round(r, 1),
                             macd=None if mh is None else [round(mh[0], 4), round(mh[1], 4)],
                             score=score, why=why, etf=code.startswith("00")))
-    out.sort(key=lambda x: (-x["score"], -x["vol_ratio"]))
+    out.sort(key=lambda x: (-x["score"], -x["ind"]["tech"], -x["vol_ratio"]))
     return out[:sc.get("top_n", 5)], counted
 
 
@@ -333,6 +369,114 @@ def chart_comment(c, k):
             f"停損 {k['stop']}、目標 {k['target']}，報酬風險比 {k['rr']}，{rr}。")
 
 
+# ---------------- 補充資料：公司在做什麼、法人和融資、台指期夜盤 ----------------
+INDUSTRY = {
+    "01": ("水泥", "做水泥、建材"), "02": ("食品", "做食品、飲料"), "03": ("塑膠", "做塑膠原料和塑化產品"),
+    "04": ("紡織", "做布料、紗線、成衣"), "05": ("電機機械", "做馬達、機械設備"), "06": ("電器電纜", "做電線電纜、家電"),
+    "08": ("玻璃陶瓷", "做玻璃、陶瓷"), "09": ("造紙", "做紙和紙箱"), "10": ("鋼鐵", "煉鋼、做鋼材"),
+    "11": ("橡膠", "做輪胎、橡膠製品"), "12": ("汽車", "做汽車或汽車零件"), "14": ("建材營造", "蓋房子、做營建"),
+    "15": ("航運", "海運、空運、貨櫃"), "16": ("觀光餐旅", "飯店、餐飲、旅遊"), "17": ("金融保險", "銀行、保險、證券"),
+    "18": ("貿易百貨", "百貨、零售、貿易"), "19": ("綜合", "多角化經營"), "20": ("其他", "其他產業"),
+    "21": ("化學", "做化學材料"), "22": ("生技醫療", "藥品、醫材、生技"), "23": ("油電燃氣", "賣油、電、瓦斯"),
+    "24": ("半導體", "做晶片或晶片相關"), "25": ("電腦週邊", "做電腦、伺服器和週邊"),
+    "26": ("光電", "做面板、LED、鏡頭等光學電子"), "27": ("通信網路", "做網通設備、電信服務"),
+    "28": ("電子零組件", "做被動元件、連接器、電路板等零件"), "29": ("電子通路", "代理、批發電子零件"),
+    "30": ("資訊服務", "做軟體、系統整合"), "31": ("其他電子", "其他電子產品"), "32": ("文化創意", "文創、遊戲、媒體"),
+    "33": ("農業科技", "農業相關"), "34": ("電子商務", "網路購物、電商"), "35": ("綠能環保", "太陽能、風電、環保"),
+    "36": ("數位雲端", "雲端、數位服務"), "37": ("運動休閒", "運動用品、休閒"), "38": ("居家生活", "家居、生活用品"),
+}
+
+
+def fetch_about(picks):
+    """每檔一句話：屬於哪個產業、大概在做什麼。上市用證交所、上櫃用櫃買的公司基本資料（公開免費）。"""
+    need = {c["code"] for c in picks if not c.get("etf")}
+    found = {}
+    for url in ("https://openapi.twse.com.tw/v1/opendata/t187ap03_L",
+                "https://www.tpex.org.tw/openapi/v1/mopsfe_t187ap03_O"):
+        if not need - set(found):
+            break
+        j = get(url, tries=2)
+        for r in j if isinstance(j, list) else []:
+            code = str(pick(r, "公司代號", "SecuritiesCompanyCode", "CompanyCode") or "").strip()
+            if code in need:
+                ind = str(pick(r, "產業別", "SecuritiesIndustryCode", "IndustryCode") or "").strip().zfill(2)
+                found[code] = INDUSTRY.get(ind)
+    out = {}
+    for c in picks:
+        if c.get("etf"):
+            out[c["code"]] = "ETF：一次買一籃子股票的基金，風險比單一公司分散"
+        elif found.get(c["code"]):
+            nm, what = found[c["code"]]
+            out[c["code"]] = f"{nm}類股，{what}"
+        else:
+            out[c["code"]] = "產業資料這次沒抓到"
+    return out
+
+
+def finmind(dataset, data_id, start):
+    """FinMind 公開 API。沒有 token 也能用（次數較少）；有設 FINMIND_TOKEN 就帶上。失敗就回空清單。"""
+    tok = os.getenv("FINMIND_TOKEN", "").strip()
+    url = f"https://api.finmindtrade.com/api/v4/data?dataset={dataset}&data_id={data_id}&start_date={start}"
+    try:
+        r = requests.get(url, headers={"Authorization": f"Bearer {tok}"} if tok else {}, timeout=20)
+        j = r.json() if r.status_code == 200 else {}
+    except (requests.RequestException, ValueError):
+        return []
+    return j.get("data") or [] if isinstance(j, dict) else []
+
+
+def night_futures(sa):
+    """台指期夜盤（下午 3 點到隔天清晨 5 點）漲跌，看今天台股開盤順風還逆風。做法參考 stock-strategies-only。"""
+    rows = [r for r in finmind("TaiwanFuturesDaily", "TX", (NOW().date() - dt.timedelta(days=6)).isoformat())
+            if r.get("trading_session") == "after_market" and re.fullmatch(r"\d{6}", str(r.get("contract_date", "")).strip())]
+    if not rows:
+        return dict(ok=False, text="台指期夜盤資料這次沒抓到")
+    last_day = max(r["date"] for r in rows)
+    r = min((x for x in rows if x["date"] == last_day), key=lambda x: x["contract_date"])
+    pct = r.get("spread_per")
+    if pct is None and r.get("close") and r.get("spread") is not None:
+        pct = r["spread"] / (r["close"] - r["spread"]) * 100
+    pct = float(pct or 0)
+    big, small = sa.get("night_big_pct", 1.5), sa.get("night_small_pct", 0.5)
+    lab = ("大漲，開盤順風" if pct >= big else "小漲，偏順風" if pct >= small else "大跌，開盤逆風" if pct <= -big
+           else "小跌，偏逆風" if pct <= -small else "持平")
+    return dict(ok=True, pct=round(pct, 2), date=last_day, close=r.get("close"),
+                text=f"台指期夜盤（{last_day} 晚上那場）{pct:+.2f}%，{lab}")
+
+
+def chips(picks):
+    """法人買賣超和融資增減（張）。上市先用 tw-daily 已存的證交所資料，其他用 FinMind。"""
+    out = {}
+    start = (NOW().date() - dt.timedelta(days=8)).isoformat()
+    inst_files = sorted((DATA / "inst").glob("*.json")) if (DATA / "inst").exists() else []
+    inst_days = [load_json(f, {}) or {} for f in inst_files[-3:]]
+    for c in picks:
+        code = c["code"]
+        foreign = trust = None
+        if c.get("market") == "市" and inst_days and any(code in d for d in inst_days):
+            foreign = sum((d.get(code) or [0, 0])[0] for d in inst_days)
+            trust = sum((d.get(code) or [0, 0])[1] for d in inst_days)
+        else:
+            rows = finmind("TaiwanStockInstitutionalInvestorsBuySell", code, start)
+            if rows:
+                days = sorted({r["date"] for r in rows})[-3:]
+                net = lambda key: round(sum((r.get("buy", 0) - r.get("sell", 0)) for r in rows  # noqa: E731
+                                            if r["date"] in days and key in str(r.get("name", ""))) / 1000)
+                foreign, trust = net("Foreign_Investor"), net("Investment_Trust")
+        margin = None
+        mrows = finmind("TaiwanStockMarginPurchaseShortSale", code, start)
+        if mrows:
+            last = max(mrows, key=lambda r: r["date"])
+            margin = (last.get("MarginPurchaseTodayBalance") or 0) - (last.get("MarginPurchaseYesterdayBalance") or 0)
+        txt = []
+        if foreign is not None:
+            txt.append(f"外資近 3 天 {foreign:+,} 張、投信 {trust:+,} 張")
+        if margin is not None:
+            txt.append(f"融資昨天 {margin:+,} 張" + ("（散戶借錢買變多）" if margin > 0 else ""))
+        out[code] = dict(foreign=foreign, trust=trust, margin=margin, text="；".join(txt) or "籌碼資料這次沒抓到")
+    return out
+
+
 # ---------------- 角色 5：風險管理員（規則） ----------------
 def corr(a, b):
     k = min(len(a), len(b))
@@ -413,7 +557,7 @@ def risk_check(picks, charts, today, hist, sa):
 
 
 # ---------------- 規則檢查（給最終決策員參考；最終決策由股市交易員頻道的 Claude 整合） ----------------
-def rule_check(picks, charts, news, senti, risk, us, sa):
+def rule_check(picks, charts, news, senti, risk, us, sa, night=None):
     rk = sa.get("risk", {})
     rr_min = sa.get("rr_min", 3)
     weak_us = us.get("sox_pct") is not None and us["sox_pct"] <= sa.get("weak_sox_pct", -2)
@@ -452,12 +596,16 @@ def rule_check(picks, charts, news, senti, risk, us, sa):
             shrinks.append(f"RSI {c['rsi']:.0f} 過熱")
         if weak_us:
             shrinks.append("美股費半大跌")
+        if night and night.get("ok") and night["pct"] <= -sa.get("night_big_pct", 1.5):
+            shrinks.append("台指期夜盤大跌")
         verdict = "不符規則" if fails else "有疑慮" if shrinks else "符合規則"
         shares = rs["shares"] or 0
         reason = "、".join(c["why"][:2])
         if nw and nw["tag"] in ("利多", "已反映") and nw["text"]:
             reason += f"；{nw['tag']}：{nw['text']}"
-        rows.append(dict(code=code, name=c["name"], verdict=verdict, fails=fails, shrinks=shrinks, shares=shares,
+        tech = (c.get("ind") or {}).get("tech", 0)
+        light = "紅燈" if fails else "綠燈" if (not shrinks and tech >= 65) else "黃燈"
+        rows.append(dict(light=light, tech=tech, code=code, name=c["name"], verdict=verdict, fails=fails, shrinks=shrinks, shares=shares,
                          stop_loss_twd=rs["stop_loss_twd"] if shares else None, fee_pct=rs["fee_pct"],
                          entry=k["entry"], stop=k["stop"], target=k["target"], rr=k["rr"], reason=reason[:80]))
     order = {"符合規則": 0, "有疑慮": 1, "不符規則": 2}
@@ -597,7 +745,8 @@ def us_snapshot(c):
 
 # ---------------- 輸出 ----------------
 def ntfy(title, body, sa, click=None):
-    topic = (os.getenv("NTFY_TOPIC_STOCK") or "").strip()
+    # 推播的內容和公開網頁一樣，所以主題名放在 config.json 也可以；想藏起來就設 Secret NTFY_TOPIC_STOCK，會優先用它
+    topic = (os.getenv("NTFY_TOPIC_STOCK") or sa.get("ntfy_topic") or "").strip()
     print(f"==== {title}\n{body}")
     if not topic:
         print("沒有設定 NTFY_TOPIC_STOCK，不推播")
@@ -629,17 +778,44 @@ def public_state(st):
     return pub
 
 
+LIGHT_WORD = {"綠燈": "條件比較好", "黃燈": "有疑慮，要小心", "紅燈": "條件不好，規則不建議"}
+
+
 def picks_lines(st, with_lots=True):
+    """給小白看的版本：每檔先講燈號、公司在做什麼、為什麼挑，再講價位和金額。"""
     out = []
+    about = st.get("about") or {}
     for r in st.get("rule_check") or []:
+        notes = "、".join(r["fails"] + r["shrinks"])
         size = ""
         if r.get("shares"):
-            size = f"・{r['shares']} 股（零股），停損虧約 {r['stop_loss_twd']} 元，手續費＋稅約 {r['fee_pct']}%"
-        notes = "、".join(r["fails"] + r["shrinks"])
-        tag = f"（{r['verdict']}：{notes}）" if notes else f"（{r['verdict']}）"
-        out.append(f"- **{r['code']} {r['name']}**{tag}：進 {r['entry'][0]}–{r['entry'][1]}・停損 {r['stop']}・"
-                   f"目標 {r['target']}{size}｜{r['reason']}")
+            size = f"用 1 萬本金算可買 {r['shares']} 股（零股），跌到停損約虧 {r['stop_loss_twd']} 元，手續費加稅約占 {r['fee_pct']}%。"
+        out.append(f"- **{r['light']} {r['code']} {r['name']}**（技術分 {r['tech']}/100，{LIGHT_WORD[r['light']]}）"
+                   f"｜{about.get(r['code'], '')}｜為什麼挑：{r['reason']}"
+                   f"｜建議買在 {r['entry'][0]}–{r['entry'][1]} 元，跌破 {r['stop']} 元就賣（停損），目標 {r['target']} 元。{size}"
+                   + (f"｜要注意：{notes}" if notes else ""))
     return out
+
+
+GLOSSARY = [
+    ("停損", "先決定好「跌到這個價就賣」，把虧損控制在小範圍，不要硬撐。"),
+    ("目標價", "預計漲到這裡可以考慮賣掉獲利，不保證會到。"),
+    ("進場區間", "建議買進的價格範圍；比現在低一點，等回檔再買，不追高。"),
+    ("報酬風險比", "可能賺的錢 ÷ 可能虧的錢。1:3 代表冒 1 塊的風險，想賺 3 塊。"),
+    ("零股", "不到 1 張（1,000 股）的買法，可以 1 股 1 股買，本金小也能買。"),
+    ("爆量", "今天成交量是平常的好幾倍，代表很多人在買賣，常有消息或主力進出。"),
+    ("跳空", "今天開盤價直接比昨天收盤高（或低）一段，中間沒有成交。"),
+    ("均線（5 日、20 日、60 日線）", "最近 5、20、60 天收盤價的平均；股價在均線上面通常代表走勢偏強。"),
+    ("RSI", "0 到 100 的強弱指標；超過 70–80 代表短線漲太多、容易拉回，低於 30 代表跌很多。"),
+    ("MACD", "看漲跌動能的指標；柱子轉正、變長代表往上的力道變強。"),
+    ("KD", "0 到 100 的指標；K 線往上穿過 D 線常被當成轉強訊號，超過 80 代表偏熱。這裡用收盤價近似。"),
+    ("布林通道", "用 20 日均線上下各畫一條線；碰到上緣代表漲多，碰到下緣代表跌多。"),
+    ("技術分", "均線、布林、KD、MACD 各 25 分加總，越高代表技術面越整齊。"),
+    ("外資、投信", "外國法人和國內基金公司；他們連續買進通常代表大資金看好。"),
+    ("融資", "散戶跟券商借錢買股票；融資一直增加代表散戶追得兇，風險變高。"),
+    ("台指期夜盤", "台股期貨在晚上到清晨的交易，常被拿來猜今天開盤是漲是跌。"),
+    ("燈號", "綠燈＝條件比較好；黃燈＝有疑慮；紅燈＝規則不建議。只是參考，決定權在你。"),
+]
 
 
 def build_page(st, c, sa):
@@ -656,8 +832,11 @@ def build_page(st, c, sa):
         return "".join(f"<p>{e(x)}</p>" for x in (text or "").split("\n") if x.strip())
 
     lead = picks_lines(st)
-    s0 = "".join(f"<p>{e(re.sub(r'[*]', '', x.lstrip('- ')))}</p>" for x in lead) or "<p>今天沒有掃到符合條件的股票。</p>"
-    out = [sec("今天的股", s0, "這些是建議和數字，買不買、買多少、目標放哪裡由你決定。進場區是回到 5 日線附近的位置，停損是規則算的參考價。")]
+    s0 = "".join("<div class='row'><div>" + "<br>".join(e(y) for y in re.sub(r"[*]", "", x.lstrip("- ")).split("｜")) + "</div></div>"
+                 for x in lead) or "<p>今天沒有掃到符合條件的股票。</p>"
+    nt = st.get("night") or {}
+    pre = p(f"{st.get('us', {}).get('text', '')}。{nt.get('text', '')}。")
+    out = [sec("今天的股（小白版）", pre + s0, "燈號、價位都是程式依規則算的參考，買不買、買多少、目標放哪裡由你決定。不懂的詞看最下面的名詞小辭典。")]
     s1 = "".join(f'<div class="row"><div><b>{e(x["code"])}</b> {e(x["name"])}<small>{e("・".join(x["why"]))}</small></div>'
                  f'<div class="r"><span>{x["close"]}</span><span>{x["pct"]:+.2f}%</span></div></div>' for x in picks) \
         or "<p>今天沒有符合條件的股票。</p>"
@@ -680,6 +859,8 @@ def build_page(st, c, sa):
     for x in picks:
         k = charts[x["code"]]
         s4 += (f'<div class="row"><div><b>{e(x["code"])}</b> {e(x["name"])}・{e(k["trend"])}・{e(k["weekly"])}'
+               f'<small>技術分 {x["ind"]["tech"]}/{x["ind"]["tech_max"]}（{e("、".join(f"{a}{b}" for a, b in x["ind"]["parts"].items()))}）'
+               f'・KD {x["ind"].get("kd_k")}/{x["ind"].get("kd_d")}・布林{e(x["ind"].get("boll_pos", "資料不足"))}</small>'
                f'<small>RSI {x["rsi"]}・支撐 {k["support"]}・壓力 {k["resistance"]}・進場 {k["entry"][0]}–{k["entry"][1]}'
                f'・停損 {k["stop"]}・目標 {k["target"]}（{e(k["target_basis"])}）・報酬風險比 {k["rr"]}・{e(k["invalidation"])}</small>'
                f'<small>{e(chart_comment(x, k))}</small></div></div>')
@@ -698,15 +879,34 @@ def build_page(st, c, sa):
         out.append(sec("5. 風險管理員", "<p>早上補完美股收盤後才會出。</p>"))
     if st.get("paper"):
         out.append(sec("虛擬交易（假錢，照推薦的股票做）", paper_html(st["paper"]), st["paper"]["rules"]))
+    ch = st.get("chips") or {}
+    if ch:
+        out.append(sec("籌碼：法人和融資", "".join(f'<div class="row"><div><b>{e(cd)}</b><small>{e(v["text"])}</small></div></div>'
+                                              for cd, v in ch.items()), "外資、投信連續買進通常是加分；融資大增代表散戶追得兇。"))
     out.append(sec("6. 最終決策員", "<p>股市交易員頻道的 Claude 讀 today.txt 補幾句看法；決定權在你。</p>",
                    "只是分析，不是保證；下單由你自己決定。"))
     foot = (f"更新 {e(st['updated'])}・美股：{e(st.get('us', {}).get('text', ''))}・"
             f"全部免費資料、不用 AI・<a href='today.txt'>today.txt</a>・<a href='today.json'>today.json</a>")
-    return daily.wrap(f"多 AI 台股分析 {st['day']}", f"多 AI 台股分析・{e(st['day'])}", "".join(out), foot)
+    out.append(sec("名詞小辭典", "".join(f"<p><b>{e(k)}</b>：{e(v)}</p>" for k, v in GLOSSARY)))
+    out.append(sec("參考的開源專案", "<p>技術分數和台指期夜盤的做法參考 "
+                   "<a href='https://github.com/kevin801221/stock-strategies-only'>kevin801221/stock-strategies-only</a>（MIT）；"
+                   "法人、融資、夜盤資料來自 <a href='https://github.com/FinMind/FinMind'>FinMind</a> 公開 API；"
+                   "台股行情直接用證交所、櫃買中心開放資料（和 <a href='https://github.com/mlouielu/twstock'>twstock</a> 同一個來源）。"
+                   "程式是自己寫的，沒有複製這些專案的程式碼。</p>"))
+    return daily.wrap(f"台股選股 {st['day']}", f"台股選股・{e(st['day'])}", "".join(out), foot)
+
+
+def push_lines(st):
+    out = []
+    for r in st.get("rule_check") or []:
+        size = f"・可買 {r['shares']} 股，停損約虧 {r['stop_loss_twd']} 元" if r.get("shares") else ""
+        out.append(f"- {r['light']} **{r['code']} {r['name']}**：買 {r['entry'][0]}–{r['entry'][1]}・停損 {r['stop']}・"
+                   f"目標 {r['target']}{size}｜{r['reason'][:30]}")
+    return out
 
 
 def push_text(st):
-    lines = picks_lines(st) or ["今天沒有掃到符合條件的股票。"]
+    lines = push_lines(st) or ["今天沒有掃到符合條件的股票。"]
     lines.append("")
     picks = st["picks"]
     lines.append("**1 掃描**：" + ("、".join(f"{x['code']}{x['name']}" for x in picks) or "今天沒有"))
@@ -728,9 +928,9 @@ def push_text(st):
 
 def today_txt(st):
     """給股市交易員頻道的 Claude 讀的純文字版（短，省用量）。"""
-    L = [f"台股選股 {st['day']} 收盤資料・更新 {st['updated']}（台北）", f"美股：{st['us']['text']}", "",
-         "【今天的股】"]
-    L += [x.replace("**", "") for x in picks_lines(st)] or ["今天沒有掃到符合條件的股票"]
+    L = [f"台股選股 {st['day']} 收盤資料・更新 {st['updated']}（台北）", f"美股：{st['us']['text']}",
+         (st.get("night") or {}).get("text", ""), "", "【今天的股（小白版）】"]
+    L += [x.replace("**", "").replace("｜", "\n  ") for x in picks_lines(st)] or ["今天沒有掃到符合條件的股票"]
     L += ["", "【1 機會掃描員】"] + [f"{x['code']} {x['name']} 收 {x['close']}（{x['pct']:+.2f}%）：{'、'.join(x['why'])}"
                                   for x in st["picks"]]
     L += ["", "【2 新聞分析員】"] + st["news"]["market"].split("\n")
@@ -741,6 +941,7 @@ def today_txt(st):
     for x in st["picks"]:
         k = st["charts"][x["code"]]
         L.append(f"{x['code']} RSI {x['rsi']} 支撐 {k['support']} 壓力 {k['resistance']}：{chart_comment(x, k)}")
+    L += ["", "【籌碼】"] + [f"{c} {v['text']}" for c, v in (st.get("chips") or {}).items()]
     L += ["", "【5 風險管理員】", st["risk"]["summary"]]
     for r in st.get("rule_check") or []:
         L.append(f"{r['code']} 規則初篩 {r['verdict']}：{'、'.join(r['fails'] + r['shrinks']) or '預設規則都符合'}")
@@ -776,8 +977,8 @@ def run(force=False):
         print("抓不到收盤資料")
         sys.exit(1)
     last = load_json(PAGE_DIR / "today.json") or {}
-    if last.get("day") == day and last.get("ran") == today_tw.isoformat() and not force:
-        print("今天已經跑過")
+    if last.get("sched_ran") == today_tw.isoformat() and not force:
+        print("今天的排程已經跑過")  # 手動按 Run workflow 不算，排程那次照樣會跑、照樣推播
         return
     picks, counted = scan(today, hist, sa)
     charts = {x["code"]: chart_numbers(x, today, hist, sa) for x in picks}
@@ -785,9 +986,13 @@ def run(force=False):
     news = role_news(picks)
     senti = role_heat(picks, news)
     risk = risk_check(picks, charts, today, hist, sa)
-    st = dict(day=day, ran=today_tw.isoformat(), updated=NOW().strftime("%m/%d %H:%M"), scanned=counted,
+    sched = os.getenv("GITHUB_EVENT_NAME") == "schedule"
+    st = dict(day=day, ran=today_tw.isoformat(), sched_ran=today_tw.isoformat() if sched else last.get("sched_ran"), updated=NOW().strftime("%m/%d %H:%M"), scanned=counted,
               picks=picks, charts=charts, news=news, senti=senti, us=us, risk=risk)
-    st["rule_check"] = rule_check(picks, charts, news, senti, risk, us, sa)
+    st["about"] = fetch_about(picks) if picks else {}
+    st["night"] = night_futures(sa)
+    st["chips"] = chips(picks) if picks else {}
+    st["rule_check"] = rule_check(picks, charts, news, senti, risk, us, sa, st["night"])
     st["paper"] = paper_step(picks, charts, today, sa)
     SA.mkdir(parents=True, exist_ok=True)
     with (SA / "decisions.jsonl").open("a", encoding="utf-8") as f:
@@ -795,7 +1000,7 @@ def run(force=False):
             f.write(json.dumps(dict(day=day, checked=today_tw.isoformat(), **{k: r[k] for k in
                     ("code", "name", "verdict", "entry", "stop", "target", "rr", "fails", "shrinks")}), ensure_ascii=False) + "\n")
     write_outputs(st, c, sa)
-    ntfy(f"台股盤前選股 {today_tw:%m/%d}", f"**美股收盤**：{us['text']}\n\n" + push_text(st), sa, page_url(c))
+    ntfy(f"台股盤前選股 {today_tw:%m/%d}", f"**美股收盤**：{us['text']}\n{st['night']['text']}\n\n" + push_text(st), sa, page_url(c))
 
 
 # ---------------- 補歷史資料（手動跑一次） ----------------

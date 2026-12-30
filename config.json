@@ -142,6 +142,9 @@
       "start_cash": 10000,
       "max_positions": 5,
       "max_hold_days": 10
-    }
+    },
+    "ntfy_topic": "twstock-picks-4004027c",
+    "night_big_pct": 1.5,
+    "night_small_pct": 0.5
   }
 }

@@ -80,7 +80,7 @@ Actions → 台股每日報告 → Run workflow；再到 美股晨報 → Run wo
 - GitHub 的排程偶爾會延遲 10–30 分鐘
 - 篩選結果只是條件比對，不是買賣建議
 
-## 台股選股網頁（stock_ai.py，只分析不下單，不用任何 AI）
+## 台股選股網頁（stock_ai.py，只分析不下單，不用任何 AI，小白版）
 
 每個交易日台北 07:30（美股收盤後）自動跑，07:55 補跑一次；網址 `https://你的帳號.github.io/tw-daily/stock-ai/`。
 - 掃描上市＋上櫃、5–20 元、日均量 ≥ 1,000 張的個股和 ETF，挑 3–5 檔（爆量、跳空、急漲、RSI＋MACD 同向，只看偏多）
@@ -89,11 +89,14 @@ Actions → 台股每日報告 → Run workflow；再到 美股晨報 → Run wo
 - 風控：本金預設 1 萬元、以零股算股數；每筆停損最多虧 2%（含手續費最低 20 元和稅）、單筆不超過 30%、一天虧 3% 停手、同時最多 2 檔，都是 config.json 的預設值，可以改
 - 最上面先列今天的股（代號、名稱、進場、停損、目標、理由），下面才是各角色
 - 虛擬交易：每天推薦的股票用假錢 1 萬元照做（隔天開盤價買；收盤跌破停損、到目標或持有滿 10 天，隔天開盤價賣；含手續費和稅），買多少、理由、預估、何時為何賣、損益都記在 `data/stock_ai/paper.json`，網頁顯示勝率和總報酬
+- 每檔有紅黃綠燈、技術分（均線、布林、KD、MACD 各 25 分）、公司在做什麼、外資投信和融資、台指期夜盤順風逆風，網頁最下面有名詞小辭典
+- 參考：[stock-strategies-only](https://github.com/kevin801221/stock-strategies-only)（MIT，技術分數和夜盤做法）、[FinMind](https://github.com/FinMind/FinMind) 公開 API（法人、融資、夜盤，不用帳號；想提高次數可設 Secret `FINMIND_TOKEN`）、[twstock](https://github.com/mlouielu/twstock)（同樣是證交所資料來源）。程式是自己寫的，沒有複製它們的程式碼。
 - 同時產生 `today.txt`、`today.json`，給股市交易員頻道的 Claude 讀，寫最後判斷
 - 數字都在 `config.json` 的 `stock_ai`
 
-要設的 Secrets（Settings → Secrets and variables → Actions → New repository secret）：
-- `NTFY_TOPIC_STOCK`：自己取一個難猜的主題名，ntfy App 訂閱同一個名字（沒設就不推播，網頁照常更新）
+推播：ntfy App 訂閱 `config.json` 裡 `stock_ai.ntfy_topic` 的主題名就會收到（內容和公開網頁一樣）。想換成不公開的主題，設 Secret `NTFY_TOPIC_STOCK`，會優先使用。
+
+選填的 Secrets（Settings → Secrets and variables → Actions → New repository secret）：
 - `STOCK_ACCOUNT`（選填）：本金台幣金額，不想把本金寫在公開的 config.json 就設這個，會優先使用
 
-第一次：Actions → 台股選股網頁 → Run workflow。離線測試：`python test_stock_ai.py`
+第一次：Actions → 台股選股網頁 → Run workflow 選 backfill 補歷史（只要一次），再選 run。離線測試：`python test_stock_ai.py`

@@ -104,6 +104,23 @@ def fake_collect(sources):
 
 
 daily.collect = fake_collect
+
+
+def fake_requests_get(url, headers=None, timeout=None):
+    if "TaiwanFuturesDaily" in url:
+        return R({"data": [{"date": "2026-12-30", "futures_id": "TX", "contract_date": "202601", "close": 23000, "spread": -400,
+                            "spread_per": -1.71, "trading_session": "after_market"},
+                           {"date": "2026-12-30", "futures_id": "TX", "contract_date": "202601/202602", "close": 1,
+                            "spread": 0, "spread_per": 0, "trading_session": "after_market"}]})
+    if "MarginPurchase" in url:
+        return R({"data": [{"date": "2026-12-30", "MarginPurchaseTodayBalance": 5300, "MarginPurchaseYesterdayBalance": 5000}]})
+    if "Institutional" in url:
+        return R({"data": [{"date": "2026-12-30", "name": "Foreign_Investor", "buy": 900000, "sell": 100000},
+                           {"date": "2026-12-30", "name": "Investment_Trust", "buy": 0, "sell": 50000}]})
+    return R({}, 404)
+
+
+stock_ai.requests.get = fake_requests_get
 daily.time.sleep = lambda s: None
 stock_ai.requests.post = fake_post
 stock_ai.NOW = lambda: dt.datetime(2026, 12, 31, 7, 35, tzinfo=daily.TW)
@@ -118,15 +135,25 @@ assert pub["news"]["stocks"]["6182"]["tag"] in ("利多", "已反映")
 r6 = pub["risk"]["stocks"]["6182"]
 assert r6["shares"] and r6["stop_loss_twd"] <= 200 and r6["fee_pct"] > 0, r6
 txt = (daily.DOCS / "stock-ai" / "today.txt").read_text(encoding="utf-8")
-assert "【今天的股】" in txt and "【5 風險管理員】" in txt and len(txt) < 4000, len(txt)
+assert "【今天的股（小白版）】" in txt and "【5 風險管理員】" in txt and len(txt) < 4000, len(txt)
 page = (daily.DOCS / "stock-ai" / "index.html").read_text(encoding="utf-8")
 assert "今天的股" in page and "決定" in page
 assert len(SENT) == 1 and "選股" in SENT[0]["title"]
 assert "停損" in SENT[0]["message"].split("**1 掃描**")[0], "推播要先列股"
+assert "夜盤" in SENT[0]["message"] and pub["night"]["pct"] == -1.71
+assert any("台指期夜盤大跌" in r["shrinks"] for r in pub["rule_check"])
+assert pub["chips"]["6182"]["foreign"] == 800 and pub["chips"]["6182"]["margin"] == 300, pub["chips"]["6182"]
+assert all(r["light"] in ("綠燈", "黃燈", "紅燈") for r in pub["rule_check"])
+assert "名詞小辭典" in page and "停損" in page and "MIT" in page
+assert len(SENT[0]["message"].encode()) < 3900
 
-# 同一天再跑：跳過；休市：跳過
+# 排程跑過一次後，同一天再跑：跳過；休市：跳過
+os.environ["GITHUB_EVENT_NAME"] = "schedule"
 stock_ai.run()
-assert len(SENT) == 1
+assert len(SENT) == 2
+stock_ai.run()
+assert len(SENT) == 2
+SENT.pop()
 stock_ai.NOW = lambda: dt.datetime(2027, 1, 1, 7, 35, tzinfo=daily.TW)
 stock_ai.run()
 assert len(SENT) == 1
