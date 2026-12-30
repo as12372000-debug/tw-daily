@@ -359,7 +359,7 @@ def role_heat(picks, news):
         heat = "高" if cnt >= 15 else "中" if cnt >= 5 else "低" if cnt >= 1 else "無"
         score = 50 + 8 * (nw.get("pos", 0) - nw.get("neg", 0)) + (10 if c["vol_ratio"] >= 2 else 0)
         score = max(0, min(100, score))
-        hype = heat == "高" and c["vol_ratio"] < 1.5
+        hype = heat == "高" and c["vol_ratio"] < 1.5 and not c.get("etf")  # ETF 名稱常出現在一般新聞裡，不算炒作
         why = f"兩天 {cnt} 則新聞、{nw.get('media', 0)} 家媒體，正面 {nw.get('pos', 0)}、負面 {nw.get('neg', 0)}，量 {c['vol_ratio']} 倍"
         out[c["code"]] = dict(score=score, heat=heat, hype=hype, text=why)
     return dict(ok=True, note="", overall="熱度是新聞數量加關鍵字粗分，不是社群網站資料；標題要自己點開看。", stocks=out)
@@ -405,7 +405,9 @@ def fetch_about(picks):
                 found[code] = INDUSTRY.get(ind)
     out = {}
     for c in picks:
-        if c.get("etf"):
+        if c.get("etf") and (c["code"][-1] in "LR" or any(w in c["name"] for w in ("正2", "反1", "槓桿", "反向"))):
+            out[c["code"]] = "槓桿或反向 ETF：漲跌是指數的 2 倍或反過來，風險比一般 ETF 高很多，只適合很短線"
+        elif c.get("etf"):
             out[c["code"]] = "ETF：一次買一籃子股票的基金，風險比單一公司分散"
         elif found.get(c["code"]):
             nm, what = found[c["code"]]
