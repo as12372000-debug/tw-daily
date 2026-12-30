@@ -92,18 +92,21 @@ def load_history(kind, before):
 
 
 def today_quotes():
-    """回傳 (今天日期, {代號: 報價}, 歷史 [(日期, {代號: [收, 張, 億]})])。上市＋上櫃合併。"""
+    """回傳 (資料日期, {代號: 報價}, 歷史 [(日期, {代號: [收, 張, 億]})])。上市＋上櫃合併。
+    證交所和櫃買更新時間不同，兩邊日期可能差一天，所以每檔記自己的日期，算指標時只用該日期之前的歷史。"""
     twse, d1 = daily.fetch_prices()
     tpex, d2 = fetch_tpex()
-    day = d1 or d2
+    print(f"上市 {len(twse or {})} 檔（{d1}）、上櫃 {len(tpex or {})} 檔（{d2}）")
+    day = max(d for d in (d1, d2) if d) if (d1 or d2) else None
     if not day:
         return None, {}, []
     today = {}
     for c, p in (twse or {}).items():
-        today[c] = dict(p, market="市")
-    if d2 == day:
-        today.update(tpex)
-        save_json(DATA / "tpex" / f"{day}.json",
+        today[c] = dict(p, market="市", date=d1)
+    if tpex and d2:
+        for c, p in tpex.items():
+            today[c] = dict(p, date=d2)
+        save_json(DATA / "tpex" / f"{d2}.json",
                   {c: [p["close"], round(p["vol"]), round(p["value"], 3)] for c, p in tpex.items()})
         for old in sorted((DATA / "tpex").glob("*.json"))[:-80]:
             old.unlink()
@@ -116,8 +119,9 @@ def today_quotes():
 
 # ---------------- 指標 ----------------
 def series(code, today, hist):
-    closes = [snap[code][0] for _, snap in hist if code in snap]
-    vols = [snap[code][1] for _, snap in hist if code in snap]
+    cut = today[code].get("date") or "9999"
+    closes = [snap[code][0] for d, snap in hist if code in snap and d < cut]
+    vols = [snap[code][1] for d, snap in hist if code in snap and d < cut]
     return closes + [today[code]["close"]], vols + [today[code]["vol"]]
 
 
