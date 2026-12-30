@@ -6,6 +6,12 @@ on:
     - cron: "30 23 * * 0-4"
     - cron: "55 23 * * 0-4"
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "run = 產生今天的報告；backfill = 補過去約 70 天的收盤資料（只要跑一次）"
+        type: choice
+        options: [run, backfill]
+        default: run
 
 permissions:
   contents: write
@@ -23,7 +29,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests
-      - run: python stock_ai.py
+      - run: python stock_ai.py ${{ inputs.mode == 'backfill' && 'backfill' || '' }}
         env:
           NTFY_TOPIC_STOCK: ${{ secrets.NTFY_TOPIC_STOCK }}
           STOCK_ACCOUNT: ${{ secrets.STOCK_ACCOUNT }}
@@ -31,5 +37,5 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          for p in data/stock_ai data/tpex docs/stock-ai; do if [ -e "$p" ]; then git add "$p"; fi; done
+          for p in data/stock_ai data/tpex data/prices docs/stock-ai; do if [ -e "$p" ]; then git add "$p"; fi; done
           git diff --cached --quiet || (git commit -m "stock-ai" && git pull --rebase && git push)

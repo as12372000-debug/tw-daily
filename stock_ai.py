@@ -798,5 +798,64 @@ def run(force=False):
     ntfy(f"台股盤前選股 {today_tw:%m/%d}", f"**美股收盤**：{us['text']}\n\n" + push_text(st), sa, page_url(c))
 
 
+# ---------------- 補歷史資料（手動跑一次） ----------------
+def _find_table(j, need):
+    tabs = []
+    if isinstance(j, dict):
+        if j.get("fields") and j.get("data"):
+            tabs.append(j)
+        tabs += [t for t in j.get("tables") or [] if isinstance(t, dict)]
+    for t in tabs:
+        f = [str(x) for x in t.get("fields") or []]
+        if t.get("data") and all(any(k in x for x in f) for k in need):
+            return f, t["data"]
+    return None
+
+
+def _rows_to_snap(t, code_k, close_k, vol_k, val_k):
+    f, data = t
+    ic = next(i for i, x in enumerate(f) if code_k in x)
+    cc = next(i for i, x in enumerate(f) if close_k in x)
+    vc = next((i for i, x in enumerate(f) if vol_k in x), None)
+    mc = next((i for i, x in enumerate(f) if val_k in x), None)
+    out = {}
+    for r in data:
+        code, close = str(r[ic]).strip(), n(r[cc])
+        if code and close:
+            vol = (n(r[vc]) or 0) / 1000 if vc is not None else 0
+            val = (n(r[mc]) or 0) / 1e8 if mc is not None else 0
+            out[code] = [close, round(vol), round(val, 3)]
+    return out
+
+
+def backfill(days=70):
+    """證交所、櫃買中心的歷史收盤，補到 data/prices 和 data/tpex，讓 RSI、MACD、均線不用等一個多月。"""
+    d = NOW().date() - dt.timedelta(days=1)
+    stop = d - dt.timedelta(days=days)
+    got = dict(prices=0, tpex=0)
+    while d > stop:
+        if d.weekday() < 5:
+            iso = d.isoformat()
+            if not (DATA / "prices" / f"{iso}.json").exists():
+                j = get(f"https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date={d:%Y%m%d}&type=ALLBUT0999&response=json", tries=2)
+                t = _find_table(j, ["證券代號", "收盤價"])
+                if t:
+                    save_json(DATA / "prices" / f"{iso}.json", _rows_to_snap(t, "證券代號", "收盤價", "成交股數", "成交金額"))
+                    got["prices"] += 1
+                time.sleep(3)  # 證交所有頻率限制
+            if not (DATA / "tpex" / f"{iso}.json").exists():
+                j = get(f"https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date={d:%Y/%m/%d}&id=&response=json", tries=2)
+                t = _find_table(j, ["代號", "收盤"])
+                if t:
+                    save_json(DATA / "tpex" / f"{iso}.json", _rows_to_snap(t, "代號", "收盤", "成交股數", "成交金額"))
+                    got["tpex"] += 1
+                time.sleep(2)
+        d -= dt.timedelta(days=1)
+    print(f"補了上市 {got['prices']} 天、上櫃 {got['tpex']} 天")
+
+
 if __name__ == "__main__":
+    if "backfill" in sys.argv[1:]:
+        backfill()
+        sys.exit(0)
     run("--force" in sys.argv or os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch")
