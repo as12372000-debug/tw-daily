@@ -1,0 +1,1 @@
+{"start":10000,"cash":10000,"pending":[],"positions":[],"closed":[],"started":"2026-12-31","summary":{"equity":10000,"return_pct":0.0,"trades":0,"win_rate":null,"realized":0},"rules":"推薦後下一個交易日開盤價買；收盤跌破停損、到目標、或持有滿 10 天，隔天開盤價賣；手續費最低 20 元、賣出稅 0.3%，零股"}
