@@ -130,6 +130,26 @@ assert len(SENT) == 1
 stock_ai.NOW = lambda: dt.datetime(2027, 1, 1, 7, 35, tzinfo=daily.TW)
 stock_ai.run()
 assert len(SENT) == 1
+# 虛擬交易：第 1 天推薦 → 第 2 天開盤買 → 第 2 天收盤跌破停損 → 第 3 天開盤賣
+pp = json.loads((daily.DATA / "stock_ai" / "paper.json").read_text(encoding="utf-8"))
+assert len(pp["pending"]) == 3 and not pp["positions"], pp
+sa = daily.load_json(tmp / "config.json")["stock_ai"]
+o = pp["pending"][0]
+code = o["code"]
+picks0 = []
+d2 = {code: dict(date="2026-12-31", open=o["stop"] + 1.0, close=o["stop"] - 0.2, name=o["name"])}
+pp = stock_ai.paper_step(picks0, {}, d2, sa)
+pos = [x for x in pp["positions"] if x["code"] == code][0]
+assert pos["buy_price"] == o["stop"] + 1.0 and pos["shares"] > 0 and pos["exit"]["why"] == "收盤跌破停損", pos
+pp2 = stock_ai.paper_step(picks0, {}, d2, sa)  # 同一天再跑一次不會重複買賣
+assert len(pp2["positions"]) == len(pp["positions"]) and not pp2["closed"]
+d3 = {code: dict(date="2027-01-04", open=o["stop"] - 0.3, close=o["stop"] - 0.3, name=o["name"])}
+pp = stock_ai.paper_step(picks0, {}, d3, sa)
+tr = pp["closed"][0]
+assert tr["sell_price"] == o["stop"] - 0.3 and tr["pnl_twd"] < 0 and pp["summary"]["win_rate"] == 0.0, tr
+assert pp["summary"]["equity"] < 10000
+print("虛擬交易：", tr["code"], tr["buy_price"], "→", tr["sell_price"], tr["sell_why"], tr["pnl_twd"], "元")
+
 print("\n全部通過。初篩：", [(r["code"], r["verdict"], r["rr"]) for r in pub["rule_check"]])
 print("today.txt：\n" + txt)
 print("推播：\n" + SENT[0]["message"])

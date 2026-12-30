@@ -137,6 +137,11 @@
       "thin_lots": 3000,
       "max_liquidity_pct": 1
     },
-    "_說明": "全部用免費公開資料、不用 AI。account_twd 是本金（台幣）；想不公開可改設 GitHub Secret STOCK_ACCOUNT，會優先用它"
+    "_說明": "全部用免費公開資料、不用 AI。account_twd 是本金（台幣）；想不公開可改設 GitHub Secret STOCK_ACCOUNT，會優先用它",
+    "paper": {
+      "start_cash": 10000,
+      "max_positions": 5,
+      "max_hold_days": 10
+    }
   }
 }

@@ -471,6 +471,117 @@ def rule_check(picks, charts, news, senti, risk, us, sa):
     return rows
 
 
+# ---------------- 虛擬交易（假錢，不下單） ----------------
+def paper_step(picks, charts, today, sa):
+    """用假錢照每天推薦的股票交易，結果存在 data/stock_ai/paper.json（會 commit，所以歷史留得住）。
+    規則（不美化）：推薦後下一個交易日用「開盤價」買；收盤跌破停損、收盤到目標、或持有滿 N 天，
+    下一個交易日用開盤價賣。手續費 0.1425%、每筆最低 20 元，賣出證交稅 0.3%，以零股計。"""
+    pc = dict(sa.get("risk", {}), **(sa.get("paper") or {}))
+    start = pc.get("start_cash", account_twd(sa) or 10000)
+    path = SA / "paper.json"
+    st = load_json(path) or dict(start=start, cash=start, pending=[], positions=[], closed=[], started=NOW().date().isoformat())
+
+    def px(code, field):
+        q = today.get(code)
+        return (q.get("date"), q.get(field)) if q else (None, None)
+
+    def fee(v):
+        return max(pc.get("fee_min", 20), v * pc.get("fee_pct", 0.1425) / 100)
+
+    # 1. 前一天決定要賣的，今天開盤賣
+    keep = []
+    for pos in st["positions"]:
+        d, op = px(pos["code"], "open")
+        if pos.get("exit") and d and d > pos["exit"]["signal_date"] and op:
+            gross = pos["shares"] * op
+            cost = fee(gross) + gross * pc.get("tax_pct", 0.3) / 100
+            pnl = gross - cost - pos["cost_twd"]
+            st["cash"] += gross - cost
+            st["closed"].append(dict(pos, sell_date=d, sell_price=op, sell_why=pos["exit"]["why"],
+                                     pnl_twd=round(pnl), pnl_pct=round(pnl / pos["cost_twd"] * 100, 2)))
+        else:
+            keep.append(pos)
+    st["positions"] = keep
+    # 2. 前一天推薦的，今天開盤買
+    still = []
+    for od in st["pending"]:
+        d, op = px(od["code"], "open")
+        if not d or d <= od["date"]:
+            still.append(od)
+            continue
+        if not op or op <= od["stop"]:
+            continue  # 沒開盤價或一開盤就在停損下：不買
+        equity = st["cash"] + sum(p["shares"] * (today.get(p["code"], {}).get("close") or p["buy_price"]) for p in st["positions"])
+        budget = min(st["cash"], equity * pc.get("max_position_pct", 30) / 100)
+        risk_cap = equity * pc.get("risk_per_trade_pct", 2) / 100
+        per = max(op - od["stop"], tick(op))
+        sh = int(min(budget / (op * (1 + pc.get("fee_pct", 0.1425) / 100)) - 1, risk_cap / per))
+        while sh > 0 and sh * op + fee(sh * op) > st["cash"]:
+            sh -= 1
+        if sh < 1 or len(st["positions"]) >= pc.get("max_positions", 5):
+            continue
+        cost = sh * op + fee(sh * op)
+        st["cash"] -= cost
+        st["positions"].append(dict(code=od["code"], name=od["name"], buy_date=d, buy_price=op, shares=sh,
+                                    cost_twd=round(cost, 2), stop=od["stop"], target=od["target"], reason=od["reason"],
+                                    expect_pct=od["expect_pct"], picked=od["date"], days=0))
+    st["pending"] = still
+    # 3. 用今天收盤檢查要不要賣（明天開盤執行）
+    for pos in st["positions"]:
+        d, cl = px(pos["code"], "close")
+        if not d or not cl or pos.get("exit") or d <= pos.get("checked", ""):
+            continue
+        pos["checked"], pos["last_close"] = d, cl
+        if d > pos["buy_date"]:
+            pos["days"] += 1
+        why = ("收盤跌破停損" if cl <= pos["stop"] else "收盤到目標價" if cl >= pos["target"]
+               else f"持有滿 {pc.get('max_hold_days', 10)} 天" if pos["days"] >= pc.get("max_hold_days", 10) else None)
+        if why:
+            pos["exit"] = dict(signal_date=d, why=why)
+    # 4. 今天推薦的，排明天開盤買
+    busy = {p["code"] for p in st["positions"]} | {o["code"] for o in st["pending"]}
+    for c in picks[:pc.get("max_positions", 5)]:
+        if c["code"] in busy:
+            continue
+        k = charts[c["code"]]
+        st["pending"].append(dict(code=c["code"], name=c["name"], date=today[c["code"]].get("date"), stop=k["stop"],
+                                  target=k["target"], reason="、".join(c["why"][:3]),
+                                  expect_pct=round((k["target"] / c["close"] - 1) * 100, 1)))
+    eq = st["cash"] + sum(p["shares"] * (p.get("last_close") or p["buy_price"]) for p in st["positions"])
+    wins = [t for t in st["closed"] if t["pnl_twd"] > 0]
+    st["summary"] = dict(equity=round(eq), return_pct=round((eq / st["start"] - 1) * 100, 2), trades=len(st["closed"]),
+                         win_rate=round(len(wins) / len(st["closed"]) * 100, 1) if st["closed"] else None,
+                         realized=round(sum(t["pnl_twd"] for t in st["closed"])))
+    st["rules"] = ("推薦後下一個交易日開盤價買；收盤跌破停損、到目標、或持有滿 "
+                   f"{pc.get('max_hold_days', 10)} 天，隔天開盤價賣；手續費最低 {pc.get('fee_min', 20)} 元、賣出稅 0.3%，零股")
+    save_json(path, st)
+    return st
+
+
+def paper_html(pp, e=html.escape):
+    sm = pp["summary"]
+    head = (f"<p>假錢本金 {pp['start']:,} 元，現在約 <b>{sm['equity']:,}</b> 元（{sm['return_pct']:+.2f}%），"
+            f"已平倉 {sm['trades']} 筆、勝率 {sm['win_rate'] if sm['win_rate'] is not None else '—'}%、"
+            f"已實現 {sm['realized']:+,} 元，現金 {pp['cash']:,.0f} 元。</p>")
+    rows = ""
+    for p in pp["positions"]:
+        last = p.get("last_close") or p["buy_price"]
+        pnl = (last - p["buy_price"]) / p["buy_price"] * 100
+        ex = f"・明天開盤賣（{p['exit']['why']}）" if p.get("exit") else ""
+        rows += (f'<div class="row"><div><b>{e(p["code"])}</b> {e(p["name"])} 持有 {p["shares"]} 股'
+                 f'<small>{e(p["buy_date"])} 開盤 {p["buy_price"]} 買・停損 {p["stop"]}・目標 {p["target"]}'
+                 f'（預估 {p["expect_pct"]:+.1f}%）・{e(p["reason"])}{e(ex)}</small></div>'
+                 f'<div class="r"><span>{last}</span><span>{pnl:+.1f}%</span></div></div>')
+    rows += "".join(f'<div class="row"><div><b>{e(o["code"])}</b> {e(o["name"])}：下個交易日開盤買'
+                    f'<small>停損 {o["stop"]}・目標 {o["target"]}（預估 {o["expect_pct"]:+.1f}%）・{e(o["reason"])}</small></div></div>'
+                    for o in pp["pending"])
+    rows += "".join(f'<div class="row"><div><b>{e(t["code"])}</b> {e(t["name"])} 已賣'
+                    f'<small>{e(t["buy_date"])} 買 {t["buy_price"]} → {e(t["sell_date"])} 賣 {t["sell_price"]}（{e(t["sell_why"])}）'
+                    f'・預估 {t["expect_pct"]:+.1f}%・實際 {t["pnl_pct"]:+.2f}%</small></div>'
+                    f'<div class="r"><span>{t["pnl_twd"]:+,}</span></div></div>' for t in reversed(pp["closed"][-10:]))
+    return head + (rows or "<p>還沒有交易，明天開盤開始。</p>")
+
+
 # ---------------- 美股 ----------------
 def us_snapshot(c):
     syms = {"^GSPC": "S&P 500", "^IXIC": "那斯達克", "^SOX": "費城半導體", "TSM": "台積電 ADR"}
@@ -585,6 +696,8 @@ def build_page(st, c, sa):
         out.append(sec("5. 風險管理員（程式）", s5, "費用以一買一賣計：手續費 0.1425%、每筆最低 20 元，賣出證交稅 0.3%（ETF 實際稅率較低）。"))
     else:
         out.append(sec("5. 風險管理員", "<p>早上補完美股收盤後才會出。</p>"))
+    if st.get("paper"):
+        out.append(sec("虛擬交易（假錢，照推薦的股票做）", paper_html(st["paper"]), st["paper"]["rules"]))
     out.append(sec("6. 最終決策員", "<p>股市交易員頻道的 Claude 讀 today.txt 補幾句看法；決定權在你。</p>",
                    "只是分析，不是保證；下單由你自己決定。"))
     foot = (f"更新 {e(st['updated'])}・美股：{e(st.get('us', {}).get('text', ''))}・"
@@ -605,6 +718,10 @@ def push_text(st):
     lines.append("**4 圖表**：" + ("；".join(f"{x['code']} 報酬風險比 {st['charts'][x['code']]['rr']}" for x in picks) or "無"))
     if st.get("risk"):
         lines.append("**5 風控**：" + st["risk"]["summary"])
+    if st.get("paper"):
+        sm = st["paper"]["summary"]
+        lines.append(f"**虛擬交易**：假錢 {st['paper']['start']:,} → {sm['equity']:,} 元（{sm['return_pct']:+.2f}%），"
+                     f"持有 {len(st['paper']['positions'])} 檔，已平倉 {sm['trades']} 筆")
     lines.append("**6 決策**：股市交易員頻道看完會補幾句。這些是建議和數字，買不買、買多少由你決定。")
     return "\n".join(lines)
 
@@ -627,6 +744,14 @@ def today_txt(st):
     L += ["", "【5 風險管理員】", st["risk"]["summary"]]
     for r in st.get("rule_check") or []:
         L.append(f"{r['code']} 規則初篩 {r['verdict']}：{'、'.join(r['fails'] + r['shrinks']) or '預設規則都符合'}")
+    pp = st.get("paper")
+    if pp:
+        sm = pp["summary"]
+        L += ["", "【虛擬交易】", f"假錢 {pp['start']:,} → {sm['equity']:,} 元（{sm['return_pct']:+.2f}%），已平倉 {sm['trades']} 筆，"
+              f"勝率 {sm['win_rate'] if sm['win_rate'] is not None else '—'}%"]
+        L += [f"持有 {p['code']} {p['shares']} 股 買 {p['buy_price']} 停損 {p['stop']} 目標 {p['target']}"
+              + (f"，明天賣（{p['exit']['why']}）" if p.get("exit") else "") for p in pp["positions"]]
+        L += [f"已賣 {t['code']} {t['buy_price']}→{t['sell_price']}（{t['sell_why']}）{t['pnl_twd']:+} 元" for t in pp["closed"][-5:]]
     L += ["", "只是建議和數字，不是保證；新聞正負面是關鍵字粗分。風險上限是 config.json 的預設值，他可以改；買不買由他決定。"]
     return "\n".join(L) + "\n"
 
@@ -663,6 +788,7 @@ def run(force=False):
     st = dict(day=day, ran=today_tw.isoformat(), updated=NOW().strftime("%m/%d %H:%M"), scanned=counted,
               picks=picks, charts=charts, news=news, senti=senti, us=us, risk=risk)
     st["rule_check"] = rule_check(picks, charts, news, senti, risk, us, sa)
+    st["paper"] = paper_step(picks, charts, today, sa)
     SA.mkdir(parents=True, exist_ok=True)
     with (SA / "decisions.jsonl").open("a", encoding="utf-8") as f:
         for r in st["rule_check"]:
