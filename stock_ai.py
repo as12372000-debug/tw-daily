@@ -217,6 +217,8 @@ def scan(today, hist, sc):
     for code, p in today.items():
         if not in_universe(code) or not lo <= p["close"] <= hi:
             continue
+        if code.startswith("00") and (code.endswith("B") or "債" in p.get("name", "")):
+            continue  # 債券 ETF 波動太小，不適合短線，不列入
         closes, vols = series(code, today, hist)
         prev_v = vols[:-1][-20:]
         if len(prev_v) < 5:
@@ -573,7 +575,7 @@ def rule_check(picks, charts, news, senti, risk, us, sa, night=None):
         if nw and nw["tag"] == "利空":
             fails.append("新聞偏利空")
         if st and st["hype"] and c["vol_ratio"] < 1.5:
-            fails.append("網路熱但量沒跟上，像在炒")
+            fails.append("新聞很熱但成交量沒跟上，像在炒")
         if risk["acct_set"] and not rs["shares"]:
             fails.append("扣掉費用後停損上限內買不到")
         if rs.get("fee_pct") and rs.get("target_gain_twd") is not None and rs["target_gain_twd"] <= 0:
@@ -993,9 +995,10 @@ def run(force=False):
     st["night"] = night_futures(sa)
     st["chips"] = chips(picks) if picks else {}
     st["rule_check"] = rule_check(picks, charts, news, senti, risk, us, sa, st["night"])
-    st["paper"] = paper_step(picks, charts, today, sa)
+    # 虛擬交易只在每天的排程推進，手動試跑不會多買多賣
+    st["paper"] = paper_step(picks, charts, today, sa) if sched else load_json(SA / "paper.json")
     SA.mkdir(parents=True, exist_ok=True)
-    with (SA / "decisions.jsonl").open("a", encoding="utf-8") as f:
+    with (SA / ("decisions.jsonl" if sched else "manual_runs.jsonl")).open("a", encoding="utf-8") as f:
         for r in st["rule_check"]:
             f.write(json.dumps(dict(day=day, checked=today_tw.isoformat(), **{k: r[k] for k in
                     ("code", "name", "verdict", "entry", "stop", "target", "rr", "fails", "shrinks")}), ensure_ascii=False) + "\n")

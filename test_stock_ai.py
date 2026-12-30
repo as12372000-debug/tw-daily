@@ -124,6 +124,11 @@ stock_ai.requests.get = fake_requests_get
 daily.time.sleep = lambda s: None
 stock_ai.requests.post = fake_post
 stock_ai.NOW = lambda: dt.datetime(2026, 12, 31, 7, 35, tzinfo=daily.TW)
+os.environ["GITHUB_EVENT_NAME"] = "workflow_dispatch"
+stock_ai.run(force=True)
+assert not (daily.DATA / "stock_ai" / "paper.json").exists(), "手動試跑不推進虛擬交易"
+SENT.clear()
+os.environ["GITHUB_EVENT_NAME"] = "schedule"
 stock_ai.run()
 pub = json.loads((daily.DOCS / "stock-ai" / "today.json").read_text(encoding="utf-8"))
 codes = [p["code"] for p in pub["picks"]]
@@ -148,12 +153,8 @@ assert "名詞小辭典" in page and "停損" in page and "MIT" in page
 assert len(SENT[0]["message"].encode()) < 3900
 
 # 排程跑過一次後，同一天再跑：跳過；休市：跳過
-os.environ["GITHUB_EVENT_NAME"] = "schedule"
 stock_ai.run()
-assert len(SENT) == 2
-stock_ai.run()
-assert len(SENT) == 2
-SENT.pop()
+assert len(SENT) == 1
 stock_ai.NOW = lambda: dt.datetime(2027, 1, 1, 7, 35, tzinfo=daily.TW)
 stock_ai.run()
 assert len(SENT) == 1
