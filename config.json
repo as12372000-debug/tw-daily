@@ -114,6 +114,7 @@
     "min_value_e8": 0.5
   },
   "stock_ai": {
+    "account_twd": 10000,
     "price_band": [
       5,
       20
@@ -124,14 +125,18 @@
     "rr_min": 3,
     "weak_sox_pct": -2,
     "risk": {
-      "risk_per_trade_pct": 1,
-      "max_position_pct": 20,
-      "daily_max_loss_pct": 2,
-      "max_positions": 3,
+      "risk_per_trade_pct": 2,
+      "max_position_pct": 30,
+      "daily_max_loss_pct": 3,
+      "max_positions": 2,
+      "fee_pct": 0.1425,
+      "fee_min": 20,
+      "tax_pct": 0.3,
+      "max_fee_pct": 1.5,
       "max_corr": 0.7,
       "thin_lots": 3000,
       "max_liquidity_pct": 1
     },
-    "_說明": "全部用免費公開資料、不用 AI；帳戶金額放 GitHub Secret STOCK_ACCOUNT，不寫在這裡"
+    "_說明": "全部用免費公開資料、不用 AI。account_twd 是本金（台幣）；想不公開可改設 GitHub Secret STOCK_ACCOUNT，會優先用它"
   }
 }

@@ -12,7 +12,7 @@ tmp = pathlib.Path(tempfile.mkdtemp())
 shutil.copy(pathlib.Path(__file__).parent / "config.json", tmp / "config.json")
 os.environ["DAILY_ROOT"] = str(tmp)
 os.environ["NTFY_TOPIC_STOCK"] = "test"
-os.environ["STOCK_ACCOUNT"] = "300000"
+os.environ.pop("STOCK_ACCOUNT", None)
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import daily  # noqa: E402
 import stock_ai  # noqa: E402
@@ -113,13 +113,14 @@ codes = [p["code"] for p in pub["picks"]]
 assert "2409" in codes and "3481" in codes and "6182" in codes, codes
 assert "1101" not in codes, "30 元不在 5–20 區間"
 dec = {r["code"]: r for r in pub["rule_check"]}
-assert dec["3481"]["verdict"] == "不通過" and "新聞偏利空" in dec["3481"]["fails"], dec["3481"]
+assert dec["3481"]["verdict"] == "不符規則" and "新聞偏利空" in dec["3481"]["fails"], dec["3481"]
 assert pub["news"]["stocks"]["6182"]["tag"] in ("利多", "已反映")
-assert all("lots" not in r for r in pub["rule_check"])
+r6 = pub["risk"]["stocks"]["6182"]
+assert r6["shares"] and r6["stop_loss_twd"] <= 200 and r6["fee_pct"] > 0, r6
 txt = (daily.DOCS / "stock-ai" / "today.txt").read_text(encoding="utf-8")
 assert "【今天的股】" in txt and "【5 風險管理員】" in txt and len(txt) < 4000, len(txt)
 page = (daily.DOCS / "stock-ai" / "index.html").read_text(encoding="utf-8")
-assert "300000" not in page and "今天的股" in page
+assert "今天的股" in page and "決定" in page
 assert len(SENT) == 1 and "選股" in SENT[0]["title"]
 assert "停損" in SENT[0]["message"].split("**1 掃描**")[0], "推播要先列股"
 

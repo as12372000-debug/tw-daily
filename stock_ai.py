@@ -36,8 +36,9 @@ def cfg_all():
     return c, c.get("stock_ai") or {}
 
 
-def account_twd():
-    raw = re.sub(r"[^\d.]", "", os.getenv("STOCK_ACCOUNT", "") or "")
+def account_twd(sa=None):
+    """本金：GitHub Secret STOCK_ACCOUNT 優先，沒有就用 config.json 的 stock_ai.account_twd。"""
+    raw = re.sub(r"[^\d.]", "", os.getenv("STOCK_ACCOUNT", "") or str((sa or {}).get("account_twd") or ""))
     try:
         v = float(raw)
         return v if v > 0 else None
@@ -346,9 +347,19 @@ def returns(code, today, hist):
     return [closes[i] / closes[i - 1] - 1 for i in range(1, len(closes)) if closes[i - 1]]
 
 
+def costs(shares, entry, exit_px, rk):
+    """一買一賣的手續費＋證交稅（零股手續費也有最低收費）。"""
+    fee_pct, fee_min = rk.get("fee_pct", 0.1425) / 100, rk.get("fee_min", 20)
+    buy_fee = max(fee_min, shares * entry * fee_pct)
+    sell_fee = max(fee_min, shares * exit_px * fee_pct)
+    tax = shares * exit_px * rk.get("tax_pct", 0.3) / 100
+    return buy_fee + sell_fee + tax
+
+
 def risk_check(picks, charts, today, hist, sa):
+    """以本金算每檔能買幾股（零股）、停損會虧多少（含手續費和稅）、費用占下單金額幾 %。"""
     rk = sa.get("risk", {})
-    acct = account_twd()
+    acct = account_twd(sa)
     out = {}
     rets = {c["code"]: returns(c["code"], today, hist) for c in picks}
     for c in picks:
@@ -357,7 +368,7 @@ def risk_check(picks, charts, today, hist, sa):
         per_share = max(entry - k["stop"], tick(entry))
         warn = []
         if c["avg_vol"] < rk.get("thin_lots", 3000):
-            warn.append(f"日均量只有 {c['avg_vol']:,} 張，掛單太大會買得進賣不掉")
+            warn.append(f"日均量只有 {c['avg_vol']:,} 張，量偏小，掛單容易買得進賣不掉")
         hi_corr = []
         for o in picks:
             if o["code"] != c["code"]:
@@ -366,22 +377,34 @@ def risk_check(picks, charts, today, hist, sa):
                     hi_corr.append(f"{o['code']}（{v:.2f}）")
         if hi_corr:
             warn.append("和 " + "、".join(hi_corr) + " 走勢高度同步，等於押同一邊")
-        lots = None
+        row = dict(risk_per_share=round(per_share, 2), shares=None, order_twd=None, stop_loss_twd=None,
+                   target_gain_twd=None, fee_pct=None, warn=warn)
         if acct:
-            risk_twd = acct * rk.get("risk_per_trade_pct", 1) / 100
-            by_risk = risk_twd / (per_share * 1000)
-            by_cap = acct * rk.get("max_position_pct", 20) / 100 / (entry * 1000)
-            by_liq = c["avg_vol"] * rk.get("max_liquidity_pct", 1) / 100
-            lots = int(max(0, min(by_risk, by_cap, by_liq)))
-            if lots < 1:
-                warn.append("照風險上限算不到 1 張，可考慮零股或跳過")
-        out[c["code"]] = dict(lots=lots, risk_per_share=round(per_share, 2),
-                              risk_pct=rk.get("risk_per_trade_pct", 1), max_position_pct=rk.get("max_position_pct", 20),
-                              warn=warn)
-    summary = (f"每筆最多虧帳戶的 {rk.get('risk_per_trade_pct', 1)}%，單筆部位不超過 {rk.get('max_position_pct', 20)}%，"
-               f"一天合計虧損到 {rk.get('daily_max_loss_pct', 2)}% 就停手，同時最多 {rk.get('max_positions', 3)} 檔。")
-    if not acct:
-        summary += "帳戶金額還沒設定（待補），所以只列百分比，不算張數。"
+            risk_twd = acct * rk.get("risk_per_trade_pct", 2) / 100
+            cap_twd = acct * rk.get("max_position_pct", 30) / 100
+            sh = int(min(risk_twd / per_share, cap_twd / entry, c["avg_vol"] * 1000 * rk.get("max_liquidity_pct", 1) / 100))
+            # 停損時含費用的虧損不能超過上限：超過就一次少買一點
+            while sh > 0 and sh * per_share + costs(sh, entry, k["stop"], rk) > risk_twd:
+                sh -= max(1, sh // 20)
+            if sh >= 1:
+                order = sh * entry
+                fee = costs(sh, entry, entry, rk)
+                row.update(shares=sh, order_twd=round(order), fee_pct=round(fee / order * 100, 2),
+                           stop_loss_twd=round(sh * per_share + costs(sh, entry, k["stop"], rk)),
+                           target_gain_twd=round(sh * (k["target"] - entry) - costs(sh, entry, k["target"], rk)))
+                if row["fee_pct"] >= rk.get("max_fee_pct", 1.5):
+                    warn.append(f"一買一賣手續費＋稅約 {row['fee_pct']}%，金額太小被費用吃掉")
+            else:
+                warn.append("扣掉手續費後，停損上限內買不到 1 股")
+        out[c["code"]] = row
+    if acct:
+        summary = (f"本金 {acct:,.0f} 元：每筆停損最多虧 {acct * rk.get('risk_per_trade_pct', 2) / 100:,.0f} 元"
+                   f"（{rk.get('risk_per_trade_pct', 2)}%，含手續費和稅），單筆最多買 {acct * rk.get('max_position_pct', 30) / 100:,.0f} 元"
+                   f"（{rk.get('max_position_pct', 30)}%），一天合計虧到 {acct * rk.get('daily_max_loss_pct', 3) / 100:,.0f} 元"
+                   f"（{rk.get('daily_max_loss_pct', 3)}%）就停手，同時最多 {rk.get('max_positions', 2)} 檔。這些是預設值，可在 config.json 改。"
+                   f"以零股計，手續費每筆最低 {rk.get('fee_min', 20)} 元。")
+    else:
+        summary = "本金還沒設定，只列百分比，不算股數。"
     return dict(acct_set=bool(acct), summary=summary, stocks=out)
 
 
@@ -403,8 +426,10 @@ def rule_check(picks, charts, news, senti, risk, us, sa):
             fails.append("新聞偏利空")
         if st and st["hype"] and c["vol_ratio"] < 1.5:
             fails.append("網路熱但量沒跟上，像在炒")
-        if risk["acct_set"] and (rs["lots"] or 0) < 1:
-            fails.append("風險上限內買不到 1 張")
+        if risk["acct_set"] and not rs["shares"]:
+            fails.append("扣掉費用後停損上限內買不到")
+        if rs.get("fee_pct") and rs.get("target_gain_twd") is not None and rs["target_gain_twd"] <= 0:
+            fails.append("到目標價也被手續費吃光")
         if not news.get("ok"):
             shrinks.append("新聞沒查到")
         if not senti.get("ok"):
@@ -417,30 +442,28 @@ def rule_check(picks, charts, news, senti, risk, us, sa):
             shrinks.append("和其他檔同步")
         if any("日均量" in w for w in rs["warn"]):
             shrinks.append("量偏小")
+        if any("手續費" in w for w in rs["warn"]):
+            shrinks.append("手續費占比高")
         if c.get("rsi") and c["rsi"] >= 80:
             shrinks.append(f"RSI {c['rsi']:.0f} 過熱")
         if weak_us:
             shrinks.append("美股費半大跌")
-        verdict = "不通過" if fails else "縮小部位" if shrinks else "通過"
-        lots = rs["lots"]
-        if lots and verdict == "縮小部位":
-            lots = lots // 2
-        if verdict == "不通過":
-            lots = 0
+        verdict = "不符規則" if fails else "有疑慮" if shrinks else "符合規則"
+        shares = rs["shares"] or 0
         reason = "、".join(c["why"][:2])
         if nw and nw["tag"] in ("利多", "已反映") and nw["text"]:
             reason += f"；{nw['tag']}：{nw['text']}"
-        rows.append(dict(code=code, name=c["name"], verdict=verdict, fails=fails, shrinks=shrinks, lots=lots,
+        rows.append(dict(code=code, name=c["name"], verdict=verdict, fails=fails, shrinks=shrinks, shares=shares,
+                         stop_loss_twd=rs["stop_loss_twd"] if shares else None, fee_pct=rs["fee_pct"],
                          entry=k["entry"], stop=k["stop"], target=k["target"], rr=k["rr"], reason=reason[:80]))
-    order = {"通過": 0, "縮小部位": 1, "不通過": 2}
+    order = {"符合規則": 0, "有疑慮": 1, "不符規則": 2}
     rows.sort(key=lambda r: (order[r["verdict"]], -r["rr"]))
     n_ok = 0
     for r in rows:
-        if r["verdict"] != "不通過":
+        if r["verdict"] != "不符規則":
             n_ok += 1
-            if n_ok > rk.get("max_positions", 3):
-                r["verdict"], r["lots"] = "不通過", 0
-                r["fails"].append(f"超過同時 {rk.get('max_positions', 3)} 檔上限")
+            if n_ok > rk.get("max_positions", 2):
+                r["shrinks"].append(f"超過同時 {rk.get('max_positions', 2)} 檔的預設上限")
     return rows
 
 
@@ -485,25 +508,22 @@ def page_url(c):
 
 
 def public_state(st):
-    """公開版（網頁和 latest.json）：拿掉張數，不洩漏帳戶金額。"""
     pub = json.loads(json.dumps(st, ensure_ascii=False))
-    for r in pub.get("rule_check") or []:
-        r.pop("lots", None)
-    for v in ((pub.get("risk") or {}).get("stocks") or {}).values():
-        v.pop("lots", None)
     pub["note"] = ("只是分析，不是保證。全部由程式計算：技術指標用收盤價，新聞是公開 RSS 標題、正負面是關鍵字粗分，"
-                   "熱度是新聞數量。rule_check 是規則初篩，最終決策由股市交易員頻道整合。下單由使用者自己決定。")
+                   "熱度是新聞數量。股數以零股計。rule_check 是預設規則的檢查結果，不是買賣決定；決定權在使用者。")
     return pub
 
 
-def picks_lines(st, with_lots):
-    rows = [r for r in st.get("rule_check") or [] if r["verdict"] != "不通過"]
+def picks_lines(st, with_lots=True):
     out = []
-    for r in rows:
-        lot = f"・{r['lots']} 張" if with_lots and r.get("lots") else ""
-        tag = "" if r["verdict"] in ("通過", "初步") else f"（{r['verdict']}）"
+    for r in st.get("rule_check") or []:
+        size = ""
+        if r.get("shares"):
+            size = f"・{r['shares']} 股（零股），停損虧約 {r['stop_loss_twd']} 元，手續費＋稅約 {r['fee_pct']}%"
+        notes = "、".join(r["fails"] + r["shrinks"])
+        tag = f"（{r['verdict']}：{notes}）" if notes else f"（{r['verdict']}）"
         out.append(f"- **{r['code']} {r['name']}**{tag}：進 {r['entry'][0]}–{r['entry'][1]}・停損 {r['stop']}・"
-                   f"目標 {r['target']}{lot}｜{r['reason']}")
+                   f"目標 {r['target']}{size}｜{r['reason']}")
     return out
 
 
@@ -520,9 +540,9 @@ def build_page(st, c, sa):
     def p(text):
         return "".join(f"<p>{e(x)}</p>" for x in (text or "").split("\n") if x.strip())
 
-    lead = picks_lines(st, False)
-    s0 = "".join(f"<p>{e(re.sub(r'[*]', '', x.lstrip('- ')))}</p>" for x in lead) or "<p>今天沒有過關的股票，建議空手。</p>"
-    out = [sec("今天的股", s0, "進場區是等回到 5 日線附近再買，不追高；收盤跌破停損就走。")]
+    lead = picks_lines(st)
+    s0 = "".join(f"<p>{e(re.sub(r'[*]', '', x.lstrip('- ')))}</p>" for x in lead) or "<p>今天沒有掃到符合條件的股票。</p>"
+    out = [sec("今天的股", s0, "這些是建議和數字，買不買、買多少、目標放哪裡由你決定。進場區是回到 5 日線附近的位置，停損是規則算的參考價。")]
     s1 = "".join(f'<div class="row"><div><b>{e(x["code"])}</b> {e(x["name"])}<small>{e("・".join(x["why"]))}</small></div>'
                  f'<div class="r"><span>{x["close"]}</span><span>{x["pct"]:+.2f}%</span></div></div>' for x in picks) \
         or "<p>今天沒有符合條件的股票。</p>"
@@ -552,22 +572,24 @@ def build_page(st, c, sa):
     if risk:
         s5 = p(risk["summary"]) + "".join(
             f'<div class="row"><div><b>{e(cd)}</b> 每股風險 {v["risk_per_share"]} 元'
-            f'<small>{e("；".join(v["warn"]) or "沒有特別警示")}</small></div></div>' for cd, v in risk["stocks"].items())
+            + (f'・{v["shares"]} 股、約 {v["order_twd"]:,} 元・停損虧 {v["stop_loss_twd"]} 元・到目標賺 {v["target_gain_twd"]} 元'
+               f'・費用 {v["fee_pct"]}%' if v["shares"] else "")
+            + f'<small>{e("；".join(v["warn"]) or "沒有特別警示")}</small></div></div>' for cd, v in risk["stocks"].items())
         s5 += "".join(f'<div class="row"><div><b>{e(r["code"])}</b> 規則初篩：{e(r["verdict"])}'
-                      f'<small>{e("；".join(r["fails"] + r["shrinks"]) or "全部檢查通過")}</small></div></div>'
+                      f'<small>{e("；".join(r["fails"] + r["shrinks"]) or "預設規則都符合")}</small></div></div>'
                       for r in st.get("rule_check") or [])
-        out.append(sec("5. 風險管理員（程式）", s5, "張數只在推播裡顯示，網頁不放帳戶金額。"))
+        out.append(sec("5. 風險管理員（程式）", s5, "費用以一買一賣計：手續費 0.1425%、每筆最低 20 元，賣出證交稅 0.3%（ETF 實際稅率較低）。"))
     else:
         out.append(sec("5. 風險管理員", "<p>早上補完美股收盤後才會出。</p>"))
-    out.append(sec("6. 最終決策員", "<p>由股市交易員頻道的 Claude 讀 today.txt，寫幾句最後判斷。</p>",
+    out.append(sec("6. 最終決策員", "<p>股市交易員頻道的 Claude 讀 today.txt 補幾句看法；決定權在你。</p>",
                    "只是分析，不是保證；下單由你自己決定。"))
     foot = (f"更新 {e(st['updated'])}・美股：{e(st.get('us', {}).get('text', ''))}・"
             f"全部免費資料、不用 AI・<a href='today.txt'>today.txt</a>・<a href='today.json'>today.json</a>")
     return daily.wrap(f"多 AI 台股分析 {st['day']}", f"多 AI 台股分析・{e(st['day'])}", "".join(out), foot)
 
 
-def push_text(st, with_lots):
-    lines = picks_lines(st, with_lots) or ["今天沒有過關的股票，建議空手。"]
+def push_text(st):
+    lines = picks_lines(st) or ["今天沒有掃到符合條件的股票。"]
     lines.append("")
     picks = st["picks"]
     lines.append("**1 掃描**：" + ("、".join(f"{x['code']}{x['name']}" for x in picks) or "今天沒有"))
@@ -579,10 +601,7 @@ def push_text(st, with_lots):
     lines.append("**4 圖表**：" + ("；".join(f"{x['code']} 報酬風險比 {st['charts'][x['code']]['rr']}" for x in picks) or "無"))
     if st.get("risk"):
         lines.append("**5 風控**：" + st["risk"]["summary"])
-        bad = [f"{r['code']} {'、'.join(r['fails'])}" for r in st.get("rule_check") or [] if r["verdict"] == "不通過"]
-        if bad:
-            lines.append("規則剔除：" + "；".join(bad))
-    lines.append("**6 決策**：股市交易員頻道看完會回報。只是分析不是保證，下單你自己決定。")
+    lines.append("**6 決策**：股市交易員頻道看完會補幾句。這些是建議和數字，買不買、買多少由你決定。")
     return "\n".join(lines)
 
 
@@ -590,7 +609,7 @@ def today_txt(st):
     """給股市交易員頻道的 Claude 讀的純文字版（短，省用量）。"""
     L = [f"台股選股 {st['day']} 收盤資料・更新 {st['updated']}（台北）", f"美股：{st['us']['text']}", "",
          "【今天的股】"]
-    L += [x.replace("**", "") for x in picks_lines(st, False)] or ["沒有過關的股票"]
+    L += [x.replace("**", "") for x in picks_lines(st)] or ["今天沒有掃到符合條件的股票"]
     L += ["", "【1 機會掃描員】"] + [f"{x['code']} {x['name']} 收 {x['close']}（{x['pct']:+.2f}%）：{'、'.join(x['why'])}"
                                   for x in st["picks"]]
     L += ["", "【2 新聞分析員】"] + st["news"]["market"].split("\n")
@@ -603,8 +622,8 @@ def today_txt(st):
         L.append(f"{x['code']} RSI {x['rsi']} 支撐 {k['support']} 壓力 {k['resistance']}：{chart_comment(x, k)}")
     L += ["", "【5 風險管理員】", st["risk"]["summary"]]
     for r in st.get("rule_check") or []:
-        L.append(f"{r['code']} 規則初篩 {r['verdict']}：{'、'.join(r['fails'] + r['shrinks']) or '全部通過'}")
-    L += ["", "只是分析，不是保證；新聞正負面是關鍵字粗分。"]
+        L.append(f"{r['code']} 規則初篩 {r['verdict']}：{'、'.join(r['fails'] + r['shrinks']) or '預設規則都符合'}")
+    L += ["", "只是建議和數字，不是保證；新聞正負面是關鍵字粗分。風險上限是 config.json 的預設值，他可以改；買不買由他決定。"]
     return "\n".join(L) + "\n"
 
 
@@ -646,7 +665,7 @@ def run(force=False):
             f.write(json.dumps(dict(day=day, checked=today_tw.isoformat(), **{k: r[k] for k in
                     ("code", "name", "verdict", "entry", "stop", "target", "rr", "fails", "shrinks")}), ensure_ascii=False) + "\n")
     write_outputs(st, c, sa)
-    ntfy(f"台股盤前選股 {today_tw:%m/%d}", f"**美股收盤**：{us['text']}\n\n" + push_text(st, True), sa, page_url(c))
+    ntfy(f"台股盤前選股 {today_tw:%m/%d}", f"**美股收盤**：{us['text']}\n\n" + push_text(st), sa, page_url(c))
 
 
 if __name__ == "__main__":
