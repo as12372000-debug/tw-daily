@@ -538,6 +538,8 @@ def risk_check(picks, charts, today, hist, sa):
             # 停損時含費用的虧損不能超過上限：超過就一次少買一點
             while sh > 0 and sh * per_share + costs(sh, entry, k["stop"], rk) > risk_twd:
                 sh -= max(1, sh // 20)
+            if sh >= 1000:
+                sh = sh // 1000 * 1000  # 夠一張就用整張買，手續費占比低很多
             if sh >= 1:
                 order = sh * entry
                 fee = costs(sh, entry, entry, rk)
@@ -554,7 +556,7 @@ def risk_check(picks, charts, today, hist, sa):
                    f"（{rk.get('risk_per_trade_pct', 2)}%，含手續費和稅），單筆最多買 {acct * rk.get('max_position_pct', 30) / 100:,.0f} 元"
                    f"（{rk.get('max_position_pct', 30)}%），一天合計虧到 {acct * rk.get('daily_max_loss_pct', 3) / 100:,.0f} 元"
                    f"（{rk.get('daily_max_loss_pct', 3)}%）就停手，同時最多 {rk.get('max_positions', 2)} 檔。這些是預設值，可在 config.json 改。"
-                   f"以零股計，手續費每筆最低 {rk.get('fee_min', 20)} 元。")
+                   f"夠一張就買整張，不夠才買零股；手續費每筆最低 {rk.get('fee_min', 20)} 元。")
     else:
         summary = "本金還沒設定，只列百分比，不算股數。"
     return dict(acct_set=bool(acct), summary=summary, stocks=out)
@@ -674,6 +676,8 @@ def paper_step(picks, charts, today, sa):
         sh = int(min(budget / (op * (1 + pc.get("fee_pct", 0.1425) / 100)) - 1, risk_cap / per))
         while sh > 0 and sh * op + fee(sh * op) > st["cash"]:
             sh -= 1
+        if sh >= 1000:
+            sh = sh // 1000 * 1000
         if sh < 1 or len(st["positions"]) >= pc.get("max_positions", 5):
             continue
         cost = sh * op + fee(sh * op)
@@ -786,6 +790,10 @@ def public_state(st):
     return pub
 
 
+def lot_text(sh):
+    return f"{sh // 1000} 張（{sh:,} 股）" if sh >= 1000 and sh % 1000 == 0 else f"{sh} 股（零股）"
+
+
 LIGHT_WORD = {"綠燈": "條件比較好", "黃燈": "有疑慮，要小心", "紅燈": "條件不好，規則不建議"}
 
 
@@ -797,7 +805,7 @@ def picks_lines(st, with_lots=True):
         notes = "、".join(r["fails"] + r["shrinks"] + r.get("notes", []))
         size = ""
         if r.get("shares"):
-            size = f"用 1 萬本金算可買 {r['shares']} 股（零股），跌到停損約虧 {r['stop_loss_twd']} 元，手續費加稅約占 {r['fee_pct']}%。"
+            size = f"用 1 萬本金算可買 {lot_text(r['shares'])}，跌到停損約虧 {r['stop_loss_twd']} 元，手續費加稅約占 {r['fee_pct']}%。"
         out.append(f"- **{r['light']} {r['code']} {r['name']}**（技術分 {r['tech']}/100，{LIGHT_WORD[r['light']]}）"
                    f"｜{about.get(r['code'], '')}｜為什麼挑：{r['reason']}"
                    f"｜建議買在 {r['entry'][0]}–{r['entry'][1]} 元，跌破 {r['stop']} 元就賣（停損），目標 {r['target']} 元。{size}"
@@ -844,7 +852,7 @@ def build_page(st, c, sa):
     cards = ""
     for r in st.get("rule_check") or []:
         warn = (r["fails"] + r["shrinks"])[:2]
-        size = f"<br>1 萬本金可買 <b>{r['shares']} 股</b>，跌到停損約虧 {r['stop_loss_twd']} 元" if r.get("shares") else ""
+        size = f"<br>1 萬本金可買 <b>{lot_text(r['shares'])}</b>，跌到停損約虧 {r['stop_loss_twd']} 元" if r.get("shares") else ""
         cards += (f"<div class='row'><div><b>{dot[r['light']]} {e(r['code'])} {e(r['name'])}</b>"
                   f"<small>{e(about.get(r['code'], ''))}</small>"
                   f"<p>買 <b>{r['entry'][0]}–{r['entry'][1]}</b>・停損 <b>{r['stop']}</b>・目標 <b>{r['target']}</b>{size}</p>"
@@ -925,7 +933,7 @@ def build_page(st, c, sa):
 def push_lines(st):
     out = []
     for r in st.get("rule_check") or []:
-        size = f"・可買 {r['shares']} 股，停損約虧 {r['stop_loss_twd']} 元" if r.get("shares") else ""
+        size = f"・可買 {lot_text(r['shares'])}，停損約虧 {r['stop_loss_twd']} 元" if r.get("shares") else ""
         out.append(f"- {r['light']} **{r['code']} {r['name']}**：買 {r['entry'][0]}–{r['entry'][1]}・停損 {r['stop']}・"
                    f"目標 {r['target']}{size}｜{r['reason'][:30]}")
     return out

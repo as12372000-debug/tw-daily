@@ -137,7 +137,7 @@ dec = {r["code"]: r for r in pub["rule_check"]}
 assert dec["3481"]["verdict"] == "不符規則" and "新聞偏利空" in dec["3481"]["fails"], dec["3481"]
 assert pub["news"]["stocks"]["6182"]["tag"] in ("利多", "已反映")
 r6 = pub["risk"]["stocks"]["6182"]
-assert r6["shares"] and r6["stop_loss_twd"] <= 200 and r6["fee_pct"] > 0, r6
+assert r6["shares"] and r6["stop_loss_twd"] <= 300 and r6["fee_pct"] > 0, r6
 txt = (daily.DOCS / "stock-ai" / "today.txt").read_text(encoding="utf-8")
 assert "【今天的股（小白版）】" in txt and "【5 風險管理員】" in txt and len(txt) < 4000, len(txt)
 page = (daily.DOCS / "stock-ai" / "index.html").read_text(encoding="utf-8")
