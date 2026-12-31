@@ -124,11 +124,10 @@ stock_ai.requests.get = fake_requests_get
 daily.time.sleep = lambda s: None
 stock_ai.requests.post = fake_post
 stock_ai.NOW = lambda: dt.datetime(2026, 12, 31, 7, 35, tzinfo=daily.TW)
-os.environ["GITHUB_EVENT_NAME"] = "workflow_dispatch"
 stock_ai.run(force=True)
-assert not (daily.DATA / "stock_ai" / "paper.json").exists(), "手動試跑不推進虛擬交易"
+stock_ai.run(force=True)  # 同一份資料跑兩次，虛擬交易不會重複下單
 SENT.clear()
-os.environ["GITHUB_EVENT_NAME"] = "schedule"
+(daily.DOCS / "stock-ai" / "today.json").unlink()
 stock_ai.run()
 pub = json.loads((daily.DOCS / "stock-ai" / "today.json").read_text(encoding="utf-8"))
 codes = [p["code"] for p in pub["picks"]]
