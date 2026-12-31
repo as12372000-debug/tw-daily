@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31 10:46",
+ "updated": "2026-12-31 11:54",
  "count": 97,
  "new_today": 22,
  "closing_3days": 0,
@@ -1031,6 +1031,22 @@
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDMwNjk"
   },
   {
+   "title": "白河區昇安農地重劃區西二十四路、糞箕湖農地重劃區東西十三路之一等4件改善工程(完整案名如附加說明)",
+   "unit": "臺南市白河區公所",
+   "job": "115093",
+   "budget": 4128463,
+   "budget_text": "412.8萬",
+   "deadline": "116/01/11 17:00",
+   "deadline_iso": "2027-01-11T17:00:00+08:00",
+   "firms": [
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDUwMzE"
+  },
+  {
    "title": "善化區善化農地重劃區東1-22農路改善工程等3件",
    "unit": "臺南市善化區公所",
    "job": "115082",
@@ -1288,6 +1304,89 @@
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDQzNTE"
   },
   {
+   "title": "杉林區木梓里茄苳湖段一小段1536地號農路災害復建工程",
+   "unit": "高雄市杉林區公所",
+   "job": "115034A",
+   "budget": 3311995,
+   "budget_text": "331.2萬",
+   "deadline": "116/01/12 09:00",
+   "deadline_iso": "2027-01-12T09:00:00+08:00",
+   "firms": [
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDM3MzQ"
+  },
+  {
+   "title": "116年度臺南市堤岸燈燈具組、地下道抽水機組更換與水電線路修繕及沉水式抽水機組臨時架設工程（開口合約）",
+   "unit": "臺南市政府水利局",
+   "job": "wat115176",
+   "budget": 7500000,
+   "budget_text": "750.0萬",
+   "deadline": "116/01/12 09:00",
+   "deadline_iso": "2027-01-12T09:00:00+08:00",
+   "firms": [
+    "展耀"
+   ],
+   "needs": [
+    "電器承裝業"
+   ],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDM4Njc"
+  },
+  {
+   "title": "杉林區陳寶坑野溪護岸災後復建工程等二件工程",
+   "unit": "高雄市政府水利局",
+   "job": "C1151222",
+   "budget": 3175094,
+   "budget_text": "317.5萬",
+   "deadline": "116/01/12 09:00",
+   "deadline_iso": "2027-01-12T09:00:00+08:00",
+   "firms": [
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDQzNjQ"
+  },
+  {
+   "title": "116年度臺南市急水溪至曾文溪間排水設施維護改善工程開口契約(第2標)",
+   "unit": "臺南市政府水利局",
+   "job": "wat115186",
+   "budget": 5616527,
+   "budget_text": "561.7萬",
+   "deadline": "116/01/12 09:00",
+   "deadline_iso": "2027-01-12T09:00:00+08:00",
+   "firms": [
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDQ2NjE"
+  },
+  {
+   "title": "116年度天鵝湖環境維護開口契約",
+   "unit": "臺南市新營區公所",
+   "job": "115e010",
+   "budget": 2347918,
+   "budget_text": "234.8萬",
+   "deadline": "116/01/12 09:00",
+   "deadline_iso": "2027-01-12T09:00:00+08:00",
+   "firms": [
+    "展耀",
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDQzODQ"
+  },
+  {
    "title": "116年度五金清潔用品等財物採購案(開口契約)",
    "unit": "臺南市政府工務局",
    "job": "31151208",
@@ -1339,6 +1438,23 @@
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjM1MDk"
   },
   {
+   "title": "116年度安南區農路除草及綠美化維護(開口契約)",
+   "unit": "臺南市安南區公所",
+   "job": "21151229",
+   "budget": 1000000,
+   "budget_text": "100.0萬",
+   "deadline": "116/01/13 10:00",
+   "deadline_iso": "2027-01-13T10:00:00+08:00",
+   "firms": [
+    "展耀",
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": true,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDM2NjU"
+  },
+  {
    "title": "116年度旗山等6區公園綠地清潔、植栽維護管理及緊急搶修工作(開口契約)",
    "unit": "高雄市政府工務局公園處",
    "job": "11608SB004",
@@ -1353,6 +1469,22 @@
    "new_today": false,
    "closing_3days": false,
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjYyODM"
+  },
+  {
+   "title": "仁武區觀音湖新設箱涵及閘門改善工程委託技術服務",
+   "unit": "高雄市政府水利局",
+   "job": "B1151231",
+   "budget": 3865000,
+   "budget_text": "386.5萬",
+   "deadline": "116/01/14 09:00",
+   "deadline_iso": "2027-01-14T09:00:00+08:00",
+   "firms": [
+    "鑫富"
+   ],
+   "needs": [],
+   "new_today": false,
+   "closing_3days": false,
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDMxMzg"
   },
   {
    "title": "116年度六甲區AC路面修復工程(開口契約)",
@@ -1415,136 +1547,6 @@
    ],
    "needs": [],
    "new_today": false,
-   "closing_3days": false,
-   "url": ""
-  },
-  {
-   "title": "仁武區觀音湖新設箱涵及閘門改善工程委託技術服務",
-   "unit": "高雄市政府水利局",
-   "job": "B1151231",
-   "budget": null,
-   "budget_text": "金額未公開",
-   "deadline": null,
-   "deadline_iso": "",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": false,
-   "closing_3days": false,
-   "url": ""
-  },
-  {
-   "title": "116年度安南區農路除草及綠美化維護(開口契約)",
-   "unit": "臺南市安南區公所",
-   "job": "21151229",
-   "budget": null,
-   "budget_text": "金額未公開",
-   "deadline": null,
-   "deadline_iso": "",
-   "firms": [
-    "展耀",
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": true,
-   "closing_3days": false,
-   "url": ""
-  },
-  {
-   "title": "杉林區木梓里茄苳湖段一小段1536地號農路災害復建工程",
-   "unit": "高雄市杉林區公所",
-   "job": "115034A",
-   "budget": null,
-   "budget_text": "金額未公開",
-   "deadline": null,
-   "deadline_iso": "",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": true,
-   "closing_3days": false,
-   "url": ""
-  },
-  {
-   "title": "杉林區陳寶坑野溪護岸災後復建工程等二件工程",
-   "unit": "高雄市政府水利局",
-   "job": "C1151222",
-   "budget": null,
-   "budget_text": "金額未公開",
-   "deadline": null,
-   "deadline_iso": "",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": true,
-   "closing_3days": false,
-   "url": ""
-  },
-  {
-   "title": "116年度臺南市急水溪至曾文溪間排水設施維護改善工程開口契約(第2標)",
-   "unit": "臺南市政府水利局",
-   "job": "wat115186",
-   "budget": null,
-   "budget_text": "金額未公開",
-   "deadline": null,
-   "deadline_iso": "",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": true,
-   "closing_3days": false,
-   "url": ""
-  },
-  {
-   "title": "白河區昇安農地重劃區西二十四路、糞箕湖農地重劃區東西十三路之一等4件改善工程(完整案名如附加說明)",
-   "unit": "臺南市白河區公所",
-   "job": "115093",
-   "budget": null,
-   "budget_text": "金額未公開",
-   "deadline": null,
-   "deadline_iso": "",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": true,
-   "closing_3days": false,
-   "url": ""
-  },
-  {
-   "title": "116年度排水網路地理資訊及行動化管理系統維護工作",
-   "unit": "高雄市政府水利局",
-   "job": "C1151197",
-   "budget": null,
-   "budget_text": "金額未公開",
-   "deadline": null,
-   "deadline_iso": "",
-   "firms": [
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": true,
-   "closing_3days": false,
-   "url": ""
-  },
-  {
-   "title": "116年度天鵝湖環境維護開口契約",
-   "unit": "臺南市新營區公所",
-   "job": "115e010",
-   "budget": null,
-   "budget_text": "金額未公開",
-   "deadline": null,
-   "deadline_iso": "",
-   "firms": [
-    "展耀",
-    "鑫富"
-   ],
-   "needs": [],
-   "new_today": true,
    "closing_3days": false,
    "url": ""
   },
