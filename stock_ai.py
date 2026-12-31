@@ -537,7 +537,7 @@ def risk_check(picks, charts, today, hist, sa):
             sh = int(min(risk_twd / per_share, cap_twd / entry, c["avg_vol"] * 1000 * rk.get("max_liquidity_pct", 1) / 100))
             # 停損時含費用的虧損不能超過上限：超過就一次少買一點
             while sh > 0 and sh * per_share + costs(sh, entry, k["stop"], rk) > risk_twd:
-                sh -= max(1, sh // 20)
+                sh -= 1
             if sh >= 1000:
                 sh = sh // 1000 * 1000  # 夠一張就用整張買，手續費占比低很多
             if sh >= 1:
