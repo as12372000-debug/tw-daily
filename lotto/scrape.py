@@ -84,8 +84,8 @@ def f539_pilio(data):
         nums = [int(x) for x in re.findall(r'\b(\d{1,2})\b', plain[m.end():])][:5]
         if ok5(nums): found.append((d, nums))
     if not found:
-        i = t.find('/12/') if '/12/' in t else t.find('<tr')
-        print('  pilio 頁面片段:', re.sub(r'\s+', ' ', t[max(0, i - 600):i + 900]))
+        i = max(t.rfind('12/28'), t.find('12/29'))
+        print('  pilio 頁面片段:', re.sub(r'\s+', ' ', t[max(0, i - 1500):i + 1500]))
         return []
     last_p, last_d, last_n = data['f539'][0]
     last_d = dt.date.fromisoformat(last_d)
