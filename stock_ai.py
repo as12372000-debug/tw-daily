@@ -860,7 +860,9 @@ def build_page(st, c, sa):
                   + (f"<small>要注意：{e('、'.join(warn))}</small>" if warn else "") + "</div></div>")
     us_t, nt = st.get("us", {}).get("text", ""), (st.get("night") or {})
     head = f"<p class='muted'>{e(us_t)}<br>{e(nt.get('text', ''))}</p>"
-    top = [sec("今天的股", head + (cards or "<p>今天沒有掃到符合條件的股票。</p>"),
+    verdict, why = stance(st)
+    top = [f"<section><h2>{e(verdict)}</h2><p>{e(why)}</p><p class='muted'>這是我的看法，買不買由你決定。</p></section>",
+           sec("今天的股", head + (cards or "<p>今天沒有掃到符合條件的股票。</p>"),
                "🟢 條件好・🟡 有疑慮・🔴 規則不建議。只是參考，買不買由你決定。")]
     out = []
     s1 = "".join(f'<div class="row"><div><b>{e(x["code"])}</b> {e(x["name"])}<small>{e("・".join(x["why"]))}</small></div>'
@@ -930,6 +932,32 @@ def build_page(st, c, sa):
     return daily.wrap(f"台股選股 {st['day']}", f"台股選股・{e(st['day'])}", style + body, foot)
 
 
+def stance(st, sa=None):
+    """最上面那一行：今天出不出手、買哪幾檔，加一句理由。給明確立場，決定權仍在他。"""
+    rows = st.get("rule_check") or []
+    night = st.get("night") or {}
+    big_drop = night.get("ok") and night.get("pct", 0) <= -1.5
+    greens = [r for r in rows if r["light"] == "綠燈"]
+    yellows = [r for r in rows if r["light"] == "黃燈"]
+    names = lambda rs: "、".join(f"{r['code']} {r['name']}" for r in rs)  # noqa: E731
+    if not rows:
+        return "今天：不出手", "掃描沒有找到量價條件夠的股票，沒有值得冒險的標的。"
+    if greens:
+        g = greens[:2]
+        why = f"規則都過、技術分 {max(r['tech'] for r in g)}，賺賠比至少 1:{g[0]['rr']:.1f}"
+        if big_drop:
+            why += "；但台指期夜盤大跌，建議等開盤穩住、回到進場區再買"
+        return f"今天：可買 {names(g)}", why + "。"
+    if yellows and not big_drop:
+        y = max(yellows, key=lambda r: (r["rr"], r["tech"]))
+        concern = (y["shrinks"] or y.get("notes") or ["有疑慮"])[0]
+        return f"今天：可小量試 {y['code']} {y['name']}，其他不出手", f"沒有綠燈；它是最接近過關的一檔，要注意{concern}。"
+    if big_drop:
+        return "今天：不出手", f"台指期夜盤跌 {abs(night['pct']):.1f}%，開盤逆風，加上沒有一檔條件夠好，等下一次。"
+    worst = rows[0]["fails"][0] if rows and rows[0]["fails"] else "條件不夠好"
+    return "今天：不出手", f"沒有一檔過關，連最好的一檔都有問題（{worst}），硬買等於拿錢賭。"
+
+
 def push_lines(st):
     out = []
     for r in st.get("rule_check") or []:
@@ -940,7 +968,8 @@ def push_lines(st):
 
 
 def push_text(st):
-    lines = push_lines(st) or ["今天沒有掃到符合條件的股票。"]
+    verdict, why = stance(st)
+    lines = [f"**{verdict}**", why, ""] + (push_lines(st) or ["今天沒有掃到符合條件的股票。"])
     lines.append("")
     picks = st["picks"]
     lines.append("**1 掃描**：" + ("、".join(f"{x['code']}{x['name']}" for x in picks) or "今天沒有"))
@@ -962,7 +991,8 @@ def push_text(st):
 
 def today_txt(st):
     """給股市交易員頻道的 Claude 讀的純文字版（短，省用量）。"""
-    L = [f"台股選股 {st['day']} 收盤資料・更新 {st['updated']}（台北）", f"美股：{st['us']['text']}",
+    verdict, why = stance(st)
+    L = [f"{verdict}｜{why}", f"台股選股 {st['day']} 收盤資料・更新 {st['updated']}（台北）", f"美股：{st['us']['text']}",
          (st.get("night") or {}).get("text", ""), "", "【今天的股（小白版）】"]
     L += [x.replace("**", "").replace("｜", "\n  ") for x in picks_lines(st)] or ["今天沒有掃到符合條件的股票"]
     L += ["", "【1 機會掃描員】"] + [f"{x['code']} {x['name']} 收 {x['close']}（{x['pct']:+.2f}%）：{'、'.join(x['why'])}"
@@ -1034,7 +1064,7 @@ def run(force=False):
             f.write(json.dumps(dict(day=day, checked=today_tw.isoformat(), **{k: r[k] for k in
                     ("code", "name", "verdict", "entry", "stop", "target", "rr", "fails", "shrinks")}), ensure_ascii=False) + "\n")
     write_outputs(st, c, sa)
-    ntfy(f"台股盤前選股 {today_tw:%m/%d}", f"**美股收盤**：{us['text']}\n{st['night']['text']}\n\n" + push_text(st), sa, page_url(c))
+    ntfy(f"台股 {today_tw:%m/%d}｜{stance(st)[0]}", push_text(st) + f"\n\n美股收盤：{us['text']}\n{st['night']['text']}", sa, page_url(c))
 
 
 # ---------------- 補歷史資料（手動跑一次） ----------------

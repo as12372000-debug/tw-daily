@@ -142,9 +142,11 @@ txt = (daily.DOCS / "stock-ai" / "today.txt").read_text(encoding="utf-8")
 assert "【今天的股（小白版）】" in txt and "【5 風險管理員】" in txt and len(txt) < 4000, len(txt)
 page = (daily.DOCS / "stock-ai" / "index.html").read_text(encoding="utf-8")
 assert "今天的股" in page and "決定" in page
-assert len(SENT) == 1 and "選股" in SENT[0]["title"]
+assert len(SENT) == 1 and "今天：" in SENT[0]["title"]
 assert "停損" in SENT[0]["message"].split("**1 掃描**")[0], "推播要先列股"
 assert "夜盤" in SENT[0]["message"] and pub["night"]["pct"] == -1.71
+assert SENT[0]["message"].startswith("**今天：") and "今天：" in SENT[0]["title"], SENT[0]["title"]
+assert txt.startswith("今天：") and "這是我的看法" in page
 assert any("台指期夜盤大跌" in r["shrinks"] for r in pub["rule_check"])
 assert pub["chips"]["6182"]["foreign"] == 800 and pub["chips"]["6182"]["margin"] == 300, pub["chips"]["6182"]
 assert all(r["light"] in ("綠燈", "黃燈", "紅燈") for r in pub["rule_check"])
