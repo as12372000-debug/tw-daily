@@ -74,19 +74,16 @@ def f539_official(data):
 
 def f539_pilio(data):
     t = get('https://www.pilio.idv.tw/lto539/list.asp')
-    found = []  # (date, nums)
-    for chunk in re.split(r'<tr[\s>]', t)[1:]:
-        plain = H.unescape(re.sub(r'<[^>]+>', ' ', chunk))
-        m = re.search(r'(\d{4})\s*/\s*(\d{1,2})\s*/\s*(\d{1,2})', plain)
-        if not m: continue
-        try: d = dt.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    found = []  # (date, nums)；格子長這樣：<td class="date-cell">12/30<br>26(三)</td><td class="number-cell"> 12,&nbsp;17,... </td>
+    for m in re.finditer(r'class="date-cell"[^>]*>(.*?)</td>\s*<td[^>]*class="number-cell"[^>]*>(.*?)</td>', t, re.S):
+        ds = H.unescape(re.sub(r'<[^>]+>', ' ', m.group(1)))
+        dm = re.search(r'(\d{1,2})\s*/\s*(\d{1,2})\s+(\d{2})\s*\(', ds)
+        if not dm: continue
+        try: d = dt.date(2000 + int(dm.group(3)), int(dm.group(1)), int(dm.group(2)))
         except ValueError: continue
-        nums = [int(x) for x in re.findall(r'\b(\d{1,2})\b', plain[m.end():])][:5]
+        nums = [int(x) for x in re.findall(r'\d{1,2}', H.unescape(re.sub(r'<[^>]+>', ' ', m.group(2))))][:5]
         if ok5(nums): found.append((d, nums))
-    if not found:
-        i = max(t.rfind('12/28'), t.find('12/29'))
-        print('  pilio 頁面片段:', re.sub(r'\s+', ' ', t[max(0, i - 1500):i + 1500]))
-        return []
+    if not found: return []
     last_p, last_d, last_n = data['f539'][0]
     last_d = dt.date.fromisoformat(last_d)
     anchor = [x for x in found if x[0] == last_d]
