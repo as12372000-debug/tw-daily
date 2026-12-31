@@ -445,7 +445,7 @@ def night_futures(sa):
     lab = ("大漲，開盤順風" if pct >= big else "小漲，偏順風" if pct >= small else "大跌，開盤逆風" if pct <= -big
            else "小跌，偏逆風" if pct <= -small else "持平")
     return dict(ok=True, pct=round(pct, 2), date=last_day, close=r.get("close"),
-                text=f"台指期夜盤（{last_day} 晚上那場）{pct:+.2f}%，{lab}")
+                text=f"台指期夜盤（{last_day} 清晨收盤）{pct:+.2f}%，{lab}")
 
 
 def chips(picks):
