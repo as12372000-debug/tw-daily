@@ -91,12 +91,16 @@ def load_history(kind, before):
     return [(p.stem, load_json(p, {}) or {}) for p in files[-79:]]
 
 
+DATES = {}
+
+
 def today_quotes():
     """回傳 (資料日期, {代號: 報價}, 歷史 [(日期, {代號: [收, 張, 億]})])。上市＋上櫃合併。
     證交所和櫃買更新時間不同，兩邊日期可能差一天，所以每檔記自己的日期，算指標時只用該日期之前的歷史。"""
     twse, d1 = daily.fetch_prices()
     tpex, d2 = fetch_tpex()
     print(f"上市 {len(twse or {})} 檔（{d1}）、上櫃 {len(tpex or {})} 檔（{d2}）")
+    DATES.update(twse=d1, tpex=d2)
     day = max(d for d in (d1, d2) if d) if (d1 or d2) else None
     if not day:
         return None, {}, []
@@ -929,7 +933,7 @@ def build_page(st, c, sa):
             + fold("看詳細分析（六個角色）", "".join(detail)) + fold("名詞小辭典", gloss) + "</section>")
     style = ("<style>details{margin:10px 0;border-top:1px solid var(--line);padding-top:8px}"
              "summary{cursor:pointer;font-weight:600;padding:6px 0}.row p{margin:4px 0}</style>")
-    return daily.wrap(f"台股選股 {st['day']}", f"台股選股・{e(st['day'])}", style + body, foot)
+    return daily.wrap(f"台股選股 {st['day']}", f"台股選股・{e(data_label(st))}", style + body, foot)
 
 
 def stance(st, sa=None):
@@ -989,10 +993,17 @@ def push_text(st):
     return "\n".join(lines)
 
 
+def data_label(st):
+    d = st.get("dates") or {}
+    if d.get("twse") and d.get("tpex") and d["twse"] != d["tpex"]:
+        return f"上市 {d['twse'][5:]}、上櫃 {d['tpex'][5:]} 收盤資料"
+    return f"{st['day']} 收盤資料"
+
+
 def today_txt(st):
     """給股市交易員頻道的 Claude 讀的純文字版（短，省用量）。"""
     verdict, why = stance(st)
-    L = [f"{verdict}｜{why}", f"台股選股 {st['day']} 收盤資料・更新 {st['updated']}（台北）", f"美股：{st['us']['text']}",
+    L = [f"{verdict}｜{why}", f"台股選股・{data_label(st)}・更新 {st['updated']}（台北）", f"美股：{st['us']['text']}",
          (st.get("night") or {}).get("text", ""), "", "【今天的股（小白版）】"]
     L += [x.replace("**", "").replace("｜", "\n  ") for x in picks_lines(st)] or ["今天沒有掃到符合條件的股票"]
     L += ["", "【1 機會掃描員】"] + [f"{x['code']} {x['name']} 收 {x['close']}（{x['pct']:+.2f}%）：{'、'.join(x['why'])}"
@@ -1050,7 +1061,7 @@ def run(force=False):
     news = role_news(picks)
     senti = role_heat(picks, news)
     risk = risk_check(picks, charts, today, hist, sa)
-    st = dict(day=day, ran=today_tw.isoformat(), updated=NOW().strftime("%m/%d %H:%M"), scanned=counted,
+    st = dict(day=day, dates=dict(DATES), ran=today_tw.isoformat(), updated=NOW().strftime("%m/%d %H:%M"), scanned=counted,
               picks=picks, charts=charts, news=news, senti=senti, us=us, risk=risk)
     st["about"] = fetch_about(picks) if picks else {}
     st["night"] = night_futures(sa)
