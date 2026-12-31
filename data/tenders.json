@@ -453,8 +453,10 @@
    "qual": "除上述外之其他資格土木包工業或丙等綜合營造業以上",
    "announce": "115/12/24",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzkwMDI",
-   "last_type": "公開取得報價單或企劃書公告",
-   "fetched": "2026-12-28"
+   "last_type": "決標公告",
+   "fetched": "2026-12-31",
+   "closed": "2026-12-31",
+   "closed_why": "決標公告"
   },
   "3.95.82|H116001": {
    "first_seen": "2026-12-13",
@@ -1968,8 +1970,10 @@
    "qual": "廠商納稅之證明。如營業稅或所得稅除上述外之其他資格⼀、基本資格：\n(⼀) 國內合法登記並領有有效證件之⼯程技術顧問公司或技師事務所。\n(⼆) 執業技師科別：水利、土木、測量或水土保持。\n⼆、應附具之證明文件(影本)：\n(⼀)⼯程技術顧問公司：\na.列有營業項⽬之公司登記證明或商業登記證明。\nb.有效期公會會員證。\nc.公共⼯程委員會核發登記證。\nd.有效期技師執業執照或委託技師簽証同意書。\n(⼆)技師事務所：\na.有效期技師公會會員證。\nb.有效期技師執業執照。\n5. 投標廠商應依投標須知說明規定檢附投標文件，未檢附或檢附不⿑全或所附具之文件經審查不符招標文件規定者為無效標。",
    "announce": "115/11/26",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MDA4NDc",
-   "last_type": "經公開評選或公開徵求之限制性招標公告",
-   "fetched": "2026-12-24"
+   "last_type": "決標公告",
+   "fetched": "2026-12-31",
+   "closed": "2026-12-31",
+   "closed_why": "決標公告"
   },
   "3.95.80|11507020": {
    "first_seen": "2026-12-13",
@@ -2737,8 +2741,10 @@
    "qual": "廠商登記或設立之證明投標廠商之基本資格須符合以下任一資格：具公司登記具商業登記廠商納稅之證明。如營業稅或所得稅廠商依工業團體法或商業團體法加入工業或商業團體之證明除上述外之其他資格基本資格：經政府登記合格之甲級電器承裝業。",
    "announce": "115/12/21",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTk3NDM",
-   "last_type": "公開招標更正公告",
-   "fetched": "2026-12-29"
+   "last_type": "決標公告",
+   "fetched": "2026-12-31",
+   "closed": "2026-12-31",
+   "closed_why": "決標公告"
   },
   "3.95.76|115120801": {
    "first_seen": "2026-12-13",
@@ -2749,15 +2755,17 @@
    "method": "公開招標",
    "level": "公告金額以上未達查核金額",
    "budget": 8945376,
-   "deadline": "115/12/28 17:30",
-   "open_time": "115/12/29 10:00",
+   "deadline": "116/01/04 17:30",
+   "open_time": "116/01/05 10:00",
    "bond": "200,000 元",
    "place": "臺南市(非原住民地區)",
    "qual": "廠商登記或設立之證明投標廠商之基本資格須符合以下任一資格：具公司登記具商業登記廠商納稅之證明。如營業稅或所得稅廠商依工業團體法或商業團體法加入工業或商業團體之證明除上述外之其他資格基本資格：經政府登記合格之■土木包工業▊丙等綜合營造業（含）以上廠商。（土木包工業：係指經向直轄市、縣（市）主管機關辦理許可、登記。於原登記縣(市)地區以外，越區營業者，以其毗鄰之縣(市)為限）\n■其他：景觀工程或園藝服務業、庭園等行業可承攬本案之廠商",
-   "announce": "115/12/21",
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTk5NTU",
-   "last_type": "公開招標更正公告",
-   "fetched": "2026-12-30"
+   "announce": "115/12/31",
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDM1Nzg",
+   "last_type": "無法決標公告",
+   "fetched": "2026-12-31",
+   "closed": "2026-12-31",
+   "closed_why": "無法決標公告"
   },
   "3.95.54|11151210": {
    "first_seen": "2026-12-13",
@@ -3544,8 +3552,10 @@
    "qual": "廠商登記或設立之證明投標廠商之基本資格須符合以下任一資格：具公司登記具商業登記廠商納稅之證明。如營業稅或所得稅廠商依工業團體法或商業團體法加入工業或商業團體之證明除上述外之其他資格■土木包工業或■丙等營造業□乙等營造業□甲等營造業以上廠商。（土木包工業：係指經向直轄市、縣（市）主管機關辦理許可、登記。於原登記縣(市)地區以外，越區營業者，以其毗鄰之縣(市)為限）\n■其他：合法之疏濬相關行業。",
    "announce": "115/12/07",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTM0MzM",
-   "last_type": "公開取得報價單或企劃書公告",
-   "fetched": "2026-12-28"
+   "last_type": "決標公告",
+   "fetched": "2026-12-31",
+   "closed": "2026-12-31",
+   "closed_why": "決標公告"
   },
   "3.95.65|115320": {
    "first_seen": "2026-12-13",
@@ -3645,8 +3655,10 @@
    "qual": "廠商登記或設立之證明投標廠商之基本資格須符合以下任一資格：具公司登記具商業登記廠商納稅之證明。如營業稅或所得稅廠商依工業團體法或商業團體法加入工業或商業團體之證明除上述外之其他資格經政府登記合格之▓土木包工業▓丙等營造業▓乙等營造業▓甲等營造業（含）以上廠商。",
    "announce": "115/12/04",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTE0Mzc",
-   "last_type": "公開招標公告",
-   "fetched": "2026-12-28"
+   "last_type": "決標公告",
+   "fetched": "2026-12-31",
+   "closed": "2026-12-31",
+   "closed_why": "決標公告"
   },
   "3.95.59|115090": {
    "first_seen": "2026-12-13",
@@ -5091,8 +5103,10 @@
    "qual": "除上述外之其他資格■丙等以上營造業或設籍本市及毗鄰縣市之土木包工業應檢附：\n土木或營造業登記證。(如屬其他許可業請另行註明，非屬許可\n業免附)(應經相關主管機關核准或完成登記始得營業之行業， 為許可業)\n■政府登記有案之種苗業、種苗零售業、種苗批發業及種苗輸出入業應檢附：種苗業登記證。\n■園藝服務業應檢附：廠商登記或設立證明。\n■景觀工程業應檢附:廠商登記或設立證明。\n1.各該業登記證。(登記不需經許可者免附)\n2.列有營業項目之公司登記證明或商業登記證明（可向公司、商業主管機關申請或在其網路下載）。\n3.最近一期營業稅納稅證明(新設立之公司行號且未屆第一期營業稅繳納期限者，請檢附營業稅主管稽徵機關核發之核准設立登記公函及申領統一發票購票證相關文件代之。）\n4.團體會員證：依本案投標廠商資格，如法令訂有須加入特定工業或商業團體始得營業或執業之廠商，應檢附該特定團體核發且於有效期限內之會員證。",
    "announce": "115/11/18",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzEzODg3ODc",
-   "last_type": "經公開評選或公開徵求之限制性招標公告",
-   "fetched": "2026-12-17"
+   "last_type": "決標公告",
+   "fetched": "2026-12-31",
+   "closed": "2026-12-31",
+   "closed_why": "決標公告"
   },
   "3.95.63|115069": {
    "first_seen": "2026-12-13",
@@ -5688,8 +5702,10 @@
    "qual": "廠商登記或設立之證明投標廠商之基本資格須符合以下任一資格：具公司登記具商業登記廠商納稅之證明。如營業稅或所得稅廠商依工業團體法或商業團體法加入工業或商業團體之證明除上述外之其他資格丙等以上營造業或設籍本市及毗鄰縣市之土木包工業",
    "announce": "115/12/04",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTIyNDY",
-   "last_type": "公開取得報價單或企劃書公告",
-   "fetched": "2026-12-30"
+   "last_type": "決標公告",
+   "fetched": "2026-12-31",
+   "closed": "2026-12-31",
+   "closed_why": "決標公告"
   },
   "3.97.88|115AA055": {
    "first_seen": "2026-12-13",
@@ -7710,15 +7726,17 @@
    "method": "公開招標",
    "level": "公告金額以上未達查核金額",
    "budget": 1931124,
-   "deadline": "115/12/28 09:00",
-   "open_time": "115/12/28 09:30",
+   "deadline": "116/01/05 14:00",
+   "open_time": "116/01/05 15:30",
    "bond": "90,000 元",
    "place": "高雄市那瑪夏區(原住民地區)",
    "qual": "廠商登記或設立之證明投標廠商之基本資格須符合以下任一資格：具公司登記具商業登記廠商納稅之證明。如營業稅或所得稅廠商依工業團體法或商業團體法加入工業或商業團體之證明除上述外之其他資格內政部登記合格且未受停業處分之土木包工業或丙等以上綜合營造業 參照營造業法 。",
-   "announce": "115/12/14",
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjM4ODM",
-   "last_type": "公開招標公告",
-   "fetched": "2026-12-29"
+   "announce": "115/12/31",
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDUyODI",
+   "last_type": "無法決標公告",
+   "fetched": "2026-12-31",
+   "closed": "2026-12-31",
+   "closed_why": "無法決標公告"
   },
   "3.95.75|115121101": {
    "first_seen": "2026-12-14",
@@ -7988,15 +8006,17 @@
    "method": "公開招標",
    "level": "公告金額以上未達查核金額",
    "budget": 9142000,
-   "deadline": "115/12/29 14:00",
-   "open_time": "115/12/29 14:30",
+   "deadline": "116/01/06 09:00",
+   "open_time": "116/01/06 10:30",
    "bond": "450,000 元",
    "place": "高雄市那瑪夏區(原住民地區)",
    "qual": "廠商登記或設立之證明投標廠商之基本資格須符合以下任一資格：具公司登記具商業登記廠商納稅之證明。如營業稅或所得稅廠商依工業團體法或商業團體法加入工業或商業團體之證明除上述外之其他資格內政部登記合格且未受停業處分之丙等以上綜合營造業參照營造業法",
-   "announce": "115/12/15",
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjQzNzc",
-   "last_type": "公開招標公告",
-   "fetched": "2026-12-28"
+   "announce": "115/12/31",
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDUyMzc",
+   "last_type": "無法決標公告",
+   "fetched": "2026-12-31",
+   "closed": "2026-12-31",
+   "closed_why": "無法決標公告"
   },
   "3.95.77|115061": {
    "first_seen": "2026-12-15",
@@ -8420,15 +8440,15 @@
    "method": "公開取得報價單或企劃書",
    "level": "未達公告金額",
    "budget": 435300,
-   "deadline": "115/12/29 12:00",
-   "open_time": "115/12/29 14:00",
+   "deadline": "116/01/05 12:00",
+   "open_time": "116/01/05 14:00",
    "bond": "免",
    "place": "臺南市(非原住民地區)",
    "qual": "廠商登記或設立之證明投標廠商之基本資格須符合以下任一資格：具公司登記具商業登記廠商納稅之證明。如營業稅或所得稅廠商依工業團體法或商業團體法加入工業或商業團體之證明除上述外之其他資格(1)基本資格:E101011(綜合營造業)、(E102011)土木包工業之合法廠商\n(2)應檢附之基本資格證明文件：\n■廠商登記或設立之證明：\n1.■公司登記或商業登記證明(營利事業登記證，經濟部已公告停止使用，不再作為證明文件)\n2.■綜合營造業(E101011)■丙等(含以上)：綜合營造業登記證\n■土木包工業(E102011)：土木包工業登記證\n■廠商納稅證明(如營業稅或所得稅納稅證明文件)\n■廠商依工業團體法或商業團體法加入工業或商業團體之證明(如同業公會會員證，投標廠商為外國廠商及依法無須加入者，得免附具)\n■電子憑據光碟或電子憑據序號等相關內容之證明\n■標單或標價清單正本\n■估價單(報價單)正本\n■投標廠商聲明書正本\n■委託代理授權書正本\n■工程或委託技術服務採購，投標廠商應詳閱「廠商參與公共工程可能涉及之法律責任」，並依下列規定簽認切結書附於投標文件：■切結書1：工程或委託技術服務投標廠商",
-   "announce": "115/12/23",
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzY0OTc",
+   "announce": "115/12/30",
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDI3Nzk",
    "last_type": "公開取得報價單或企劃書公告",
-   "fetched": "2026-12-29"
+   "fetched": "2026-12-31"
   },
   "3.95.73|115067": {
    "first_seen": "2026-12-17",
@@ -8505,8 +8525,10 @@
    "qual": "廠商登記或設立之證明投標廠商之基本資格須符合以下任一資格：具公司登記具商業登記廠商納稅之證明。如營業稅或所得稅廠商依工業團體法或商業團體法加入工業或商業團體之證明除上述外之其他資格經政府登記合格之甲級電器承裝業",
    "announce": "115/12/17",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mjk5MTM",
-   "last_type": "公開取得報價單或企劃書公告",
-   "fetched": "2026-12-28"
+   "last_type": "決標公告",
+   "fetched": "2026-12-31",
+   "closed": "2026-12-31",
+   "closed_why": "決標公告"
   },
   "3.95.64|11512005": {
    "first_seen": "2026-12-17",
@@ -8637,15 +8659,17 @@
    "method": "公開招標",
    "level": "公告金額以上未達查核金額",
    "budget": 4077069,
-   "deadline": "115/12/30 10:00",
-   "open_time": "115/12/30 15:00",
+   "deadline": "116/01/06 10:00",
+   "open_time": "116/01/06 15:00",
    "bond": "200,000 元",
    "place": "臺南市(非原住民地區)",
    "qual": "廠商登記或設立之證明投標廠商之基本資格須符合以下任一資格：具公司登記具商業登記廠商納稅之證明。如營業稅或所得稅廠商依工業團體法或商業團體法加入工業或商業團體之證明除上述外之其他資格基本資格(擇一)：\n1. 設立於臺南市或毗鄰縣市之土木包工業。\n2. 丙等以上綜合營造業。",
-   "announce": "115/12/18",
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzE1ODY",
-   "last_type": "公開招標公告",
-   "fetched": "2026-12-30"
+   "announce": "115/12/31",
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDUyMzI",
+   "last_type": "無法決標公告",
+   "fetched": "2026-12-31",
+   "closed": "2026-12-31",
+   "closed_why": "無法決標公告"
   },
   "3.95.74|115-059": {
    "first_seen": "2026-12-18",
@@ -8683,7 +8707,7 @@
    "announce": "115/12/18",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzA4MzE",
    "last_type": "定期彙送",
-   "fetched": "2026-12-29"
+   "fetched": "2026-12-31"
   },
   "3.95.79|115-AC54": {
    "first_seen": "2026-12-18",
@@ -10786,8 +10810,10 @@
    "qual": "除上述外之其他資格(一)廠商資格：\n■丙等以上綜合營造業或設籍本市及毗鄰縣市之土木包工業\n(二)廠商應備文件：\n1.土木或營造業登記證。(如屬其他特許行業請另行註明，非屬特許業免附)\n2.列有營業項目之公司登記證明或商業登記證明（可向公司、商業主管機關申請或在其網路下載）。\n3.最近一期營業稅納稅證明文件(不及提出者得以前一期代之；新設立或復業且未屆第一期營業稅繳納期限者，得以營業稅主管稽徵機關核發之核准設立登記公函代之；經核定使用統一發票者，應一併檢附申領統一發票購票證相關文件。)（繳營業稅或免課稅之廠商亦可檢附免稅之規定或證明文件或上開最近一期或前一期證明相同期間內，稽徵機關核發之無違章欠稅之查復表代之。）\n4.同業公會有效期公會會員證明。",
    "announce": "115/12/07",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MTQxNTg",
-   "last_type": "公開取得報價單或企劃書公告",
-   "fetched": "2026-12-30"
+   "last_type": "決標公告",
+   "fetched": "2026-12-31",
+   "closed": "2026-12-31",
+   "closed_why": "決標公告"
   },
   "3.97.11.4|11603CA003": {
    "first_seen": "2026-12-19",
@@ -11352,8 +11378,10 @@
    "qual": "除上述外之其他資格投標廠商應為登記合格之甲等綜合營造業\n詳投標須知第33點及第33點之1",
    "announce": "115/11/20",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzEzMjkwODQ",
-   "last_type": "公開招標更正公告",
-   "fetched": "2026-12-19"
+   "last_type": "決標公告",
+   "fetched": "2026-12-31",
+   "closed": "2026-12-31",
+   "closed_why": "決標公告"
   },
   "3.97.11.1|1151004A": {
    "first_seen": "2026-12-19",
@@ -12465,15 +12493,17 @@
    "method": "公開招標",
    "level": "查核金額以上未達巨額",
    "budget": 49604000,
-   "deadline": "115/12/29 10:00",
-   "open_time": "115/12/29 14:00",
+   "deadline": "116/01/12 10:00",
+   "open_time": "116/01/12 14:00",
    "bond": "2,400,000 元",
    "place": "臺南市(非原住民地區)",
    "qual": "除上述外之其他資格經政府登記合格之乙等（含）以上綜合營造業廠商。(詳投標須知第33點及第33點之1)",
-   "announce": "115/12/14",
-   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MDU4NTk",
-   "last_type": "公開招標公告",
-   "fetched": "2026-12-30"
+   "announce": "115/12/31",
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDM3NzE",
+   "last_type": "無法決標公告",
+   "fetched": "2026-12-31",
+   "closed": "2026-12-31",
+   "closed_why": "無法決標公告"
   },
   "3.97.11.5|11605SA002": {
    "first_seen": "2026-12-19",
@@ -12678,8 +12708,10 @@
    "qual": "廠商登記或設立之證明投標廠商之基本資格須符合以下任一資格：具公司登記具商業登記廠商納稅之證明。如營業稅或所得稅廠商依工業團體法或商業團體法加入工業或商業團體之證明除上述外之其他資格請詳閱投標須知",
    "announce": "115/12/11",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjIyNDA",
-   "last_type": "公開招標公告",
-   "fetched": "2026-12-28"
+   "last_type": "無法決標公告",
+   "fetched": "2026-12-31",
+   "closed": "2026-12-31",
+   "closed_why": "無法決標公告"
   },
   "3.97.25|B1151108": {
    "first_seen": "2026-12-19",
@@ -14651,8 +14683,10 @@
    "qual": "除上述外之其他資格土木包工業以上(土木包工業須為本市或毗鄰縣市者)，未受停業處分。應備資格證明文件﹝影本﹞：各該業登記證、列有營業項目之公司登記證明或商業登記證明(可向公司、商業主管機關申請或在其網路下載)、最近一期營業稅納稅證明影印本(不及提出者得以前一期代之；新設立且未屆第一期營業稅繳納期限者，得以營業稅主管稽徵機關核發之核准設立登記公函代之；經核定使用統一發票者，應一併檢附申領統一發票購票證相關文件)、當年度公會會員證。",
    "announce": "115/12/22",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzQxMzA",
-   "last_type": "公開取得報價單或企劃書公告",
-   "fetched": "2026-12-30"
+   "last_type": "無法決標公告",
+   "fetched": "2026-12-31",
+   "closed": "2026-12-31",
+   "closed_why": "無法決標公告"
   },
   "3.97.63|116002": {
    "first_seen": "2026-12-22",
@@ -14670,8 +14704,8 @@
    "qual": "除上述外之其他資格土木包工業以上(土木包工業須為本市或毗鄰縣市者)，未受停業處分。應備資格證明文件﹝影本﹞：各該業登記證、列有營業項目之公司登記證明或商業登記證明(可向公司、商業主管機關申請或在其網路下載)、最近一期營業稅納稅證明影印本(不及提出者得以前一期代之；新設立且未屆第一期營業稅繳納期限者，得以營業稅主管稽徵機關核發之核准設立登記公函代之；經核定使用統一發票者，應一併檢附申領統一發票購票證相關文件)、當年度公會會員證。",
    "announce": "115/12/22",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzQxNjY",
-   "last_type": "公開取得報價單或企劃書公告",
-   "fetched": "2026-12-30"
+   "last_type": "定期彙送",
+   "fetched": "2026-12-31"
   },
   "3.95.68|hsia1153011": {
    "first_seen": "2026-12-22",
@@ -14839,10 +14873,10 @@
    "bond": "2,000,000 元",
    "place": "臺南市(非原住民地區)",
    "qual": "廠商登記或設立之證明投標廠商之基本資格須符合以下任一資格：具公司登記具商業登記廠商納稅之證明。如營業稅或所得稅除上述外之其他資格具備機械設備製造業（CB01010），發電、輸電、配電機械製造業（CC01010）或其他電機及電子機械器材製造業（CC01990）等合法公司設立登記證或商業登記證明文件。",
-   "announce": "115/12/30",
+   "announce": "115/12/31",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjIzMzM",
    "last_type": "經公開評選或公開徵求之限制性招標更正公告",
-   "fetched": "2026-12-30"
+   "fetched": "2026-12-31"
   },
   "3.95.71|115066": {
    "first_seen": "2026-12-22",
@@ -14898,8 +14932,10 @@
    "qual": "廠商登記或設立之證明投標廠商之基本資格須符合以下任一資格：具公司登記具商業登記廠商納稅之證明。如營業稅或所得稅",
    "announce": "115/12/22",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzQ4Mjk",
-   "last_type": "公開取得報價單或企劃書公告",
-   "fetched": "2026-12-29"
+   "last_type": "決標公告",
+   "fetched": "2026-12-31",
+   "closed": "2026-12-31",
+   "closed_why": "決標公告"
   },
   "3.97.65|115-12-21-1": {
    "first_seen": "2026-12-22",
@@ -14917,8 +14953,8 @@
    "qual": "廠商登記或設立之證明投標廠商之基本資格須符合以下任一資格：具公司登記具商業登記廠商納稅之證明。如營業稅或所得稅廠商依工業團體法或商業團體法加入工業或商業團體之證明除上述外之其他資格詳閱投標須知第64點",
    "announce": "115/12/22",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzQ5NTA",
-   "last_type": "公開取得報價單或企劃書公告",
-   "fetched": "2026-12-29"
+   "last_type": "定期彙送",
+   "fetched": "2026-12-31"
   },
   "3.95.53|1151206": {
    "first_seen": "2026-12-22",
@@ -15834,7 +15870,7 @@
    "announce": "115/12/28",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mzk5ODI",
    "last_type": "公開招標公告",
-   "fetched": "2026-12-30"
+   "fetched": "2026-12-31"
   },
   "3.95.25|wat115173": {
    "first_seen": "2026-12-28",
@@ -15853,7 +15889,7 @@
    "announce": "115/12/28",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDAyMzY",
    "last_type": "公開招標公告",
-   "fetched": "2026-12-29"
+   "fetched": "2026-12-31"
   },
   "3.95.25|wat115174": {
    "first_seen": "2026-12-28",
@@ -15872,7 +15908,7 @@
    "announce": "115/12/28",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDAyOTg",
    "last_type": "公開招標公告",
-   "fetched": "2026-12-30"
+   "fetched": "2026-12-31"
   },
   "3.95.83|115-068-A": {
    "first_seen": "2026-12-28",
@@ -15910,7 +15946,7 @@
    "announce": "115/12/28",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mzk2NzI",
    "last_type": "公開取得報價單或企劃書公告",
-   "fetched": "2026-12-29"
+   "fetched": "2026-12-31"
   },
   "3.97.25|C1151218": {
    "first_seen": "2026-12-28",
@@ -15929,7 +15965,7 @@
    "announce": "115/12/28",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzkzODQ",
    "last_type": "公開招標公告",
-   "fetched": "2026-12-30"
+   "fetched": "2026-12-31"
   },
   "3.95.52|1160102": {
    "first_seen": "2026-12-28",
@@ -15986,7 +16022,7 @@
    "announce": "115/12/28",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mzk4NjQ",
    "last_type": "公開招標公告",
-   "fetched": "2026-12-30"
+   "fetched": "2026-12-31"
   },
   "3.97.11.5|11606CA027": {
    "first_seen": "2026-12-28",
@@ -16024,7 +16060,7 @@
    "announce": "115/12/28",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mzk3MDk",
    "last_type": "公開取得報價單或企劃書公告",
-   "fetched": "2026-12-30"
+   "fetched": "2026-12-31"
   },
   "3.97.11.1|115302E": {
    "first_seen": "2026-12-28",
@@ -16062,7 +16098,7 @@
    "announce": "115/12/28",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mzk0NjE",
    "last_type": "公開取得報價單或企劃書公告",
-   "fetched": "2026-12-30"
+   "fetched": "2026-12-31"
   },
   "3.95.25|wat115175": {
    "first_seen": "2026-12-29",
@@ -16159,7 +16195,7 @@
    "announce": "115/12/29",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDEyMDM",
    "last_type": "公開招標公告",
-   "fetched": "2026-12-30"
+   "fetched": "2026-12-31"
   },
   "3.97.73|A1151228": {
    "first_seen": "2026-12-29",
@@ -16179,15 +16215,27 @@
    "announce": "115/12/29",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDEyNTI",
    "last_type": "公開招標公告",
-   "fetched": "2026-12-30"
+   "fetched": "2026-12-31"
   },
   "3.95.77|115065": {
    "first_seen": "2026-12-29",
    "unit": "臺南市安定區公所",
    "job": "115065",
    "title": "116年度安定區路燈維修及搶修搶險改善工程(開口契約)",
-   "pending": true,
-   "listed": "20261229"
+   "listed": "20261229",
+   "category": "工程類5169-其他安裝工程",
+   "method": "公開招標",
+   "level": "公告金額以上未達查核金額",
+   "budget": 2281000,
+   "deadline": "116/01/12 10:00",
+   "open_time": "116/01/12 10:10",
+   "bond": "114,000 元",
+   "place": "臺南市(非原住民地區)",
+   "qual": "廠商依工業團體法或商業團體法加入工業或商業團體之證明除上述外之其他資格1.經政府登記合格之甲級電器承裝業\n2.有效期公會會員證影本",
+   "announce": "115/12/29",
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDE1Njk",
+   "last_type": "公開招標公告",
+   "fetched": "2026-12-31"
   },
   "3.97.11.4|11603CA013": {
    "first_seen": "2026-12-29",
@@ -16207,7 +16255,7 @@
    "announce": "115/12/29",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDE2MjE",
    "last_type": "公開招標公告",
-   "fetched": "2026-12-30"
+   "fetched": "2026-12-31"
   },
   "3.95.25|wat115185": {
    "first_seen": "2026-12-29",
@@ -16234,8 +16282,20 @@
    "unit": "高雄市大樹區公所",
    "job": "1151203",
    "title": "九曲堂車站周邊場域116年度植栽修剪維護案(開口契約)",
-   "pending": true,
-   "listed": "20261229"
+   "listed": "20261229",
+   "category": "勞務類94-污水及垃圾處理、公共衛生及其他環保服務",
+   "method": "公開取得報價單或企劃書",
+   "level": "未達公告金額",
+   "budget": 1379245,
+   "deadline": "116/01/06 17:00",
+   "open_time": "116/01/07 09:00",
+   "bond": "免",
+   "place": "高雄市(非原住民地區)",
+   "qual": "廠商納稅之證明。如營業稅或所得稅廠商依工業團體法或商業團體法加入工業或商業團體之證明除上述外之其他資格經合法登記或立案，營業項目列有環保服務業或園藝服務業或景觀工程業之公司、行號，需檢附資料詳投標須知第64點",
+   "announce": "115/12/29",
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDEwMjI",
+   "last_type": "公開取得報價單或企劃書公告",
+   "fetched": "2026-12-31"
   },
   "3.95.25|wat115180": {
    "first_seen": "2026-12-30",
@@ -16273,7 +16333,7 @@
    "announce": "115/12/30",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDMxMjU",
    "last_type": "公開招標公告",
-   "fetched": "2026-12-30"
+   "fetched": "2026-12-31"
   },
   "3.95.25|wat115181": {
    "first_seen": "2026-12-30",
@@ -16311,7 +16371,7 @@
    "announce": "115/12/30",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDM0NjQ",
    "last_type": "公開招標公告",
-   "fetched": "2026-12-30"
+   "fetched": "2026-12-31"
   },
   "3.95.78|NO115049": {
    "first_seen": "2026-12-30",
@@ -16330,7 +16390,7 @@
    "announce": "115/12/30",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDMxMjg",
    "last_type": "公開取得報價單或企劃書公告",
-   "fetched": "2026-12-30"
+   "fetched": "2026-12-31"
   },
   "3.95.63|115083": {
    "first_seen": "2026-12-30",
@@ -16428,7 +16488,7 @@
    "announce": "115/12/30",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDMwNjk",
    "last_type": "公開招標公告",
-   "fetched": "2026-12-30"
+   "fetched": "2026-12-31"
   },
   "3.97.25|B1151248": {
    "first_seen": "2026-12-30",
@@ -16456,15 +16516,27 @@
    "announce": "115/12/30",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDMyMDQ",
    "last_type": "公開招標公告",
-   "fetched": "2026-12-30"
+   "fetched": "2026-12-31"
   },
   "3.95.25|wat115182": {
    "first_seen": "2026-12-30",
    "unit": "臺南市政府水利局",
    "job": "wat115182",
    "title": "116年度水保工程開口契約C標",
-   "pending": true,
-   "listed": "20261230"
+   "listed": "20261230",
+   "category": "工程類5133-水道、海港、水壩及其他水利工程",
+   "method": "公開招標",
+   "level": "公告金額以上未達查核金額",
+   "budget": 17639547,
+   "deadline": "116/01/12 09:00",
+   "open_time": "116/01/12 10:00",
+   "bond": "800,000 元",
+   "place": "臺南市(非原住民地區)",
+   "qual": "廠商登記或設立之證明投標廠商之基本資格須符合以下任一資格：具公司登記具商業登記廠商納稅之證明。如營業稅或所得稅廠商依工業團體法或商業團體法加入工業或商業團體之證明除上述外之其他資格E101丙等綜合營造業(含以上)。",
+   "announce": "115/12/30",
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDM0MjY",
+   "last_type": "公開招標公告",
+   "fetched": "2026-12-31"
   },
   "3.97.25|B1151217": {
    "first_seen": "2026-12-30",
@@ -16499,8 +16571,20 @@
    "unit": "高雄市鳥松區公所",
    "job": "TP202701",
    "title": "高雄市鳥松區116年度道路坑洞修補維護（開口契約）",
-   "pending": true,
-   "listed": "20261230"
+   "listed": "20261230",
+   "category": "工程類5139-其他土木工程",
+   "method": "公開取得報價單或企劃書",
+   "level": "未達公告金額",
+   "budget": 654000,
+   "deadline": "116/01/05 17:00",
+   "open_time": "116/01/06 10:00",
+   "bond": "30,000 元",
+   "place": "高雄市(非原住民地區)",
+   "qual": "廠商登記或設立之證明投標廠商之基本資格須符合以下任一資格：具公司登記具商業登記廠商納稅之證明。如營業稅或所得稅廠商依工業團體法或商業團體法加入工業或商業團體之證明除上述外之其他資格一、廠商資格：\n丙等以上營造業或設籍本市及毗鄰縣市之土木包工業。\n二、廠商應備文件：\n1.土木或營造業登記證。(如屬其他許可業請另行註明，非屬許可業免附)(應經相關主管機關核准或完成登記始得營業之行業，為許可業)\n2.列有營業項目之公司登記證明或商業登記證明（可向公司、商業主管機關申請或在其網路下載）。\n3.最近一期營業稅納稅證明文件(為營業稅繳款書收據聯或主管稽徵機關核章之最近一期營業人銷售額與稅額申報書收執聯。廠商不及提出最近一期證明者，得以前一期之納稅證明代之。新設立或復業且未屆第一期營業稅繳納期限者，得以營業稅主管稽徵機關核發之核准設立登記公函代之；經核定使用統一 發票者，應一併檢附申領統一發票購票證相關文件。營業税或所得稅之納稅證明，得以與上開最近一期或前一期證明相同期間內主管稽徵機關核發之無違章欠稅之查復表代之。)\n4.有效期公會會員證明。",
+   "announce": "115/12/30",
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDI3OTA",
+   "last_type": "公開取得報價單或企劃書公告",
+   "fetched": "2026-12-31"
   },
   "3.95.70|115048": {
    "first_seen": "2026-12-30",
@@ -16540,8 +16624,416 @@
    "announce": "115/12/30",
    "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDI3NTg",
    "last_type": "公開取得報價單或企劃書公告",
-   "fetched": "2026-12-30"
+   "fetched": "2026-12-31"
+  },
+  "3.95.76|115122802": {
+   "first_seen": "2026-12-31",
+   "unit": "臺南市新市區公所",
+   "job": "115122802",
+   "title": "新市區大社農地重劃區東大社段658地號(小排九十二)排水路改善工程",
+   "category": "工程類5139-其他土木工程",
+   "method": "公開招標",
+   "level": "公告金額以上未達查核金額",
+   "budget": 2044680,
+   "deadline": "116/01/11 17:30",
+   "open_time": "116/01/12 10:00",
+   "bond": "100,000 元",
+   "place": "臺南市(非原住民地區)",
+   "qual": "廠商登記或設立之證明投標廠商之基本資格須符合以下任一資格：具公司登記具商業登記廠商納稅之證明。如營業稅或所得稅廠商依工業團體法或商業團體法加入工業或商業團體之證明",
+   "announce": "115/12/31",
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDE4NjI",
+   "last_type": "公開招標公告",
+   "fetched": "2026-12-31"
+  },
+  "3.95.66|11660402": {
+   "first_seen": "2026-12-31",
+   "unit": "臺南市後壁區公所",
+   "job": "11660402",
+   "title": "116年度後壁區轄內小型維護工程（開口契約）",
+   "category": "工程類5139-其他土木工程",
+   "method": "公開招標",
+   "level": "公告金額以上未達查核金額",
+   "budget": 7949926,
+   "deadline": "116/01/11 17:00",
+   "open_time": "116/01/12 10:00",
+   "bond": "390,000 元",
+   "place": "臺南市(非原住民地區)",
+   "qual": "廠商登記或設立之證明投標廠商之基本資格須符合以下任一資格：具公司登記具商業登記廠商納稅之證明。如營業稅或所得稅廠商依工業團體法或商業團體法加入工業或商業團體之證明除上述外之其他資格經政府登記合格之丙等（含）以上綜合營造業、室內裝修業廠商。",
+   "announce": "115/12/31",
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDM4NzM",
+   "last_type": "公開招標公告",
+   "fetched": "2026-12-31"
+  },
+  "3.95.86|115080": {
+   "first_seen": "2026-12-31",
+   "unit": "臺南市龍崎區公所",
+   "job": "115080",
+   "title": "115年0625豪雨龍崎區楠坑里十門平農路(楠坑105-1)災後復建工程等3件",
+   "category": "工程類5139-其他土木工程",
+   "method": "公開招標",
+   "level": "公告金額以上未達查核金額",
+   "budget": 3016899,
+   "deadline": "116/01/12 09:00",
+   "open_time": "116/01/12 09:30",
+   "bond": "150,000 元",
+   "place": "臺南市(非原住民地區)",
+   "qual": "廠商登記或設立之證明投標廠商之基本資格須符合以下任一資格：具公司登記具商業登記廠商納稅之證明。如營業稅或所得稅廠商依工業團體法或商業團體法加入工業或商業團體之證明除上述外之其他資格經政府登記合格之土木包工業及綜合營造業丙級（含）以上廠商【土木包工業：係指經向直轄市、縣(市)主管機關辦理許可、登記。於原登記縣(市)地區以外，越區營業者，以其毗鄰之縣(市)為限】。",
+   "announce": "115/12/31",
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDM5MTY",
+   "last_type": "公開招標公告",
+   "fetched": "2026-12-31"
+  },
+  "3.95.25|wat115177": {
+   "first_seen": "2026-12-31",
+   "unit": "臺南市政府水利局",
+   "job": "wat115177",
+   "title": "116年度臺南市區域排水清疏設施維護改善暨搶修險工程(開口合約)",
+   "category": "工程類5133-水道、海港、水壩及其他水利工程",
+   "method": "公開招標",
+   "level": "公告金額以上未達查核金額",
+   "budget": 8610000,
+   "deadline": "116/01/12 09:00",
+   "open_time": "116/01/12 10:00",
+   "bond": "400,000 元",
+   "place": "臺南市(非原住民地區)",
+   "qual": "廠商登記或設立之證明投標廠商之基本資格須符合以下任一資格：具公司登記具商業登記廠商納稅之證明。如營業稅或所得稅廠商依工業團體法或商業團體法加入工業或商業團體之證明除上述外之其他資格丙等以上綜合營造業。",
+   "announce": "115/12/31",
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDQwMzQ",
+   "last_type": "公開招標公告",
+   "fetched": "2026-12-31"
+  },
+  "3.95.87|11501130": {
+   "first_seen": "2026-12-31",
+   "unit": "臺南市永康區公所",
+   "job": "11501130",
+   "title": "116年度永康區防汛砂包及災害搶險搶修工程(開口契約)",
+   "category": "工程類5139-其他土木工程",
+   "method": "公開招標",
+   "level": "公告金額以上未達查核金額",
+   "budget": 4259000,
+   "deadline": "116/01/12 09:00",
+   "open_time": "116/01/12 10:30",
+   "bond": "212,000 元",
+   "place": "臺南市(非原住民地區)",
+   "qual": "廠商納稅之證明。如營業稅或所得稅廠商依工業團體法或商業團體法加入工業或商業團體之證明除上述外之其他資格基本資格：經政府登記合格之土木包工業(設立於臺南市或毗鄰縣市)或丙等以上綜合營造業。\n綜合營造業(E101011)丙等(含以上)：綜合營造業登記證。\n土木包工業(E102011)：土木包工業登記證。\n應檢附之資格證明及投標文件詳投標須知第33點及第33點之1",
+   "announce": "115/12/31",
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDQ0MjA",
+   "last_type": "公開招標公告",
+   "fetched": "2026-12-31"
+  },
+  "3.95.11|11151004": {
+   "first_seen": "2026-12-31",
+   "unit": "臺南市政府工務局",
+   "job": "11151004",
+   "title": "衛生福利部臺南醫院玉井區住宿式長照機構新建工程",
+   "category": "工程類5129-其他用途建築工程",
+   "method": "公開招標",
+   "level": "巨額",
+   "budget": 467801796,
+   "deadline": "116/01/26 10:00",
+   "open_time": "116/01/26 14:00",
+   "bond": "23,000,000 元",
+   "place": "臺南市(非原住民地區)",
+   "qual": "除上述外之其他資格基本資格：\n經政府登記合格且未受停業處分之甲等綜合營造業廠商(E101011）。\n應檢附之資格證明及投標文件(詳投標須知第33點及第33點之1)。",
+   "announce": "115/12/31",
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzEzNTIxNzI",
+   "last_type": "公開招標公告",
+   "fetched": "2026-12-31"
+  },
+  "3.97.87|115T079": {
+   "first_seen": "2026-12-31",
+   "unit": "高雄市桃源區公所",
+   "job": "115T079",
+   "title": "115年度桃源區水質水量農路改善工程",
+   "category": "工程類5114-開挖及土方工程",
+   "method": "公開招標",
+   "level": "公告金額以上未達查核金額",
+   "budget": 1762909,
+   "deadline": "116/01/12 09:00",
+   "open_time": "116/01/12 10:00",
+   "bond": "80,000 元",
+   "place": "高雄市桃源區(原住民地區)",
+   "qual": "廠商登記或設立之證明投標廠商之基本資格須符合以下任一資格：具公司登記具商業登記廠商納稅之證明。如營業稅或所得稅廠商依工業團體法或商業團體法加入工業或商業團體之證明除上述外之其他資格內政部登記合格之土木包工業或丙等以上綜合營照業",
+   "announce": "115/12/31",
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDQ3NTY",
+   "last_type": "公開招標公告",
+   "fetched": "2026-12-31"
+  },
+  "3.97.87|116T001": {
+   "first_seen": "2026-12-31",
+   "unit": "高雄市桃源區公所",
+   "job": "116T001",
+   "title": "116年高雄市桃源區聯絡道路、農路、簡水緊急搶修險工程(開口合約)",
+   "category": "工程類5114-開挖及土方工程",
+   "method": "公開招標",
+   "level": "公告金額以上未達查核金額",
+   "budget": 2219854,
+   "deadline": "116/01/12 09:00",
+   "open_time": "116/01/12 10:15",
+   "bond": "100,000 元",
+   "place": "高雄市桃源區(原住民地區)",
+   "qual": "廠商登記或設立之證明投標廠商之基本資格須符合以下任一資格：具公司登記具商業登記廠商納稅之證明。如營業稅或所得稅廠商依工業團體法或商業團體法加入工業或商業團體之證明除上述外之其他資格經主管機關登記合格之土木包工業或丙等以上綜合營造業",
+   "announce": "115/12/31",
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDQ5OTU",
+   "last_type": "公開招標公告",
+   "fetched": "2026-12-31"
+  },
+  "3.97.87|116T002": {
+   "first_seen": "2026-12-31",
+   "unit": "高雄市桃源區公所",
+   "job": "116T002",
+   "title": "116年高雄市桃源區道路、民生用水、公共設施及基礎周邊環境經常性維修工程(開口契約",
+   "category": "工程類5114-開挖及土方工程",
+   "method": "公開招標",
+   "level": "公告金額以上未達查核金額",
+   "budget": 4621929,
+   "deadline": "116/01/12 09:00",
+   "open_time": "116/01/12 11:00",
+   "bond": "200,000 元",
+   "place": "高雄市桃源區(原住民地區)",
+   "qual": "廠商登記或設立之證明投標廠商之基本資格須符合以下任一資格：具公司登記具商業登記廠商納稅之證明。如營業稅或所得稅廠商依工業團體法或商業團體法加入工業或商業團體之證明除上述外之其他資格經主管機關登記合格之土木包工業或丙等以上綜合營造業",
+   "announce": "115/12/31",
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDUxMTA",
+   "last_type": "公開招標公告",
+   "fetched": "2026-12-31"
+  },
+  "3.95.25|wat115187": {
+   "first_seen": "2026-12-31",
+   "unit": "臺南市政府水利局",
+   "job": "wat115187",
+   "title": "116年度臺南市排水系統疏通及維護工程（開口合約）",
+   "category": "工程類5133-水道、海港、水壩及其他水利工程",
+   "method": "公開招標",
+   "level": "公告金額以上未達查核金額",
+   "budget": 4641000,
+   "deadline": "116/01/12 09:00",
+   "open_time": "116/01/12 10:00",
+   "bond": "200,000 元",
+   "place": "臺南市(非原住民地區)",
+   "qual": "廠商登記或設立之證明投標廠商之基本資格須符合以下任一資格：具公司登記具商業登記廠商納稅之證明。如營業稅或所得稅廠商依工業團體法或商業團體法加入工業或商業團體之證明除上述外之其他資格土木包工業或丙等以上綜合營造業。",
+   "announce": "115/12/31",
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDUxNzI",
+   "last_type": "公開招標公告",
+   "fetched": "2026-12-31"
+  },
+  "3.97.87|116T003": {
+   "first_seen": "2026-12-31",
+   "unit": "高雄市桃源區公所",
+   "job": "116T003",
+   "title": "116年高雄市桃源區全區公園、路燈平常性維護暨災害搶修工程 (開口契約",
+   "category": "工程類5139-其他土木工程",
+   "method": "公開招標",
+   "level": "公告金額以上未達查核金額",
+   "budget": 2772357,
+   "deadline": "116/01/12 09:00",
+   "open_time": "116/01/12 11:30",
+   "bond": "100,000 元",
+   "place": "高雄市桃源區(原住民地區)",
+   "qual": "廠商登記或設立之證明投標廠商之基本資格須符合以下任一資格：具公司登記具商業登記廠商納稅之證明。如營業稅或所得稅廠商依工業團體法或商業團體法加入工業或商業團體之證明除上述外之其他資格主管機關登記合格之土木包工業或丙等以上綜合營造業",
+   "announce": "115/12/31",
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDUxNzg",
+   "last_type": "公開招標公告",
+   "fetched": "2026-12-31"
+  },
+  "3.97.77|115-12-22": {
+   "first_seen": "2026-12-31",
+   "unit": "高雄市湖內區公所",
+   "job": "115-12-22",
+   "title": "116年度湖內區水利設施零星修復開口合約",
+   "category": "工程類5139-其他土木工程",
+   "method": "公開取得報價單或企劃書",
+   "level": "未達公告金額",
+   "budget": 1117068,
+   "deadline": "116/01/07 08:30",
+   "open_time": "116/01/07 10:00",
+   "bond": "10,000 元",
+   "place": "高雄市(非原住民地區)",
+   "qual": "除上述外之其他資格(⼀)廠商資格：\n丙等以上營造業或設籍本市及毗鄰縣市之⼟⽊包⼯業。餘依據「營造業法」第11條規定。\n(⼆)廠商應備文件：\n1.⼟⽊包⼯業或綜合營造業登記證。(如屬其他許可業請另⾏註明，非屬許可業免附)(應經相關主管機關核准或完成登記始得營業之⾏業，為許可業)。\n2.列有營業項⽬之公司登記證明或商業登記證明（可向公司、商業主管機關申\n請或在其網路下載）。\n3.最近⼀期營業稅納稅證明文件(為營業稅繳款書收據聯或主管稽徵機關核章之\n最近⼀期營業⼈銷售額與稅額申報書收執聯。廠商不及提出最近⼀期證明者，\n得以前⼀期之納稅證明代之。新設立或復業且未屆第⼀期營業稅繳納期限者，\n得以營業稅主管稽徵機關核發之核准設立登記公函代之；經核定使⽤統⼀發票\n者，應⼀併檢附申領統⼀發票購票證相關文件。營業税或所得稅之納稅證明，\n得以與上開最近⼀期或前⼀期證明相同期間內主管稽徵機關核發之無違章⽋稅\n之查復表代之。)\n4.同業公會有效期公會會員證明。\n詳如投標須知第64條",
+   "announce": "115/12/31",
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDM2MTc",
+   "last_type": "公開取得報價單或企劃書公告",
+   "fetched": "2026-12-31"
+  },
+  "3.95.67|115081": {
+   "first_seen": "2026-12-31",
+   "unit": "臺南市東山區公所",
+   "job": "115081",
+   "title": "116年東山區道路及公共區域監視錄影系統服務租賃採購案",
+   "category": "財物類47-收音機、電視,通訊器材及儀器",
+   "method": "公開取得報價單或企劃書",
+   "level": "未達公告金額",
+   "budget": 294000,
+   "deadline": "116/01/05 17:00",
+   "open_time": "116/01/06 09:00",
+   "bond": "免",
+   "place": "臺南市(非原住民地區)",
+   "qual": "除上述外之其他資格1.基本資格：廠商需具備電信事業 (G903010)執照業者。\n(如規定需具有特定營業項目方可參與投標者，由招標機關以經濟部編訂之公司行號營業項目代碼表所列之大類、中類、小類或細類項目填寫)\n2.應檢附之基本資格證明文件：\n(1)營業登記證明。\n(2)最近1期完稅證明。\n(其屬營業稅繳稅證明者，為營業稅繳款書收據聯或主管稽徵機關核章之最近一期營業人銷售額與稅額申報書收執聯。廠商不及提出最近一期證明者，得以前一期之納稅證明代之。新設立且未屆第一期營業稅繳納期限者，得以營業稅主管稽徵機關核發之核准設立登記公函代之；經核定使用統一發票者，應一併檢附申領統一發票購票證相關文件。營業税或所得稅之納稅證明，得以與上開最近一期或前一期證明相同期間內主管稽徵機關核發之無違章欠稅之查復表代之。)\n3. 切結書1正本\n4. 投標廠商聲明書正本(允許共同投標時，共同投標者應分別出具)\n5. 服務建議書或企劃書(1式8份)\n6. 委託代理授權書正本(可於行使代理權時提出)\n7. 領標電子憑據（書面投標廠商請檢附）",
+   "announce": "115/12/31",
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDM5OTk",
+   "last_type": "公開取得報價單或企劃書公告",
+   "fetched": "2026-12-31"
+  },
+  "3.97.76|116D01": {
+   "first_seen": "2026-12-31",
+   "unit": "高雄市路竹區公所",
+   "job": "116D01",
+   "title": "116年高雄市路竹區道路側溝、雨水箱涵、中小排清疏維護管理工程(開口契約)",
+   "category": "工程類5139-其他土木工程",
+   "method": "公開取得報價單或企劃書",
+   "level": "未達公告金額",
+   "budget": 1218800,
+   "deadline": "116/01/12 09:00",
+   "open_time": "116/01/12 10:00",
+   "bond": "40,000 元",
+   "place": "高雄市(非原住民地區)",
+   "qual": "除上述外之其他資格經政府登記合格之本市(或營造業法第11條所規定之毗鄰縣市)土木包工業或丙等以上之綜合營造業（且未受停權、業處分者﹞，請檢附下列證件資料：\n\n1.列有營業項目之公司登記或商業登記證明文件(可向公司、商業主管機關申請)。廠商得以列印公開於目的事業主管機關網站之資料代之，請至經濟部（網址：http：//gcis.nat.gov.tw/index.jsp商工登記資料）或直轄市、縣（市）政府資訊網站查詢登記資料。\n\n2.最近一期營業稅納稅證明文件 (不及提出者得以前一期代之，新設立且未屆第一期營業稅繳納期限，得以營業稅主管稽徵機關核發之核准設立登記公函代之，經核定使用統一發票者，應一併檢附申領統一發票購票證相關文件。營業稅之納稅證明，得以與上開最近一期或前一期證明相同期間內主管稽徵機關核發之無違章欠稅之查復表代之。)\n\n3.有效期公會會員證明。\n\n4.各該業登記證。",
+   "announce": "115/12/31",
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDQzNTE",
+   "last_type": "公開取得報價單或企劃書公告",
+   "fetched": "2026-12-31"
+  },
+  "3.97.63|116004": {
+   "first_seen": "2026-12-31",
+   "unit": "高雄市岡山區公所",
+   "job": "116004",
+   "title": "岡山區116年度道路側溝修繕工程(開口契約)",
+   "category": "工程類5139-其他土木工程",
+   "method": "公開取得報價單或企劃書",
+   "level": "未達公告金額",
+   "budget": 1478560,
+   "deadline": "116/01/04 17:30",
+   "open_time": "116/01/05 10:00",
+   "bond": "70,000 元",
+   "place": "高雄市(非原住民地區)",
+   "qual": "除上述外之其他資格土木包工業以上(土木包工業須為本市或毗鄰縣市者)，未受停業處分。應備資格證明文件﹝影本﹞：各該業登記證、列有營業項目之公司登記證明或商業登記證明(可向公司、商業主管機關申請或在其網路下載)、最近一期營業稅納稅證明影印本(不及提出者得以前一期代之；新設立且未屆第一期營業稅繳納期限者，得以營業稅主管稽徵機關核發之核准設立登記公函代之；經核定使用統一發票者，應一併檢附申領統一發票購票證相關文件)、當年度公會會員證。",
+   "announce": "115/12/31",
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDQ1OTI",
+   "last_type": "公開取得報價單或企劃書公告",
+   "fetched": "2026-12-31"
+  },
+  "3.95.63|115084": {
+   "first_seen": "2026-12-31",
+   "unit": "臺南市善化區公所",
+   "job": "115084",
+   "title": "善化區南127-1道路排水改善工程",
+   "category": "工程類5139-其他土木工程",
+   "method": "公開取得報價單或企劃書",
+   "level": "未達公告金額",
+   "budget": 1314571,
+   "deadline": "116/01/04 17:30",
+   "open_time": "116/01/05 09:30",
+   "bond": "65,000 元",
+   "place": "臺南市(非原住民地區)",
+   "qual": "廠商登記或設立之證明投標廠商之基本資格須符合以下任一資格：具公司登記具商業登記廠商納稅之證明。如營業稅或所得稅廠商依工業團體法或商業團體法加入工業或商業團體之證明除上述外之其他資格經政府登記合格之土木包工業、丙等營造業(含)以上廠商，或其他符合本工程合法設立相關行業。(土木包工業須登記於工程所在地區之直轄市、縣(市)或營造業法第11條所定毗鄰之直轄市、縣(市) ，故限登記於臺南市、嘉義縣、嘉義市、高雄市、澎湖縣及金門縣之業者)。",
+   "announce": "115/12/31",
+   "url": "https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDQ2MDI",
+   "last_type": "公開取得報價單或企劃書公告",
+   "fetched": "2026-12-31"
+  },
+  "3.95.25|wat115184": {
+   "first_seen": "2026-12-31",
+   "unit": "臺南市政府水利局",
+   "job": "wat115184",
+   "title": "116年度水保工程開口契約E標",
+   "pending": true,
+   "listed": "20261231"
+  },
+  "3.95.54|21151229": {
+   "first_seen": "2026-12-31",
+   "unit": "臺南市安南區公所",
+   "job": "21151229",
+   "title": "116年度安南區農路除草及綠美化維護(開口契約)",
+   "pending": true,
+   "listed": "20261231"
+  },
+  "3.97.84|115034A": {
+   "first_seen": "2026-12-31",
+   "unit": "高雄市杉林區公所",
+   "job": "115034A",
+   "title": "杉林區木梓里茄苳湖段一小段1536地號農路災害復建工程",
+   "pending": true,
+   "listed": "20261231"
+  },
+  "3.95.25|wat115176": {
+   "first_seen": "2026-12-31",
+   "unit": "臺南市政府水利局",
+   "job": "wat115176",
+   "title": "116年度臺南市堤岸燈燈具組、地下道抽水機組更換與水電線路修繕及沉水式抽水機組臨時架設工程（開口合約）",
+   "pending": true,
+   "listed": "20261231"
+  },
+  "3.97.60|116001": {
+   "first_seen": "2026-12-31",
+   "unit": "高雄市旗津區公所",
+   "job": "116001",
+   "title": "116年度高雄市旗津區污水回饋金工程(開口契約)",
+   "pending": true,
+   "listed": "20261231"
+  },
+  "3.97.25|C1151222": {
+   "first_seen": "2026-12-31",
+   "unit": "高雄市政府水利局",
+   "job": "C1151222",
+   "title": "杉林區陳寶坑野溪護岸災後復建工程等二件工程",
+   "pending": true,
+   "listed": "20261231"
+  },
+  "3.95.25|wat115186": {
+   "first_seen": "2026-12-31",
+   "unit": "臺南市政府水利局",
+   "job": "wat115186",
+   "title": "116年度臺南市急水溪至曾文溪間排水設施維護改善工程開口契約(第2標)",
+   "pending": true,
+   "listed": "20261231"
+  },
+  "3.95.59|115093": {
+   "first_seen": "2026-12-31",
+   "unit": "臺南市白河區公所",
+   "job": "115093",
+   "title": "白河區昇安農地重劃區西二十四路、糞箕湖農地重劃區東西十三路之一等4件改善工程(完整案名如附加說明)",
+   "pending": true,
+   "listed": "20261231"
+  },
+  "3.97.25|C1151197": {
+   "first_seen": "2026-12-31",
+   "unit": "高雄市政府水利局",
+   "job": "C1151197",
+   "title": "116年度排水網路地理資訊及行動化管理系統維護工作",
+   "pending": true,
+   "listed": "20261231"
+  },
+  "3.95.57|115e010": {
+   "first_seen": "2026-12-31",
+   "unit": "臺南市新營區公所",
+   "job": "115e010",
+   "title": "116年度天鵝湖環境維護開口契約",
+   "pending": true,
+   "listed": "20261231"
+  },
+  "3.97.25|B1151214": {
+   "first_seen": "2026-12-31",
+   "unit": "高雄市政府水利局",
+   "job": "B1151214",
+   "title": "116年度即時水情監測系統及通訊設施維護案(開口契約)",
+   "pending": true,
+   "listed": "20261231"
+  },
+  "3.97.84|115014B": {
+   "first_seen": "2026-12-31",
+   "unit": "高雄市杉林區公所",
+   "job": "115014B",
+   "title": "115年度杉林區月眉段二小段3874、3886地號結構物拆除案",
+   "pending": true,
+   "listed": "20261231"
+  },
+  "3.95.73|115071": {
+   "first_seen": "2026-12-31",
+   "unit": "臺南市七股區公所",
+   "job": "115071",
+   "title": "116年度巡海公園、黃昭堂紀念公園及西寮公園等其他場所環境清潔勞務採購",
+   "pending": true,
+   "listed": "20261231"
   }
  },
- "updated": "2026-12-30T20:59:16.931381+08:00"
+ "updated": "2026-12-31T10:46:12.572575+08:00"
 }

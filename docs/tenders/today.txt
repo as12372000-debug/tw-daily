@@ -1,5 +1,5 @@
-區公所標案今日清單（2026-12-30 20:59 更新）
-可投未截止 75 件；今天新出現 13 件；3 天內截止 0 件
+區公所標案今日清單（2026-12-31 10:46 更新）
+可投未截止 97 件；今天新出現 22 件；3 天內截止 0 件
 欄位：名稱｜機關｜預算｜截止｜可投公司｜標記｜公告連結
 
 116年度苓雅、前金、新興區等公園土木及遊具體健設施維護改善及緊急搶修工程（開口契約)｜高雄市政府工務局公園處｜831.7萬｜116/01/04 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzI3Mjg
@@ -17,9 +17,11 @@
 116年度鼓山、鹽埕區等公園土木及遊具體健設施維護改善及緊急搶修工程（開口契約)｜高雄市政府工務局公園處｜831.7萬｜116/01/04 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mzg4MTY
 116年度臺南市仁德區標誌標線工程(開口契約)｜臺南市仁德區公所｜140.0萬｜116/01/04 17:00｜展耀｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDAwMjI
 七股區十份里海埔苗圃前道路及護岸修護工程｜臺南市七股區公所｜125.0萬｜116/01/04 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mzk0NjE
-116年度臺南市楠西區標誌標線工程（開口契約）｜臺南市楠西區公所｜68.9萬｜116/01/04 17:00｜展耀｜今天新｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDIzNDQ
+116年度臺南市楠西區標誌標線工程（開口契約）｜臺南市楠西區公所｜68.9萬｜116/01/04 17:00｜展耀｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDIzNDQ
 114年新市區南177線(大社518-1號前)區道側溝改善工程｜臺南市新市區公所｜267.1萬｜116/01/04 17:30｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mzg5ODk
-善化區蓮潭里蓮潭北三街人行道改善工程｜臺南市善化區公所｜71.3萬｜116/01/04 17:30｜鑫富｜今天新｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDMzODA
+善化區蓮潭里蓮潭北三街人行道改善工程｜臺南市善化區公所｜71.3萬｜116/01/04 17:30｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDMzODA
+岡山區116年度道路側溝修繕工程(開口契約)｜高雄市岡山區公所｜147.9萬｜116/01/04 17:30｜鑫富｜今天新｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDQ1OTI
+善化區南127-1道路排水改善工程｜臺南市善化區公所｜131.5萬｜116/01/04 17:30｜鑫富｜今天新｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDQ2MDI
 116年度西港區台19線環境清潔維護開口契約｜臺南市西港區公所｜461.7萬｜116/01/05 09:00｜展耀、鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzAzODc
 116年曾文溪以北市管區域排水布袋蓮、水芙蓉及空心菜清除及巡查維護工程｜臺南市政府水利局｜448.0萬｜116/01/05 09:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzI4MjQ
 116至118年度臺南市曾文溪南排水設施維護改善工程開口契約-第1標｜臺南市政府水利局｜333.0萬｜116/01/05 09:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzM1NDY
@@ -43,14 +45,18 @@
 116年度歸仁區共同管道積水排除及水位監控設備增設工程｜臺南市政府工務局｜442.0萬｜116/01/05 10:00｜展耀｜需：電器承裝業｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mzg0NTA
 116年度租賃修剪及除草機具設備(開口契約)｜臺南市政府工務局｜170.0萬｜116/01/05 10:00｜展耀、鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mzc5NTI
 中華西路一段(誠品生活台南)側溝改善工程｜臺南市政府工務局｜313.3萬｜116/01/05 10:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzkxOTU
+關廟區五甲里五慧街72巷道路排水改善工程｜臺南市關廟區公所｜43.5萬｜116/01/05 12:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDI3Nzk
 關廟區116年度路面維護改善工程(瀝青混凝土工程)開口契約｜臺南市關廟區公所｜138.5萬｜116/01/05 12:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzM3MjM
 116年度臺南市安平區路面改善工程(開口契約)｜臺南市安平區公所｜500.0萬｜116/01/05 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mzc3NTU
 116年度東山區雨水下水道及區排清淤維護工程(開口契約)｜臺南市東山區公所｜328.2萬｜116/01/05 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzkxMzA
+高雄市鳥松區116年度道路坑洞修補維護（開口契約）｜高雄市鳥松區公所｜65.4萬｜116/01/05 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDI3OTA
 116年度安南區東一二工區道路零星修繕工程(開口契約)｜臺南市安南區公所｜720.0萬｜116/01/06 10:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mzc1NTY
 116年度高雄市大樹區道路及排水溝例行性養護工程(開口契約)｜高雄市大樹區公所｜704.2萬｜116/01/06 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mzg3Nzg
-山上區牛稠埔1-1地號農路下邊坡改善工程｜臺南市山上區公所｜81.4萬｜116/01/06 17:00｜鑫富｜今天新｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDMxMjg
-官田區116年度公墓道路除草開口契約｜臺南市官田區公所｜25.0萬｜116/01/06 17:00｜展耀、鑫富｜今天新｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDMzOTI
-茄萣區港埔三街人行步道綠美化改善工程｜高雄市茄萣區公所｜127.8萬｜116/01/06 17:00｜鑫富｜今天新｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDI3NTg
+九曲堂車站周邊場域116年度植栽修剪維護案(開口契約)｜高雄市大樹區公所｜137.9萬｜116/01/06 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDEwMjI
+山上區牛稠埔1-1地號農路下邊坡改善工程｜臺南市山上區公所｜81.4萬｜116/01/06 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDMxMjg
+官田區116年度公墓道路除草開口契約｜臺南市官田區公所｜25.0萬｜116/01/06 17:00｜展耀、鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDMzOTI
+茄萣區港埔三街人行步道綠美化改善工程｜高雄市茄萣區公所｜127.8萬｜116/01/06 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDI3NTg
+116年度湖內區水利設施零星修復開口合約｜高雄市湖內區公所｜111.7萬｜116/01/07 08:30｜鑫富｜今天新｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDM2MTc
 高雄市橋頭區德松里典寶溪排水護岸損壞復建工程(115年6月豪雨)｜高雄市政府水利局｜138.4萬｜116/01/07 09:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDMyNDA
 115年8月豪雨左營區文府路等3案雨水下水道修復建工程｜高雄市政府水利局｜396.0萬｜116/01/07 09:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mzg5NDI
 116年度雨水下水道零星修繕、清疏、搶修險及復建工程-岡山等7區(開口契約)｜高雄市政府水利局｜883.5萬｜116/01/07 09:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mzg5OTI
@@ -58,22 +64,38 @@
 七股區後港里水師寮護岸延續改善工程（第五期）｜臺南市七股區公所｜180.6萬｜116/01/07 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mzk4Mzc
 116年度南區路溝零星工程(開口契約)｜臺南市南區區公所｜309.5萬｜116/01/11 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mzk3Njc
 116年度南區巡查及路面補修工程(開口契約)｜臺南市南區區公所｜488.2萬｜116/01/11 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mzk3MzQ
-永興吊橋木棧板汰換工程｜臺南市楠西區公所｜716.0萬｜116/01/11 17:00｜鑫富｜今天新｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDMwNjk
-善化區善化農地重劃區東1-22農路改善工程等3件｜臺南市善化區公所｜375.4萬｜116/01/11 17:30｜鑫富｜今天新｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDMyMDQ
+永興吊橋木棧板汰換工程｜臺南市楠西區公所｜716.0萬｜116/01/11 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDMwNjk
+善化區善化農地重劃區東1-22農路改善工程等3件｜臺南市善化區公所｜375.4萬｜116/01/11 17:30｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDMyMDQ
+新市區大社農地重劃區東大社段658地號(小排九十二)排水路改善工程｜臺南市新市區公所｜204.5萬｜116/01/11 17:30｜鑫富｜今天新｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDE4NjI
 116年度公共排水零星修繕、清疏、搶修險及災害復建工程-岡山等7區(開口契約)｜高雄市政府水利局｜1,782.6萬｜116/01/12 09:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzkwMTk
 116年度潭子底排水水防道路整修及典寶溪排水清疏工程｜高雄市政府水利局｜800.0萬｜116/01/12 09:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MzkzODQ
 115年8月豪雨麻豆區麻豆排水災後復建工程｜臺南市政府水利局｜291.8萬｜116/01/12 09:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDE0OTg
 116至118年度臺南市曾文溪南排水設施維護改善工程開口契約-第2標｜臺南市政府水利局｜333.0萬｜116/01/12 09:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDE2OTQ
-大樹區大坑排水興和段826地號旁護岸災害復建工程｜高雄市政府水利局｜367.4萬｜116/01/12 09:00｜鑫富｜今天新｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDMxMjU
+大樹區大坑排水興和段826地號旁護岸災害復建工程｜高雄市政府水利局｜367.4萬｜116/01/12 09:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDMxMjU
+115年0625豪雨龍崎區楠坑里十門平農路(楠坑105-1)災後復建工程等3件｜臺南市龍崎區公所｜301.7萬｜116/01/12 09:00｜鑫富｜今天新｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDM5MTY
+116年度臺南市區域排水清疏設施維護改善暨搶修險工程(開口合約)｜臺南市政府水利局｜861.0萬｜116/01/12 09:00｜展耀、鑫富｜今天新｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDQwMzQ
+116年度永康區防汛砂包及災害搶險搶修工程(開口契約)｜臺南市永康區公所｜425.9萬｜116/01/12 09:00｜鑫富｜今天新｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDQ0MjA
+115年度桃源區水質水量農路改善工程｜高雄市桃源區公所｜176.3萬｜116/01/12 09:00｜鑫富｜今天新｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDQ3NTY
+116年高雄市桃源區聯絡道路、農路、簡水緊急搶修險工程(開口合約)｜高雄市桃源區公所｜222.0萬｜116/01/12 09:00｜鑫富｜今天新｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDQ5OTU
+116年高雄市桃源區道路、民生用水、公共設施及基礎周邊環境經常性維修工程(開口契約｜高雄市桃源區公所｜462.2萬｜116/01/12 09:00｜鑫富｜今天新｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDUxMTA
+116年度臺南市排水系統疏通及維護工程（開口合約）｜臺南市政府水利局｜464.1萬｜116/01/12 09:00｜鑫富｜今天新｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDUxNzI
+116年高雄市桃源區全區公園、路燈平常性維護暨災害搶修工程 (開口契約｜高雄市桃源區公所｜277.2萬｜116/01/12 09:00｜鑫富｜今天新｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDUxNzg
+116年高雄市路竹區道路側溝、雨水箱涵、中小排清疏維護管理工程(開口契約)｜高雄市路竹區公所｜121.9萬｜116/01/12 09:00｜鑫富｜今天新｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDQzNTE
 116年度五金清潔用品等財物採購案(開口契約)｜臺南市政府工務局｜150.0萬｜116/01/12 10:00｜展耀、鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0Mzk4NjQ
 東區EB-13-6m道路工程(中段)(裕農路771巷)暨東區東寧路272巷口（接續東寧路口側）拓寬工程｜臺南市政府工務局｜456.9萬｜116/01/12 10:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDEwODE
 116年度鳳山區綠園道清潔維護及緊急搶修工作(開口契約)｜高雄市政府工務局公園處｜500.0萬｜116/01/12 17:00｜鑫富｜需：廢棄物清除許可｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjM1MDk
 116年度旗山等6區公園綠地清潔、植栽維護管理及緊急搶修工作(開口契約)｜高雄市政府工務局公園處｜400.0萬｜116/01/13 17:00｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0MjYyODM
-116年度六甲區AC路面修復工程(開口契約)｜臺南市六甲區公所｜490.2萬｜116/01/14 09:30｜鑫富｜今天新｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDE5NDY
-115年8月豪雨六甲區大丘里火燒坑產業道路災後復建工程｜臺南市六甲區公所｜409.7萬｜116/01/14 09:30｜鑫富｜今天新｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDI3Mjk
+116年度六甲區AC路面修復工程(開口契約)｜臺南市六甲區公所｜490.2萬｜116/01/14 09:30｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDE5NDY
+115年8月豪雨六甲區大丘里火燒坑產業道路災後復建工程｜臺南市六甲區公所｜409.7萬｜116/01/14 09:30｜鑫富｜-｜https://web.pcc.gov.tw/tps/QueryTender/query/searchTenderDetail?pkPmsMain=NzE0NDI3Mjk
 115年度荖濃溪(斷面009-012)河段疏濬作業土石標售(採售分離)(第2次)｜高雄市茂林區公所｜金額未公開｜看公告｜鑫富｜-｜https://web.pcc.gov.tw/prkms/tender/common/noticeDate/redirectPublic?ds=20261218&fn=FAS-2-70022091.xml
-116年度安定區路燈維修及搶修搶險改善工程(開口契約)｜臺南市安定區公所｜金額未公開｜看公告｜展耀、鑫富｜-｜-
-九曲堂車站周邊場域116年度植栽修剪維護案(開口契約)｜高雄市大樹區公所｜金額未公開｜看公告｜鑫富｜-｜-
-116年度公共排水清疏工程－仁武等6區｜高雄市政府水利局｜金額未公開｜看公告｜鑫富｜今天新｜-
-仁武區觀音湖新設箱涵及閘門改善工程委託技術服務｜高雄市政府水利局｜金額未公開｜看公告｜鑫富｜今天新｜-
-高雄市鳥松區116年度道路坑洞修補維護（開口契約）｜高雄市鳥松區公所｜金額未公開｜看公告｜鑫富｜今天新｜-
+116年度公共排水清疏工程－仁武等6區｜高雄市政府水利局｜金額未公開｜看公告｜鑫富｜-｜-
+仁武區觀音湖新設箱涵及閘門改善工程委託技術服務｜高雄市政府水利局｜金額未公開｜看公告｜鑫富｜-｜-
+116年度安南區農路除草及綠美化維護(開口契約)｜臺南市安南區公所｜金額未公開｜看公告｜展耀、鑫富｜今天新｜-
+杉林區木梓里茄苳湖段一小段1536地號農路災害復建工程｜高雄市杉林區公所｜金額未公開｜看公告｜鑫富｜今天新｜-
+杉林區陳寶坑野溪護岸災後復建工程等二件工程｜高雄市政府水利局｜金額未公開｜看公告｜鑫富｜今天新｜-
+116年度臺南市急水溪至曾文溪間排水設施維護改善工程開口契約(第2標)｜臺南市政府水利局｜金額未公開｜看公告｜鑫富｜今天新｜-
+白河區昇安農地重劃區西二十四路、糞箕湖農地重劃區東西十三路之一等4件改善工程(完整案名如附加說明)｜臺南市白河區公所｜金額未公開｜看公告｜鑫富｜今天新｜-
+116年度排水網路地理資訊及行動化管理系統維護工作｜高雄市政府水利局｜金額未公開｜看公告｜鑫富｜今天新｜-
+116年度天鵝湖環境維護開口契約｜臺南市新營區公所｜金額未公開｜看公告｜展耀、鑫富｜今天新｜-
+115年度杉林區月眉段二小段3874、3886地號結構物拆除案｜高雄市杉林區公所｜金額未公開｜看公告｜鑫富｜今天新｜-
+116年度巡海公園、黃昭堂紀念公園及西寮公園等其他場所環境清潔勞務採購｜臺南市七股區公所｜金額未公開｜看公告｜展耀、鑫富｜今天新｜-
