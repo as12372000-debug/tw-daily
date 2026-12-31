@@ -83,6 +83,7 @@ def f539_pilio(data):
         except ValueError: continue
         nums = [int(x) for x in re.findall(r'\d{1,2}', H.unescape(re.sub(r'<[^>]+>', ' ', m.group(2))))][:5]
         if ok5(nums): found.append((d, nums))
+    print('  pilio 列表讀到', len(found), '期，最新', found[0][0] if found else '-')
     if not found: return []
     last_p, last_d, last_n = data['f539'][0]
     last_d = dt.date.fromisoformat(last_d)
@@ -140,7 +141,9 @@ if __name__ == '__main__':
             except Exception as e:
                 print(g, name, '失敗:', repr(e)[:200]); continue
             if not rows:
-                print(g, name, '沒解析到資料'); continue
+                print(g, name, '沒有比已存更新的期數')
+                if latest(g) >= expected_latest(g): break
+                continue
             have = {r[0]: sorted(r[2]) for r in data[g]}
             new = [x for x in rows if have.get(int(x.split('|')[0])) != sorted(map(int, x.split('|')[3].split(',')))]
             print(g, name, '抓到', len(rows), '期，新的', len(new))
